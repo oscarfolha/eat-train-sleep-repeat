@@ -13,24 +13,29 @@ import {
 import Animated, { FadeIn, FadeInDown, FadeOut, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BarcodeScanner } from '@/components/BarcodeScanner';
 import { Button, Chip, Icon, IconButton, Text, TextField } from '@/components/ui';
-import { saveOffFood, searchFoods } from '@/data/foods';
-import { addItem, type ItemTarget } from '@/data/plans';
+import { addFoodLog, recentFoods } from '@/data/foodLogs';
+import { getFoodByBarcode, saveOffFood, searchFoods } from '@/data/foods';
+import { addItem } from '@/data/plans';
 import { useLiveQuery } from '@/db/live';
 import type { FoodRow } from '@/db/schema';
 import { itemMacros } from '@/domain/nutrition';
 import type { OffFood } from '@/domain/openFoodFacts';
 import type { FoodNutrition, FoodUnit } from '@/domain/types';
+import { isValidISODate } from '@/domain/time';
 import { validateQuantity } from '@/domain/validation';
 import { useFormat } from '@/hooks/useFormat';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { localizedFoodName, useT } from '@/i18n';
-import { RateLimitedError, searchProducts } from '@/services/openFoodFacts';
+import type { PickTarget } from '@/navigation';
+import { fetchProduct, RateLimitedError, searchProducts } from '@/services/openFoodFacts';
 import { fonts, makeStyles, radius, space, useTheme } from '@/theme';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
-function parseTarget(kind: unknown, rawId: unknown): ItemTarget | null {
+function parseTarget(kind: unknown, rawId: unknown): PickTarget | null {
+  if (kind === 'log') return isValidISODate(rawId) ? { kind, date: rawId } : null;
   const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0) return null;
   if (kind === 'newGroup') return { kind, mealId: id };
@@ -50,7 +55,11 @@ interface Selected extends FoodNutrition {
   id: number;
   name: string;
   brand: string | null;
+  servingQuantity?: number | null;
+  servingLabel?: string | null;
 }
+
+type ScanState = { open: false } | { open: true; busy: boolean; message: string | null };
 
 type OnlineState =
   | { status: 'idle' }
@@ -65,7 +74,7 @@ export default function FoodPicker() {
   return <Picker target={target} />;
 }
 
-function Picker({ target }: { target: ItemTarget }) {
+function Picker({ target }: { target: PickTarget }) {
   const c = useTheme();
   const s = useStyles();
   const t = useT();
@@ -77,8 +86,39 @@ function Picker({ target }: { target: ItemTarget }) {
   const [selected, setSelected] = useState<Selected | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  const [scan, setScan] = useState<ScanState>({ open: false });
   const local = useLiveQuery(() => searchFoods(deferredQuery), ['foods'], [deferredQuery]);
+  const recent = useLiveQuery(
+    () => (deferredQuery.trim() ? [] : recentFoods()),
+    ['foods', 'food_logs'],
+    [deferredQuery],
+  );
   const trimmed = query.trim();
+
+  const lookupBarcode = async (code: string) => {
+    const saved = getFoodByBarcode(code);
+    if (saved) {
+      setScan({ open: false });
+      pickLocal(saved);
+      return;
+    }
+    setScan({ open: true, busy: true, message: null });
+    try {
+      const product = await fetchProduct(code, f.locale);
+      if (!product) {
+        setScan({ open: true, busy: false, message: t('food.scanNotFound') });
+        return;
+      }
+      setScan({ open: false });
+      pickOnline(product);
+    } catch (e) {
+      setScan({
+        open: true,
+        busy: false,
+        message: e instanceof RateLimitedError ? t('food.rateLimited') : t('food.onlineError'),
+      });
+    }
+  };
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -150,7 +190,18 @@ function Picker({ target }: { target: ItemTarget }) {
             label={t('common.cancel')}
             onPress={() => setQuery('')}
           />
-        ) : null}
+        ) : (
+          <IconButton
+            icon="barcode"
+            size={32}
+            label={t('food.scan')}
+            onPress={() => {
+              Keyboard.dismiss();
+              setScan({ open: true, busy: false, message: null });
+            }}
+            testID="picker-scan"
+          />
+        )}
       </View>
 
       <FlatList
@@ -173,6 +224,23 @@ function Picker({ target }: { target: ItemTarget }) {
               </View>
               <Text variant="bodyStrong">{t('food.create')}</Text>
             </Pressable>
+            {recent.length > 0 ? (
+              <>
+                <Text variant="overline" tone="muted" style={s.section}>
+                  {t('food.recent')}
+                </Text>
+                {recent.map((item, i) => (
+                  <FoodRowView
+                    key={item.id}
+                    testID={`picker-recent-${i}`}
+                    name={localizedFoodName(item, f.locale)}
+                    brand={item.brand}
+                    food={item}
+                    onPress={() => pickLocal(item)}
+                  />
+                ))}
+              </>
+            ) : null}
             <Text variant="overline" tone="muted" style={s.section}>
               {t('food.local')}
             </Text>
@@ -280,10 +348,19 @@ function Picker({ target }: { target: ItemTarget }) {
           food={selected}
           onCancel={() => setSelected(null)}
           onAdd={(qty) => {
-            addItem(target, selected.id, qty);
+            if (target.kind === 'log') addFoodLog(target.date, selected.id, qty);
+            else addItem(target, selected.id, qty);
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             router.back();
           }}
+        />
+      ) : null}
+      {scan.open ? (
+        <BarcodeScanner
+          busy={scan.busy}
+          message={scan.message}
+          onCode={lookupBarcode}
+          onClose={() => setScan({ open: false })}
         />
       ) : null}
     </View>
@@ -352,7 +429,8 @@ function QuantityPanel({
   const f = useFormat();
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
-  const [raw, setRaw] = useState(String(DEFAULT_QTY[food.unit]));
+  const serving = food.servingQuantity ?? null;
+  const [raw, setRaw] = useState(String(serving ?? DEFAULT_QTY[food.unit]));
   const qty = validateQuantity(raw);
   const m = itemMacros(food, qty ?? 0);
 
@@ -400,6 +478,17 @@ function QuantityPanel({
         </View>
       </View>
       <View style={s.chips}>
+        {serving ? (
+          <Chip
+            label={t('food.serving', {
+              amount: food.servingLabel ?? f.quantity(serving, food.unit),
+            })}
+            icon="star"
+            selected={qty === serving}
+            onPress={() => setRaw(String(serving))}
+            testID="picker-serving"
+          />
+        ) : null}
         {QUICK[food.unit].map((n) => (
           <Chip
             key={n}

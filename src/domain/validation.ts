@@ -110,3 +110,46 @@ export function validateMealInput(
   if (clean.length === 0 || !isValidHHMM(time)) return null;
   return { name: clean, time };
 }
+
+export interface QuickAddInput {
+  name: string;
+  kcal: string;
+  protein: string;
+  carbs: string;
+  fat: string;
+}
+
+export interface QuickAdd {
+  name: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+/** Most energy one quick add can hold (a large restaurant meal fits). */
+export const QUICK_ADD_KCAL_MAX = 5000;
+
+/**
+ * Validate a quick add: energy is required (> 0), macros are optional.
+ * An empty name becomes `fallbackName`.
+ */
+export function validateQuickAdd(input: QuickAddInput, fallbackName: string): Validation<QuickAdd> {
+  const errors: FieldErrors<QuickAdd> = {};
+  const name = cleanText(input.name, LIMITS.nameMax) || fallbackName;
+  const num = (raw: string, field: keyof QuickAdd, max: number, required = false): number => {
+    if (raw.trim() === '' && !required) return 0;
+    const n = parseDecimal(raw);
+    if (n === null || n > max || (required && n <= 0)) {
+      errors[field] = 'outOfRange';
+      return 0;
+    }
+    return n;
+  };
+  const kcal = num(input.kcal, 'kcal', QUICK_ADD_KCAL_MAX, true);
+  const protein = num(input.protein, 'protein', LIMITS.macroPerUnitMax);
+  const carbs = num(input.carbs, 'carbs', LIMITS.macroPerUnitMax);
+  const fat = num(input.fat, 'fat', LIMITS.macroPerUnitMax);
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { name, kcal, protein, carbs, fat } };
+}

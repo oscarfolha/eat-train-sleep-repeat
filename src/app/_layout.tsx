@@ -123,6 +123,7 @@ function App() {
             <Stack.Screen name="template/[id]" options={{ title: '' }} />
             <Stack.Screen name="meal/[id]" options={{ title: t('meal.edit') }} />
             <Stack.Screen name="details" options={{ title: t('details.title') }} />
+            <Stack.Screen name="log/quick" options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
             <Stack.Screen name="meal/new" options={{ ...sheet, sheetAllowedDetents: [0.75, 1] }} />
             <Stack.Screen
               name="week/[weekday]"

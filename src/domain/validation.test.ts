@@ -5,6 +5,7 @@ import {
   validateFoodForm,
   validateMealInput,
   validateQuantity,
+  validateQuickAdd,
 } from './validation';
 
 describe('cleanText', () => {
@@ -90,5 +91,31 @@ describe('validateMealInput', () => {
     expect(validateMealInput(' Lunch ', '13:00')).toEqual({ name: 'Lunch', time: '13:00' });
     expect(validateMealInput('Lunch', '25:00')).toBeNull();
     expect(validateMealInput('', '13:00')).toBeNull();
+  });
+});
+
+describe('validateQuickAdd', () => {
+  const base = { name: '', kcal: '650', protein: '', carbs: '70,5', fat: '' };
+
+  it('needs energy only, fills the default name and accepts a decimal comma', () => {
+    expect(validateQuickAdd(base, 'Quick add')).toEqual({
+      ok: true,
+      value: { name: 'Quick add', kcal: 650, protein: 0, carbs: 70.5, fat: 0 },
+    });
+    expect(validateQuickAdd({ ...base, name: '  Pizza ' }, 'Quick add')).toMatchObject({
+      value: { name: 'Pizza' },
+    });
+  });
+
+  it('rejects missing, zero or out-of-range values', () => {
+    expect(validateQuickAdd({ ...base, kcal: '' }, 'x')).toEqual({
+      ok: false,
+      errors: { kcal: 'outOfRange' },
+    });
+    expect(validateQuickAdd({ ...base, kcal: '0', fat: 'abc' }, 'x')).toEqual({
+      ok: false,
+      errors: { kcal: 'outOfRange', fat: 'outOfRange' },
+    });
+    expect(validateQuickAdd({ ...base, kcal: '9000' }, 'x').ok).toBe(false);
   });
 });

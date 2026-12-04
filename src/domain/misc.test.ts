@@ -1,5 +1,5 @@
 import { mapOffHit } from './openFoodFacts';
-import { addDays, atTime, toISODate, weekdayOf } from './time';
+import { addDays, atTime, isValidISODate, toISODate, weekdayOf } from './time';
 import { mealStates } from './today';
 import type { MealLogView, PlanMeal } from './types';
 
@@ -7,6 +7,13 @@ describe('time helpers', () => {
   it('uses ISO weekdays (Monday = 0)', () => {
     expect(weekdayOf(new Date(2026, 11, 7))).toBe(0); // Monday
     expect(weekdayOf(new Date(2026, 11, 6))).toBe(6); // Sunday
+  });
+
+  it('validates ISO dates', () => {
+    expect(isValidISODate('2026-12-04')).toBe(true);
+    expect(isValidISODate('2026-02-30')).toBe(false);
+    expect(isValidISODate('2026-12-4')).toBe(false);
+    expect(isValidISODate(20261204)).toBe(false);
   });
 
   it('formats local ISO dates and adds days across month ends', () => {
@@ -74,7 +81,24 @@ describe('mapOffHit', () => {
       carbsPer100: 3.9,
       fatPer100: 4,
       packageQuantity: '907 g',
+      servingQuantity: null,
+      servingLabel: null,
     });
+  });
+
+  it('keeps a plausible serving and its label', () => {
+    expect(
+      mapOffHit({ ...hit, serving_quantity: '170', serving_size: '1 cup (170 g)' }),
+    ).toMatchObject({ servingQuantity: 170, servingLabel: '1 cup (170 g)' });
+    expect(mapOffHit({ ...hit, serving_quantity: 30 })).toMatchObject({
+      servingQuantity: 30,
+      servingLabel: null,
+    });
+    expect(mapOffHit({ ...hit, serving_quantity: 0, serving_size: 'x' })).toMatchObject({
+      servingQuantity: null,
+      servingLabel: null,
+    });
+    expect(mapOffHit({ ...hit, serving_quantity: 5000 })?.servingQuantity).toBeNull();
   });
 
   it('derives kcal from kJ and detects liquids', () => {

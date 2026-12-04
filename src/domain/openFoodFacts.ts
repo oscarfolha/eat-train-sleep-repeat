@@ -7,6 +7,8 @@ export interface OffHit {
   product_name?: unknown;
   brands?: unknown;
   quantity?: unknown;
+  serving_quantity?: unknown;
+  serving_size?: unknown;
   nutriments?: Record<string, unknown> | null;
   [localizedName: `product_name_${string}`]: unknown;
 }
@@ -14,7 +16,17 @@ export interface OffHit {
 export interface OffFood extends FoodDraft {
   externalId: string;
   packageQuantity: string | null;
+  /** One serving in grams/ml, when the product declares it. */
+  servingQuantity: number | null;
+  servingLabel: string | null;
 }
+
+/** Largest plausible serving, in g or ml. */
+export const SERVING_MAX = 2000;
+
+/** Fields requested from Open Food Facts for search and barcode lookups. */
+export const offFields = (locale: string) =>
+  `code,product_name,product_name_${locale},brands,quantity,serving_quantity,serving_size,nutriments`;
 
 const BARCODE = /^\d{6,14}$/;
 
@@ -74,6 +86,13 @@ export function mapOffHit(hit: OffHit, locale?: string): OffFood | null {
   if (protein + carbs + fat > 101) return null;
 
   const pkg = typeof hit.quantity === 'string' ? cleanText(hit.quantity, 20) || null : null;
+  const serving = finite(hit.serving_quantity);
+  const servingQuantity =
+    serving !== null && serving > 0 && serving <= SERVING_MAX ? round1(serving) : null;
+  const servingLabel =
+    servingQuantity !== null && typeof hit.serving_size === 'string'
+      ? cleanText(hit.serving_size, LIMITS.labelMax) || null
+      : null;
   return {
     externalId: hit.code,
     name,
@@ -85,5 +104,7 @@ export function mapOffHit(hit: OffHit, locale?: string): OffFood | null {
     carbsPer100: round1(carbs),
     fatPer100: round1(fat),
     packageQuantity: pkg,
+    servingQuantity,
+    servingLabel,
   };
 }

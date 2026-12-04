@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 
-import { mapOffHit, type OffFood, type OffHit } from '@/domain/openFoodFacts';
+import { mapOffHit, offFields, type OffFood, type OffHit } from '@/domain/openFoodFacts';
 import type { Locale } from '@/i18n/locales';
 
 /**
@@ -52,7 +52,7 @@ export async function searchProducts(
     q: query,
     langs: locale === 'en' ? 'en' : `${locale},en`,
     page_size: String(PAGE_SIZE),
-    fields: `code,product_name,product_name_${locale},brands,quantity,nutriments`,
+    fields: offFields(locale),
   });
 
   const timeout = new AbortController();
@@ -86,6 +86,43 @@ export async function searchProducts(
     cache.set(cacheKey, foods);
     if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value as string);
     return foods;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
+
+const PRODUCT_ENDPOINT = 'https://world.openfoodfacts.org/api/v2/product';
+const BARCODE = /^\d{6,14}$/;
+
+/**
+ * Look up one product by barcode. Returns null when the product is unknown or
+ * its nutrition data is incomplete. Product reads are not rate limited like
+ * searches, but share the timeout and abort handling.
+ */
+export async function fetchProduct(
+  rawCode: string,
+  locale: Locale,
+  signal?: AbortSignal,
+): Promise<OffFood | null> {
+  const code = rawCode.trim();
+  if (!BARCODE.test(code)) return null;
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
+  const onAbort = () => timeout.abort();
+  signal?.addEventListener('abort', onAbort);
+  try {
+    const res = await fetch(
+      `${PRODUCT_ENDPOINT}/${code}?${new URLSearchParams({ fields: offFields(locale) })}`,
+      { headers: { Accept: 'application/json', 'User-Agent': USER_AGENT }, signal: timeout.signal },
+    );
+    if (res.status === 404) return null;
+    if (res.status === 429 || res.status === 503) throw new RateLimitedError();
+    if (!res.ok) throw new Error(`Open Food Facts responded ${res.status}`);
+    const body: unknown = await res.json();
+    const product = (body as { product?: unknown })?.product;
+    if (typeof product !== 'object' || product === null) return null;
+    return mapOffHit({ ...(product as OffHit), code }, locale);
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', onAbort);

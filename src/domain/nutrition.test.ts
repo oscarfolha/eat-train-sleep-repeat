@@ -1,5 +1,6 @@
 import {
   dayTotals,
+  withExtras,
   formatEnergy,
   itemMacros,
   macroEnergySplit,
@@ -130,6 +131,15 @@ describe('dayTotals', () => {
     expect(totals.eaten.kcal).toBeCloseTo(219);
     expect(totals.mealsDone).toBe(1);
     expect(totals.mealsTotal).toBe(2);
+  });
+
+  it('adds off-plan food to eaten only', () => {
+    const totals = dayTotals([breakfast], new Map());
+    expect(withExtras(totals, [])).toBe(totals);
+    const snack = { kcal: 200, protein: 10, carbs: 20, fat: 5 };
+    const withSnack = withExtras(totals, [snack, snack]);
+    expect(withSnack.eaten).toEqual({ kcal: 400, protein: 20, carbs: 40, fat: 10 });
+    expect(withSnack.planned).toEqual(totals.planned);
   });
 });
 
