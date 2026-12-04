@@ -36,6 +36,13 @@
       "when": 1796411443744,
       "tag": "0004_lonely_zarda",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796412047467,
+      "tag": "0005_colorful_hercules",
+      "breakpoints": true
     }
   ]
 }

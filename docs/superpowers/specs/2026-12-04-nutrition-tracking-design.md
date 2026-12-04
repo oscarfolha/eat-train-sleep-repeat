@@ -37,6 +37,12 @@ those apps, while keeping our edge: the plan is built once and checked off.
 5. **Weigh-ins + adaptive maintenance** (PR 5). Log weight; trend = exponential
    moving average; once 14+ days of weigh-ins and intake exist, maintenance =
    average intake − trend change × 7700 / days.
+   Trend: daily EWMA (α = 0.1). Window: last 28 days, at least 14, with 4+
+   weigh-ins and 10+ days of food logged (unlogged days are unknown, not zero).
+   Results outside 1000–6000 kcal are treated as incomplete logs. Once
+   measured, it replaces the formula in the verdict; the formula stays visible.
+   Weigh-ins can be added up to 30 days back; the profile weight follows the
+   newest weigh-in.
 
 ## Non-goals
 

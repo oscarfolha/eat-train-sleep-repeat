@@ -129,6 +129,38 @@ export const en = {
   'details.aggressive': 'That is a large gap. Check it with your nutritionist.',
   'details.noPlan': 'Assign day templates to your week to compare your plan.',
   'details.body': 'Your body',
+  'details.maintenanceMeasured': 'Maintenance (your data)',
+  'details.formula': 'Formula estimate',
+  'details.measuredHint': 'Measured from {days} days of weigh-ins and {logged} days of food logs.',
+  'details.adaptive.weighIns_one':
+    'Weigh yourself for {count} more day to measure your real maintenance.',
+  'details.adaptive.weighIns_other':
+    'Weigh yourself for {count} more days to measure your real maintenance.',
+  'details.adaptive.logs_one':
+    'Log your food on {count} more day to measure your real maintenance.',
+  'details.adaptive.logs_other':
+    'Log your food on {count} more days to measure your real maintenance.',
+  'details.adaptive.implausible':
+    'Your food logs look incomplete, so maintenance uses the formula for now.',
+  'weight.title': 'Weight',
+  'weight.log': 'Log weight',
+  'weight.sheetTitle': 'Log weight',
+  'weight.today': 'Today',
+  'weight.earlier': 'Earlier day',
+  'weight.later': 'Later day',
+  'weight.tip':
+    'Weigh yourself in the morning, before breakfast. The trend smooths out daily water swings.',
+  'weight.inputKg': 'Weight (kg)',
+  'weight.inputLb': 'Weight (lb)',
+  'weight.invalid': 'Enter a weight from {min} to {max}.',
+  'weight.recent': 'Recent weigh-ins',
+  'weight.remove': 'Delete weigh-in',
+  'weight.latest': 'Last weigh-in',
+  'weight.trend': 'Trend',
+  'weight.weekChange': 'Last 7 days',
+  'weight.empty':
+    'Log your weight a few mornings a week. With your food logs, it shows what you really burn.',
+  'weight.chartLabel': 'Weight trend from {from} to {to} over {days} days',
   'details.units': 'Units',
   'details.metric': 'cm · kg',
   'details.imperial': 'ft · lb',

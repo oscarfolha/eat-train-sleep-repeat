@@ -221,6 +221,22 @@ export const foodLogs = sqliteTable(
   ],
 );
 
+/** Body weight, at most one per calendar day (a new weigh-in replaces it). */
+export const weighIns = sqliteTable(
+  'weigh_ins',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Local calendar date, YYYY-MM-DD. */
+    date: text('date').notNull(),
+    weightKg: real('weight_kg').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('weigh_ins_date_idx').on(t.date),
+    check('weigh_ins_weight_chk', sql`${t.weightKg} >= 30 and ${t.weightKg} <= 300`),
+  ],
+);
+
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
@@ -284,3 +300,4 @@ export type DayTemplateRow = typeof dayTemplates.$inferSelect;
 export type MealRow = typeof meals.$inferSelect;
 export type ErrorLogRow = typeof errorLog.$inferSelect;
 export type FoodLogRow = typeof foodLogs.$inferSelect;
+export type WeighInRow = typeof weighIns.$inferSelect;

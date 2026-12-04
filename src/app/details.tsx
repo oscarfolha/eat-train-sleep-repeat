@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -27,6 +28,9 @@ import {
   type UnitSystem,
 } from '@/domain/body';
 import { useGoalColor } from '@/components/BodyDetailsCard';
+import { WeightChart } from '@/components/WeightChart';
+import { logWeighIn } from '@/data/weighIns';
+import { toISODate } from '@/domain/time';
 import { useBodyDetails } from '@/hooks/useBodyDetails';
 import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
@@ -115,8 +119,21 @@ function Results({ details, onEdit }: { details: Details; onEdit: () => void }) 
             <Divider />
           </>
         ) : null}
-        <Line label={t('details.maintenance')} value={f.energy(details.maintenance)} strong />
+        <Line
+          label={
+            details.maintenanceSource === 'measured'
+              ? t('details.maintenanceMeasured')
+              : t('details.maintenance')
+          }
+          value={f.energy(details.maintenance)}
+          strong
+          testID="details-maintenance"
+        />
+        {details.maintenanceSource === 'measured' ? (
+          <Line label={t('details.formula')} value={f.energy(details.formula)} />
+        ) : null}
         <Line label={t('details.bmr')} value={f.energy(details.bmr)} />
+        <AdaptiveNote adaptive={details.weight.adaptive} />
         <Divider />
         {protein !== null ? (
           <View style={s.proteinBlock}>
@@ -163,6 +180,8 @@ function Results({ details, onEdit }: { details: Details; onEdit: () => void }) 
         </>
       ) : null}
 
+      <WeightSection weight={details.weight} />
+
       <SectionHeader title={t('details.body')} />
       <Card style={s.card}>
         <Line label={t('details.heightLabel')} value={heightText(profile.heightCm, units, f)} />
@@ -178,6 +197,58 @@ function Results({ details, onEdit }: { details: Details; onEdit: () => void }) 
         />
       </Card>
     </Animated.View>
+  );
+}
+
+function AdaptiveNote({ adaptive }: { adaptive: Details['weight']['adaptive'] }) {
+  const t = useT();
+  const text = adaptive.ok
+    ? t('details.measuredHint', { days: adaptive.days, logged: adaptive.loggedDays })
+    : adaptive.reason === 'implausible'
+      ? t('details.adaptive.implausible')
+      : t(`details.adaptive.${adaptive.reason}`, { count: adaptive.daysNeeded });
+  return (
+    <Text variant="caption" tone="faint" testID="details-adaptive">
+      {text}
+    </Text>
+  );
+}
+
+function WeightSection({ weight }: { weight: Details['weight'] }) {
+  const s = useStyles();
+  const t = useT();
+  const f = useFormat();
+  const { latest, trend, weekChange, points } = weight;
+  return (
+    <>
+      <SectionHeader title={t('weight.title')} />
+      <Card style={s.card} testID="details-weight-card">
+        {latest && trend !== null ? (
+          <>
+            <View style={s.heroStats}>
+              <Stat label={t('weight.latest')} value={f.bodyWeight(latest.weightKg)} />
+              <Stat label={t('weight.trend')} value={f.bodyWeight(trend)} />
+              {weekChange !== null ? (
+                <Stat label={t('weight.weekChange')} value={f.bodyWeight(weekChange, true)} />
+              ) : null}
+            </View>
+            <WeightChart points={points} />
+          </>
+        ) : (
+          <Text variant="body" tone="muted">
+            {t('weight.empty')}
+          </Text>
+        )}
+        <Button
+          label={t('weight.log')}
+          icon="add"
+          variant="secondary"
+          size="sm"
+          onPress={() => router.push('/log/weight')}
+          testID="details-log-weight"
+        />
+      </Card>
+    </>
   );
 }
 
@@ -204,15 +275,17 @@ function Line({
   value,
   strong,
   valueColor,
+  testID,
 }: {
   label: string;
   value: string;
   strong?: boolean;
   valueColor?: string;
+  testID?: string;
 }) {
   const s = useStyles();
   return (
-    <View style={s.line}>
+    <View style={s.line} testID={testID}>
       <Text
         variant={strong ? 'bodyStrong' : 'body'}
         tone={strong ? undefined : 'muted'}
@@ -257,6 +330,10 @@ function BodyForm({ onSaved }: { onSaved: () => void }) {
       return;
     }
     setErrors([]);
+    // A new or changed weight is also today's weigh-in (it feeds the trend).
+    if (profile?.weightKg !== parsed.value.weightKg) {
+      logWeighIn(toISODate(new Date()), parsed.value.weightKg);
+    }
     update({ bodyProfile: parsed.value });
     onSaved();
   };
