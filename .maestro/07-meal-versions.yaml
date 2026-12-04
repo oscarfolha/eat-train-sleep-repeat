@@ -51,5 +51,5 @@ tags: [plans, screenshots]
 - takeScreenshot: screenshots/meal-versions-3-today-switched
 - tapOn:
     id: today-meal-0-eaten
-- assertVisible:
-    id: today-meal-0-undo
+# A done meal collapses to a summary of the chosen version.
+- assertVisible: 'Version A: .*'
