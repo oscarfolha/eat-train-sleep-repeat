@@ -9,7 +9,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import Animated, { FadeInDown, FadeInRight, FadeOutLeft } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, Text, TextField } from '@/components/ui';
@@ -80,7 +80,6 @@ export default function Onboarding() {
           <Animated.View
             key="language"
             entering={FadeInDown.delay(200).duration(500)}
-            exiting={FadeOutLeft.duration(200)}
             style={s.step}>
             <Text variant="overline" tone="muted">
               {t('onboarding.language')}
@@ -118,7 +117,10 @@ export default function Onboarding() {
             />
           </Animated.View>
         ) : (
-          <Animated.View key="name" entering={FadeInRight.duration(400)} style={s.step}>
+          // Regression: the name step used to fade in (FadeInRight) while the language
+          // step faded out and the keyboard opened. On a slow Android device it stayed
+          // at opacity 0: invisible and untappable. It now appears without animation.
+          <View key="name" style={s.step}>
             <Text variant="title">{t('onboarding.nameTitle')}</Text>
             <TextField
               large
@@ -148,7 +150,7 @@ export default function Onboarding() {
               onPress={finish}
               testID="onboarding-start"
             />
-          </Animated.View>
+          </View>
         )}
       </ScrollView>
     </KeyboardAvoidingView>
