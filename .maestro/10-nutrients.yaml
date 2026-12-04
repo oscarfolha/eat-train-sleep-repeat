@@ -11,9 +11,10 @@ tags: [today, screenshots]
 - back
 - tapOn: Today
 # The planned oats already bring fiber data: the card shows the plan.
+# Scroll to the last row: the header alone can sit under the tab bar.
 - scrollUntilVisible:
     element:
-      id: today-nutrients
+      id: today-nutrient-sodium
 - assertVisible:
     id: today-nutrient-fiber
 - takeScreenshot: screenshots/nutrients-1-today
