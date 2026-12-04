@@ -1,0 +1,51 @@
+# Feature: user-created foods with validation.
+appId: com.eattrainsleeprepeat.app
+tags: [foods]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- tapOn:
+    id: meal-add-food
+- tapOn:
+    id: picker-create-food
+# Saving an empty form shows errors and stays on the form.
+# The form is taller than the screen: Save sits below the fold.
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: food-edit-save
+    direction: DOWN
+- tapOn:
+    id: food-edit-save
+- assertVisible:
+    id: food-edit-save
+- scrollUntilVisible:
+    element:
+      id: food-edit-name
+    direction: UP
+- tapOn:
+    id: food-edit-name
+- inputText: Zestbar
+- tapOn:
+    id: food-edit-kcal
+- inputText: '450'
+- tapOn:
+    id: food-edit-protein
+- inputText: '10'
+- tapOn:
+    id: food-edit-carbs
+- inputText: '60'
+- tapOn:
+    id: food-edit-fat
+- inputText: '18'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: food-edit-save
+    direction: DOWN
+- tapOn:
+    id: food-edit-save
+- tapOn:
+    id: picker-search
+- inputText: zestbar
+- assertVisible: Zestbar

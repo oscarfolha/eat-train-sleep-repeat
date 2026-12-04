@@ -28,6 +28,8 @@ import { localizedFoodName, useT } from '@/i18n';
 import { RateLimitedError, searchProducts } from '@/services/openFoodFacts';
 import { fonts, makeStyles, radius, space, useTheme } from '@/theme';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
+
 function parseTarget(kind: unknown, rawId: unknown): ItemTarget | null {
   const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0) return null;
@@ -114,7 +116,12 @@ function Picker({ target }: { target: ItemTarget }) {
     <View style={s.root}>
       <View style={s.header}>
         <Text variant="title">{t('food.addTitle')}</Text>
-        <IconButton icon="close" label={t('common.cancel')} onPress={() => router.back()} />
+        <IconButton
+          icon="close"
+          label={t('common.cancel')}
+          onPress={() => router.back()}
+          testID="picker-close"
+        />
       </View>
       <View style={s.search}>
         <Icon name="search" size={18} color={c.textMuted} />
@@ -127,6 +134,7 @@ function Picker({ target }: { target: ItemTarget }) {
           placeholder={t('food.search')}
           placeholderTextColor={c.textFaint}
           selectionColor={c.accent}
+          testID="picker-search"
           autoFocus
           autoCorrect={false}
           returnKeyType="search"
@@ -156,6 +164,7 @@ function Picker({ target }: { target: ItemTarget }) {
         ListHeaderComponent={
           <>
             <Pressable
+              testID="picker-create-food"
               accessibilityRole="button"
               onPress={() => router.push('/food/edit')}
               style={s.create}>
@@ -174,8 +183,9 @@ function Picker({ target }: { target: ItemTarget }) {
             ) : null}
           </>
         }
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <FoodRowView
+            testID={`picker-food-${index}`}
             name={localizedFoodName(item, f.locale)}
             brand={item.brand}
             food={item}
@@ -287,7 +297,9 @@ function FoodRowView({
   badge,
   onPress,
   onLongPress,
+  testID,
 }: {
+  testID?: string;
   name: string;
   brand: string | null;
   food: FoodNutrition;
@@ -300,6 +312,7 @@ function FoodRowView({
   const f = useFormat();
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       onPress={onPress}
       onLongPress={onLongPress}
@@ -366,6 +379,7 @@ function QuantityPanel({
         <View style={s.flex}>
           <TextField
             large
+            testID="picker-qty"
             value={raw}
             onChangeText={setRaw}
             keyboardType="decimal-pad"
@@ -417,6 +431,7 @@ function QuantityPanel({
         size="lg"
         disabled={qty === null}
         onPress={() => qty && onAdd(qty)}
+        testID="picker-add"
       />
     </Animated.View>
   );
@@ -507,7 +522,7 @@ const useStyles = makeStyles((c) =>
       borderColor: c.borderStrong,
       padding: space.xl,
       gap: space.lg,
-      shadowColor: '#000',
+      shadowColor: c.shadow,
       shadowOpacity: 0.35,
       shadowRadius: 24,
       shadowOffset: { width: 0, height: -6 },

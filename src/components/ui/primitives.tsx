@@ -18,18 +18,21 @@ export function IconButton({
   label,
   tone = 'default',
   size = 40,
+  testID,
 }: {
   icon: IconName;
   onPress: () => void;
   label: string;
   tone?: 'default' | 'accent' | 'danger';
   size?: number;
+  testID?: string;
 }) {
   const c = useTheme();
   const s = useStyles();
   const color = tone === 'accent' ? c.accentInk : tone === 'danger' ? c.danger : c.text;
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={8}
@@ -54,17 +57,20 @@ export function Chip({
   onPress,
   color,
   icon,
+  testID,
 }: {
   label: string;
   selected?: boolean;
   onPress?: () => void;
   color?: string;
   icon?: IconName;
+  testID?: string;
 }) {
   const c = useTheme();
   const s = useStyles();
   return (
     <Pressable
+      testID={testID}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityState={{ selected: !!selected }}
       disabled={!onPress}
@@ -140,6 +146,7 @@ export function Row({
   right,
   onPress,
   style,
+  testID,
 }: {
   icon?: IconName;
   title: string;
@@ -147,11 +154,13 @@ export function Row({
   right?: ReactNode;
   onPress?: () => void;
   style?: ViewStyle;
+  testID?: string;
 }) {
   const c = useTheme();
   const s = useStyles();
   return (
     <Pressable
+      testID={testID}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
@@ -178,14 +187,17 @@ export function Toggle({
   value,
   onChange,
   label,
+  testID,
 }: {
   value: boolean;
   onChange: (v: boolean) => void;
   label: string;
+  testID?: string;
 }) {
   const c = useTheme();
   return (
     <Switch
+      testID={testID}
       accessibilityLabel={label}
       value={value}
       onValueChange={(v) => {
@@ -193,7 +205,7 @@ export function Toggle({
         onChange(v);
       }}
       trackColor={{ true: c.accent, false: c.track }}
-      thumbColor={c.scheme === 'dark' ? '#FFFFFF' : undefined}
+      thumbColor={c.switchThumb}
       ios_backgroundColor={c.track}
     />
   );
@@ -247,8 +259,8 @@ const useStyles = makeStyles((c) =>
       borderRadius: radius.pill,
     },
     segmentActive: {
-      backgroundColor: c.scheme === 'dark' ? '#2A2E35' : '#FFFFFF',
-      shadowColor: '#000',
+      backgroundColor: c.segmentActive,
+      shadowColor: c.shadow,
       shadowOpacity: 0.15,
       shadowRadius: 6,
       shadowOffset: { width: 0, height: 2 },

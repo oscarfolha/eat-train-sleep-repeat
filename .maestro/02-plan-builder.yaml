@@ -1,0 +1,23 @@
+# Feature: day templates, meals, foods and alternatives.
+appId: com.eattrainsleeprepeat.app
+tags: [plans, smoke]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- assertVisible: .*Oats.*
+# Add an alternative to the first food group.
+- tapOn:
+    id: meal-group-0-alternative
+- tapOn:
+    id: picker-search
+- inputText: rice
+- tapOn:
+    id: picker-food-0
+- tapOn:
+    id: picker-add
+- assertVisible: Make default
+# Back on the template, the meal is listed.
+- back
+- assertVisible:
+    id: template-meal-0
+- assertVisible: Late snack

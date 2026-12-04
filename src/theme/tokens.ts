@@ -21,6 +21,11 @@ export interface Palette {
   track: string;
   heroGradient: readonly [string, string, ...string[]];
   scrim: string;
+  shadow: string;
+  /** Selected segment in a Segmented control. */
+  segmentActive: string;
+  /** Switch thumb; undefined keeps the platform default. */
+  switchThumb: string | undefined;
 }
 
 const dark: Palette = {
@@ -46,6 +51,9 @@ const dark: Palette = {
   track: 'rgba(255,255,255,0.08)',
   heroGradient: ['#1B2309', '#11150B', '#0A0B0D'],
   scrim: 'rgba(0,0,0,0.6)',
+  shadow: '#000000',
+  segmentActive: '#2A2E35',
+  switchThumb: '#FFFFFF',
 };
 
 const light: Palette = {
@@ -71,6 +79,9 @@ const light: Palette = {
   track: 'rgba(10,11,13,0.07)',
   heroGradient: ['#E4F5B5', '#EEF3DD', '#F3F4EF'],
   scrim: 'rgba(0,0,0,0.35)',
+  shadow: '#000000',
+  segmentActive: '#FFFFFF',
+  switchThumb: undefined,
 };
 
 export const palettes = { dark, light } as const;

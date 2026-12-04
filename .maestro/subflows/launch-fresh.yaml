@@ -1,0 +1,25 @@
+# Fresh install state: no data, not onboarded, notifications allowed.
+appId: com.eattrainsleeprepeat.app
+---
+# Retry: on the CI emulator a cold start right after `clearState` once stayed on
+# the splash screen for over 60 s (Android restarted the app at the same moment).
+# A second launch recovers. If this retry starts firing often, investigate the boot.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+          permissions:
+            notifications: allow
+      # Regression: on the CI emulator, a "Pixel Launcher isn't responding" system
+      # dialog covered the app and hid every element. Dismiss it if it shows.
+      - runFlow:
+          when:
+            visible: .*isn't responding.*
+          commands:
+            - tapOn: Wait
+      # Cold start on a slow emulator (migrations + food seed) took over 20 s.
+      - extendedWaitUntil:
+          visible:
+            id: onboarding-continue
+          timeout: 45000

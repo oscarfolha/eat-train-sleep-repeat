@@ -1,0 +1,6 @@
+# Maestro workspace config. Flows run in file-name order.
+# Docs: https://docs.maestro.dev
+flows:
+  - '*.yaml'
+executionOrder:
+  continueOnFailure: true

@@ -41,9 +41,13 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  e2e:
+    name: E2E (all flows)
+    uses: ./.github/workflows/e2e-android.yml
+
   build:
     name: EAS build
-    needs: verify
+    needs: [verify, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

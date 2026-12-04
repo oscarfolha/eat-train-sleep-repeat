@@ -1,9 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,9 +16,12 @@ import { Button, Icon, Text, TextField } from '@/components/ui';
 import { USER_NAME_MAX } from '@/data/settings';
 import { cleanText } from '@/domain/validation';
 import { detectLocale, LOCALE_LABELS, LOCALES, useT } from '@/i18n';
+import { BRAND } from '@/i18n/brand';
 import { requestNotificationPermission } from '@/services/notifications';
 import { useSettings } from '@/stores/settings';
 import { makeStyles, radius, space, useTheme } from '@/theme';
+
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 export default function Onboarding() {
   const c = useTheme();
@@ -29,6 +32,18 @@ export default function Onboarding() {
   const locale = useSettings((st) => st.locale);
   const [step, setStep] = useState<'language' | 'name'>('language');
   const [name, setName] = useState('');
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  // Regression: on Android the name step opened with the keyboard covering the
+  // field (the wordmark fills the top of the screen), so users typed blind and E2E
+  // could not find it. Keep the step in view once the keyboard is up.
+  useEffect(() => {
+    if (step !== 'name') return;
+    const sub = Keyboard.addListener('keyboardDidShow', () =>
+      scroll.current?.scrollToEnd({ animated: true }),
+    );
+    return () => sub.remove();
+  }, [step]);
 
   // Preselect the device language once; the UI switches live as the user picks.
   useEffect(() => {
@@ -44,7 +59,7 @@ export default function Onboarding() {
   };
 
   return (
-    <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={s.root} behavior="padding">
       <LinearGradient
         colors={c.heroGradient}
         style={StyleSheet.absoluteFill}
@@ -53,6 +68,7 @@ export default function Onboarding() {
       />
       <View style={s.orb} pointerEvents="none" />
       <ScrollView
+        ref={scroll}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           s.content,
@@ -63,9 +79,9 @@ export default function Onboarding() {
             <Icon name="flame" size={26} color={c.accentInk} />
           </View>
           <Text variant="display" style={s.wordmark}>
-            Eat.{'\n'}Train.{'\n'}Sleep.{'\n'}
+            {BRAND.wordmark.map((word) => `${word}\n`).join('')}
             <Text variant="display" style={s.wordmark} tone="accent">
-              Repeat.
+              {BRAND.wordmarkAccent}
             </Text>
           </Text>
           <Text variant="headline" tone="muted">
@@ -88,6 +104,7 @@ export default function Onboarding() {
                 return (
                   <Pressable
                     key={l}
+                    testID={`onboarding-lang-${l}`}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: active }}
                     onPress={() => {
@@ -106,7 +123,12 @@ export default function Onboarding() {
                 );
               })}
             </View>
-            <Button label={t('common.continue')} size="lg" onPress={() => setStep('name')} />
+            <Button
+              label={t('common.continue')}
+              size="lg"
+              onPress={() => setStep('name')}
+              testID="onboarding-continue"
+            />
           </Animated.View>
         ) : (
           <Animated.View key="name" entering={FadeInRight.duration(400)} style={s.step}>
@@ -114,6 +136,7 @@ export default function Onboarding() {
             <TextField
               large
               autoFocus
+              testID="onboarding-name"
               value={name}
               onChangeText={setName}
               placeholder={t('onboarding.namePlaceholder')}
@@ -136,6 +159,7 @@ export default function Onboarding() {
               icon="sparkles"
               disabled={!cleanText(name, USER_NAME_MAX)}
               onPress={finish}
+              testID="onboarding-start"
             />
           </Animated.View>
         )}

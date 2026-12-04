@@ -5,19 +5,41 @@ Meal-plan app (Expo SDK 58, React Native 0.88, TypeScript strict). Local-only: n
 ## Commands
 - `npm start`: dev server (needs a dev build, not Expo Go, for notification actions)
 - `npm run mobile`: dev server for Expo Go on a phone (no notification actions)
-- `npm run check`: typecheck + lint + tests. Run before finishing any task.
+- `npm run check`: typecheck + lint + format + tests with coverage gate. Run before finishing any task.
+- `npm run coverage:ratchet`: after `npm run test:ci`, raises the floors in `coverage-thresholds.json`. Commit them.
+- `npm run e2e` / `npm run e2e:smoke`: Maestro flows in `.maestro/` (needs an emulator with the app installed). CI: smoke flows on UI PRs, all flows nightly and on release tags (`docs/testing.md`).
 - `npm run db:generate`: after editing `src/db/schema.ts`, creates a migration in `drizzle/`
 - Node 24 (`.nvmrc`). Add native packages with `npx expo install`.
 
 ## Layout (`src/`)
-- `app/`: Expo Router routes only. `(tabs)/` = Today, Week, Plans, Settings (NativeTabs). Stack screens: `template/[id]`, `meal/[id]`, `meal/new` (sheet), `week/[weekday]` (sheet), `food/picker` and `food/edit` (modals), `onboarding`. `_layout.tsx` runs migrations, boots the store, and uses `Stack.Protected` to gate on `onboarded`.
+- `app/`: Expo Router routes only (never tests: every file there is a route; screen tests go in `src/__tests__/`). `(tabs)/` = Today, Week, Plans, Settings (NativeTabs). Stack screens: `template/[id]`, `meal/[id]`, `meal/new` (sheet), `week/[weekday]` (sheet), `food/picker` and `food/edit` (modals), `onboarding`. `_layout.tsx` runs migrations, boots the store, and uses `Stack.Protected` to gate on `onboarded`.
 - `domain/`: pure logic, no React and no DB. Nutrition math, reminder schedule, meal states, validation, OFF mapping. All unit tested (`*.test.ts`).
 - `db/`: `schema.ts` (Drizzle), `client.ts` (single sync connection, WAL, FKs on), `live.ts` (`useLiveQuery` + `subscribeToTables`), `seed.ts` + `seedFoods.ts` (built-in foods).
-- `data/`: repositories. Plain sync functions over Drizzle (`foods`, `plans`, `week`, `logs`, `settings`). Multi-row writes use `db.transaction`.
-- `services/`: `notifications.ts` (expo-notifications), `openFoodFacts.ts` (online product search).
+- `test/`: Jest helpers. `fakeExpoSqlite.ts` (real SQLite via `node:sqlite`), `db.ts` (`resetTestDb`, `countRows`), `factories.ts`, mocks.
+- `data/`: repositories. Plain sync functions over Drizzle (`foods`, `plans`, `week`, `logs`, `settings`, `errorLog`). Multi-row writes use `db.transaction`.
+- `services/`: `notifications.ts` (expo-notifications), `openFoodFacts.ts` (online product search), `crashReporter.ts` (error log, global handler, share).
 - `stores/settings.ts`: Zustand mirror of the `settings` table. SQLite is the source of truth.
 - `i18n/`: `en.ts` is the source of keys. `es`, `fr`, `pt` (pt-PT) and `de` must have every key (type + test enforce this). `useT()`, plurals via `key_one` / `key_other`.
 - `theme/` (tokens, `useTheme`, `makeStyles`) and `components/ui/` (design-system primitives).
+
+## Definition of done (every task)
+Testing guide: `docs/testing.md`. These are not optional, also for small changes.
+1. **Feature**: unit tests for its logic (`*.test.ts` next to the code), a screen test for the main path (`src/__tests__/screens.*.test.tsx`), and a Maestro flow in `.maestro/` (new file or new steps). New interactive elements get a `testID` (`<screen>-<element>`).
+2. **Bug fix**: write the failing test first, then fix. Add a `// Regression:` comment saying what broke. Device-only bugs also get Maestro steps.
+3. **Changed behavior**: update the tests and flows that describe it. Never delete or skip a failing test to get green.
+4. `npm run check` passes. If coverage went up, run `npm run coverage:ratchet` and commit `coverage-thresholds.json`. Floors never go down.
+5. Schema change: `npm run db:generate`, commit `drizzle/`, and keep `src/test/db.ts` migrations working.
+6. New user-visible text: key in `en.ts` and all 4 other locales.
+
+## Layers (enforced by ESLint, see `eslint.config.js`)
+- `domain/` imports nothing from React, React Native, Expo, the DB or other layers. Pass data in.
+- `data/` and `db/` import no React, UI, services or stores.
+- `app/`, `components/`, `hooks/` never import `drizzle-orm`, `expo-sqlite` or `@/db/client`. Only types from `@/db/schema`. Read with `useLiveQuery` + `data/*`.
+- In UI code, no hard-coded colors (`#...`, `rgb(...)`): use theme tokens. No literal text in JSX: use `t()`. Brand strings live in `i18n/brand.ts`.
+
+## Errors
+- Every route re-exports `RouteErrorBoundary` as `ErrorBoundary` (add the line to new routes). It logs to the local `error_log` table and offers Retry / Go to Today.
+- Uncaught JS errors are logged by `installGlobalErrorHandler()` (root layout). Users share the log from Settings > Diagnostics. Report caught-but-unexpected errors with `reportError()` from `services/crashReporter.ts`.
 
 ## Key conventions
 - Data flow: screens read with `useLiveQuery(read, tables, deps)`, which re-runs sync queries when the listed tables change. Writes call `data/*` functions directly, and the UI updates through the change listener. No manual refetch.
@@ -28,6 +50,7 @@ Meal-plan app (Expo SDK 58, React Native 0.88, TypeScript strict). Local-only: n
 - Reminders: `requestReminderSync()` is debounced and diff-based. It keeps a rolling 7-day window, capped at 56 (iOS limit is 64). IDs: `meal-<date>-<mealId>`, snoozes `snooze-…`. Re-run on plan, log or settings change and on app foreground (`components/NotificationBridge.tsx`).
 - Free tier: `FREE_TEMPLATE_LIMIT = 2`, enforced in `createTemplate` inside a transaction.
 - Security: validate all user and external input in `domain/validation.ts` and `domain/openFoodFacts.ts`. Parse route params defensively. Escape LIKE wildcards. Never interpolate SQL.
+- SQLite skips change events for `DELETE FROM t` with no `WHERE` (truncate optimization). Always add a `WHERE` when live queries must refresh.
 - React Compiler is on (Metro and Jest): it caches calls made during render by argument identity. Never read SQLite/mutable state directly in render outside `useLiveQuery` (which opts out with `'use no memo'`).
 - Hermes runtime lacks some `Intl` APIs (no `Intl.PluralRules`); avoid them or add a fallback. Jest runs on Node, so it won't catch this.
 - UI: dark-first, lime accent (`#C6F432`). Fonts: Space Grotesk (display and numbers), Manrope (body). Use `makeStyles` + theme tokens, never hard-coded colors. Every user-visible string goes through `t()`.

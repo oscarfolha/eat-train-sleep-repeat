@@ -1,0 +1,16 @@
+# Fresh start, then onboarding in English as "Tester". Ends on Today.
+appId: com.eattrainsleeprepeat.app
+---
+- runFlow: launch-fresh.yaml
+- tapOn:
+    id: onboarding-lang-en
+- tapOn:
+    id: onboarding-continue
+- tapOn:
+    id: onboarding-name
+- inputText: Tester
+- hideKeyboard
+- tapOn:
+    id: onboarding-start
+- assertVisible:
+    id: today-create-template

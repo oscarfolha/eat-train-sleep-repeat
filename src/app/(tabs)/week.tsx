@@ -13,6 +13,8 @@ import { useT } from '@/i18n';
 import { useSettings } from '@/stores/settings';
 import { makeStyles, radius, space, useTheme } from '@/theme';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
+
 export default function WeekScreen() {
   const c = useTheme();
   const s = useStyles();
@@ -35,6 +37,7 @@ export default function WeekScreen() {
           return (
             <Animated.View key={day} entering={FadeInDown.delay(i * 40).duration(350)}>
               <Pressable
+                testID={`week-day-${day}`}
                 accessibilityRole="button"
                 accessibilityState={{ disabled }}
                 disabled={disabled}

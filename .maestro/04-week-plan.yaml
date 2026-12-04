@@ -1,0 +1,21 @@
+# Feature: week plan, assign a template per weekday.
+appId: com.eattrainsleeprepeat.app
+tags: [week]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- back
+- back
+- tapOn: Week
+# The first template fills every day. Clear the weekend.
+- tapOn:
+    id: week-day-5
+- tapOn:
+    id: assign-none
+- tapOn:
+    id: assign-day-6
+- tapOn:
+    id: assign-apply
+- assertVisible:
+    id: week-day-5
+- assertVisible: No plan

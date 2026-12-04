@@ -1,0 +1,35 @@
+# Feature: onboarding (language, name, notification permission).
+appId: com.eattrainsleeprepeat.app
+tags: [onboarding, smoke]
+---
+- runFlow: subflows/launch-fresh.yaml
+- assertVisible:
+    id: onboarding-continue
+# Language switches the UI live.
+- tapOn:
+    id: onboarding-lang-pt
+- assertVisible: Continuar
+- tapOn:
+    id: onboarding-lang-en
+- tapOn:
+    id: onboarding-continue
+# Start is disabled until a name is typed.
+- assertVisible:
+    id: onboarding-start
+    enabled: false
+- tapOn:
+    id: onboarding-name
+- inputText: Tester
+- hideKeyboard
+- tapOn:
+    id: onboarding-start
+- assertVisible:
+    id: today-create-template
+- assertVisible: .*Tester.*
+# Onboarding is not shown again after a restart.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: today-create-template
+    timeout: 60000

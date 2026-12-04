@@ -14,6 +14,8 @@ import { useT } from '@/i18n';
 import { useSettings } from '@/stores/settings';
 import { makeStyles, radius, space, useTheme } from '@/theme';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
+
 function parseWeekday(raw: unknown): Weekday | null {
   const n = Number(raw);
   return Number.isInteger(n) && n >= 0 && n <= 6 ? (n as Weekday) : null;
@@ -64,11 +66,12 @@ function AssignDay({ weekday }: { weekday: Weekday }) {
       {templates.length === 0 ? <Text tone="muted">{t('week.noTemplates')}</Text> : null}
 
       <View style={s.options}>
-        {options.map((o) => {
+        {options.map((o, i) => {
           const active = o.id === selected;
           return (
             <Pressable
               key={o.id ?? 'none'}
+              testID={o.id === null ? 'assign-none' : `assign-template-${i}`}
               accessibilityRole="radio"
               accessibilityState={{ selected: active }}
               onPress={() => {
@@ -99,6 +102,7 @@ function AssignDay({ weekday }: { weekday: Weekday }) {
           <Chip
             key={d}
             label={f.weekday(d, 'short')}
+            testID={`assign-day-${d}`}
             selected={days.has(d)}
             onPress={() => toggleDay(d)}
           />
@@ -112,6 +116,7 @@ function AssignDay({ weekday }: { weekday: Weekday }) {
         />
         <Chip
           label={t('week.everyDay')}
+          testID="assign-every-day"
           icon="calendar"
           onPress={() => setDays(new Set(available))}
         />
@@ -121,6 +126,7 @@ function AssignDay({ weekday }: { weekday: Weekday }) {
         label={t('week.apply', { count: days.size })}
         size="lg"
         icon="check"
+        testID="assign-apply"
         onPress={() => {
           assignWeekdays([...days], selected);
           router.back();

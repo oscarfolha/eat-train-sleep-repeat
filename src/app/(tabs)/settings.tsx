@@ -16,7 +16,9 @@ import {
   TextField,
   Toggle,
 } from '@/components/ui';
+import { clearErrors, countErrors } from '@/data/errorLog';
 import { USER_NAME_MAX, type Appearance, type EnergyUnit } from '@/data/settings';
+import { useLiveQuery } from '@/db/live';
 import { cleanText } from '@/domain/validation';
 import { LOCALE_LABELS, LOCALES, useT } from '@/i18n';
 import {
@@ -24,14 +26,18 @@ import {
   requestNotificationPermission,
   sendTestReminder,
 } from '@/services/notifications';
+import { shareErrorReport } from '@/services/crashReporter';
 import { useSettings } from '@/stores/settings';
 import { space } from '@/theme';
+
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 export default function SettingsScreen() {
   const t = useT();
   const settings = useSettings();
   const [name, setName] = useState(settings.userName);
   const [permission, setPermission] = useState<boolean | null>(null);
+  const errorCount = useLiveQuery(countErrors, ['error_log'], []);
 
   // Permission can change in system settings while we are away.
   useFocusEffect(
@@ -62,6 +68,7 @@ export default function SettingsScreen() {
       <Card style={styles.card}>
         <TextField
           label={t('settings.name')}
+          testID="settings-name"
           value={name}
           onChangeText={setName}
           onBlur={saveName}
@@ -107,6 +114,7 @@ export default function SettingsScreen() {
           right={
             <Toggle
               label={t('settings.remindersEnabled')}
+              testID="settings-reminders"
               value={settings.remindersEnabled}
               onChange={toggleReminders}
             />
@@ -149,6 +157,7 @@ export default function SettingsScreen() {
           right={
             <Toggle
               label={t('settings.weekend')}
+              testID="settings-weekend"
               value={settings.weekendEnabled}
               onChange={(weekendEnabled) => settings.update({ weekendEnabled })}
             />
@@ -179,6 +188,37 @@ export default function SettingsScreen() {
         </Text>
       </Card>
 
+      <SectionHeader title={t('settings.diagnostics')} />
+      <Card style={styles.card}>
+        <Row
+          icon="info"
+          title={t('settings.errorLog')}
+          subtitle={
+            errorCount > 0
+              ? t('settings.errorLogCount', { count: errorCount })
+              : t('settings.errorLogEmpty')
+          }
+        />
+        {errorCount > 0 ? (
+          <View style={styles.actions}>
+            <Button
+              label={t('settings.errorLogShare')}
+              size="sm"
+              variant="secondary"
+              onPress={() => shareErrorReport().catch(() => undefined)}
+              testID="settings-share-errors"
+            />
+            <Button
+              label={t('settings.errorLogClear')}
+              size="sm"
+              variant="ghost"
+              onPress={clearErrors}
+              testID="settings-clear-errors"
+            />
+          </View>
+        ) : null}
+      </Card>
+
       <Text variant="caption" tone="faint" align="center" style={styles.version}>
         {t('settings.version', { version: Constants.expoConfig?.version ?? '—' })}
       </Text>
@@ -191,5 +231,6 @@ const styles = StyleSheet.create({
   label: { paddingHorizontal: 4, marginTop: space.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   warning: { gap: space.sm, alignItems: 'flex-start', paddingBottom: space.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   version: { marginTop: space.xxl },
 });

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, IconButton, Segmented, Text, TextField } from '@/components/ui';
@@ -17,8 +17,11 @@ import {
   type FoodFormInput,
 } from '@/domain/validation';
 import { useFormat } from '@/hooks/useFormat';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useT } from '@/i18n';
 import { makeStyles, space } from '@/theme';
+
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 export default function FoodEditScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -44,6 +47,10 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
   const t = useT();
   const f = useFormat();
   const insets = useSafeAreaInsets();
+  // Regression: on Android the keyboard covered Save and the form could not scroll
+  // past it (`automaticallyAdjustKeyboardInsets` is iOS-only). Pad by its height.
+  const keyboard = useKeyboardHeight();
+  const keyboardPad = Platform.OS === 'android' ? keyboard : 0;
   const [form, setForm] = useState<FoodFormInput>(() => toInput(existing));
   const [errors, setErrors] = useState<FieldErrors<FoodDraft>>({});
   const set = (patch: Partial<FoodFormInput>) => setForm((prev) => ({ ...prev, ...patch }));
@@ -92,7 +99,10 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
+        contentContainerStyle={[
+          s.content,
+          { paddingBottom: insets.bottom + space.xxl + keyboardPad },
+        ]}>
         <View style={s.header}>
           <Text variant="title">{existing ? t('foodEdit.editTitle') : t('foodEdit.newTitle')}</Text>
           <IconButton icon="close" label={t('common.cancel')} onPress={() => router.back()} />
@@ -100,6 +110,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
 
         <TextField
           label={t('foodEdit.name')}
+          testID="food-edit-name"
           value={form.name}
           onChangeText={(name) => set({ name })}
           maxLength={LIMITS.nameMax}
@@ -108,6 +119,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
         />
         <TextField
           label={t('foodEdit.brand')}
+          testID="food-edit-brand"
           value={form.brand}
           onChangeText={(brand) => set({ brand })}
           maxLength={LIMITS.brandMax}
@@ -131,6 +143,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
         </Text>
         <TextField
           label={t('foodEdit.kcal')}
+          testID="food-edit-kcal"
           value={form.kcal}
           onChangeText={(kcal) => set({ kcal })}
           error={errorText('kcalPer100', max.kcal)}
@@ -145,6 +158,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
           <View style={s.cell}>
             <TextField
               label={t('foodEdit.protein')}
+              testID="food-edit-protein"
               value={form.protein}
               onChangeText={(protein) => set({ protein })}
               error={errorText('proteinPer100', max.macro)}
@@ -154,6 +168,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
           <View style={s.cell}>
             <TextField
               label={t('foodEdit.carbs')}
+              testID="food-edit-carbs"
               value={form.carbs}
               onChangeText={(carbs) => set({ carbs })}
               error={errorText('carbsPer100', max.macro)}
@@ -163,6 +178,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
           <View style={s.cell}>
             <TextField
               label={t('foodEdit.fat')}
+              testID="food-edit-fat"
               value={form.fat}
               onChangeText={(fat) => set({ fat })}
               error={errorText('fatPer100', max.macro)}
@@ -171,9 +187,22 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
           </View>
         </View>
 
-        <Button label={t('common.save')} icon="check" size="lg" onPress={save} style={s.save} />
+        <Button
+          label={t('common.save')}
+          icon="check"
+          size="lg"
+          onPress={save}
+          style={s.save}
+          testID="food-edit-save"
+        />
         {existing ? (
-          <Button label={t('foodEdit.delete')} icon="trash" variant="danger" onPress={remove} />
+          <Button
+            label={t('foodEdit.delete')}
+            icon="trash"
+            variant="danger"
+            onPress={remove}
+            testID="food-edit-delete"
+          />
         ) : null}
       </ScrollView>
     </View>
