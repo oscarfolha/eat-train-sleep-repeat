@@ -36,8 +36,11 @@ tags: [plans, screenshots]
       id: details-save
 - tapOn:
     id: details-save
-- assertVisible:
-    id: details-goal
+# The results open where the form was scrolled: go back up to the verdict.
+- scrollUntilVisible:
+    element:
+      id: details-goal
+    direction: UP
 - takeScreenshot: screenshots/body-details-2-verdict
 - scrollUntilVisible:
     element:
