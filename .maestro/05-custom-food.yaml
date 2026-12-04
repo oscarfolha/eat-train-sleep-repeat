@@ -9,10 +9,20 @@ tags: [foods]
 - tapOn:
     id: picker-create-food
 # Saving an empty form shows errors and stays on the form.
+# The form is taller than the screen: Save sits below the fold.
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: food-edit-save
+    direction: DOWN
 - tapOn:
     id: food-edit-save
 - assertVisible:
     id: food-edit-save
+- scrollUntilVisible:
+    element:
+      id: food-edit-name
+    direction: UP
 - tapOn:
     id: food-edit-name
 - inputText: Zestbar
@@ -29,6 +39,10 @@ tags: [foods]
     id: food-edit-fat
 - inputText: '18'
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: food-edit-save
+    direction: DOWN
 - tapOn:
     id: food-edit-save
 - tapOn:
