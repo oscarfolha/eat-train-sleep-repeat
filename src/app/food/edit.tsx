@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, IconButton, Segmented, Text, TextField } from '@/components/ui';
@@ -17,6 +17,7 @@ import {
   type FoodFormInput,
 } from '@/domain/validation';
 import { useFormat } from '@/hooks/useFormat';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useT } from '@/i18n';
 import { makeStyles, space } from '@/theme';
 
@@ -46,6 +47,10 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
   const t = useT();
   const f = useFormat();
   const insets = useSafeAreaInsets();
+  // Regression: on Android the keyboard covered Save and the form could not scroll
+  // past it (`automaticallyAdjustKeyboardInsets` is iOS-only). Pad by its height.
+  const keyboard = useKeyboardHeight();
+  const keyboardPad = Platform.OS === 'android' ? keyboard : 0;
   const [form, setForm] = useState<FoodFormInput>(() => toInput(existing));
   const [errors, setErrors] = useState<FieldErrors<FoodDraft>>({});
   const set = (patch: Partial<FoodFormInput>) => setForm((prev) => ({ ...prev, ...patch }));
@@ -94,7 +99,10 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
+        contentContainerStyle={[
+          s.content,
+          { paddingBottom: insets.bottom + space.xxl + keyboardPad },
+        ]}>
         <View style={s.header}>
           <Text variant="title">{existing ? t('foodEdit.editTitle') : t('foodEdit.newTitle')}</Text>
           <IconButton icon="close" label={t('common.cancel')} onPress={() => router.back()} />

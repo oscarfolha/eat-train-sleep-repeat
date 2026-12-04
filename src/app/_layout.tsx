@@ -22,7 +22,8 @@ import { db } from '@/db/client';
 import { useT } from '@/i18n';
 import { BRAND } from '@/i18n/brand';
 import { useAppearance } from '@/hooks/useAppearance';
-import { installGlobalErrorHandler } from '@/services/crashReporter';
+import { useBootTimeout } from '@/hooks/useBootTimeout';
+import { installGlobalErrorHandler, reportError } from '@/services/crashReporter';
 import { useSettings } from '@/stores/settings';
 import { fonts, palettes, useTheme } from '@/theme';
 
@@ -47,8 +48,24 @@ export default function RootLayout() {
     if (migration.success && !useSettings.getState().loaded) useSettings.getState().boot();
   }, [migration.success]);
 
-  const error = migration.error ?? bootError;
   const ready = (fontsLoaded || !!fontError) && settingsLoaded;
+  // Never sit on the splash screen forever: after a timeout show the boot error
+  // (the app still opens if boot finishes later).
+  const timedOut = useBootTimeout(ready || !!migration.error || !!bootError);
+  const error = migration.error ?? bootError ?? (timedOut ? 'timeout' : null);
+
+  useEffect(() => {
+    if (!timedOut) return;
+    const pending = [
+      !(fontsLoaded || fontError) && 'fonts',
+      !migration.success && 'migrations',
+      !settingsLoaded && 'settings',
+    ].filter(Boolean);
+    reportError({
+      source: 'global',
+      error: new Error(`Boot timed out waiting for: ${pending.join(', ')}`),
+    });
+  }, [timedOut]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (ready || error) SplashScreen.hideAsync();
@@ -139,7 +156,7 @@ function App() {
   );
 }
 
-/** Shown if the database cannot be opened or migrated. Fonts may be missing here. */
+/** Shown if the database cannot be opened or migrated, or boot times out. Fonts may be missing here. */
 function BootError() {
   return (
     <View style={styles.error}>
@@ -147,7 +164,7 @@ function BootError() {
         {BRAND.name}
       </Text>
       <Text color={palettes.dark.textMuted} style={{ fontFamily: undefined }} align="center">
-        The app could not start its local database. Please restart the app. If this keeps happening,
+        The app could not start. Please close it and open it again. If this keeps happening,
         reinstall it.
       </Text>
     </View>
