@@ -1,15 +1,15 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeInRight, FadeOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, Text, TextField } from '@/components/ui';
@@ -32,6 +32,18 @@ export default function Onboarding() {
   const locale = useSettings((st) => st.locale);
   const [step, setStep] = useState<'language' | 'name'>('language');
   const [name, setName] = useState('');
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  // Regression: on Android the name step opened with the keyboard covering the
+  // field (the wordmark fills the top of the screen), so users typed blind and E2E
+  // could not find it. Keep the step in view once the keyboard is up.
+  useEffect(() => {
+    if (step !== 'name') return;
+    const sub = Keyboard.addListener('keyboardDidShow', () =>
+      scroll.current?.scrollToEnd({ animated: true }),
+    );
+    return () => sub.remove();
+  }, [step]);
 
   // Preselect the device language once; the UI switches live as the user picks.
   useEffect(() => {
@@ -47,7 +59,7 @@ export default function Onboarding() {
   };
 
   return (
-    <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={s.root} behavior="padding">
       <LinearGradient
         colors={c.heroGradient}
         style={StyleSheet.absoluteFill}
@@ -56,6 +68,7 @@ export default function Onboarding() {
       />
       <View style={s.orb} pointerEvents="none" />
       <ScrollView
+        ref={scroll}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           s.content,
@@ -80,6 +93,7 @@ export default function Onboarding() {
           <Animated.View
             key="language"
             entering={FadeInDown.delay(200).duration(500)}
+            exiting={FadeOutLeft.duration(200)}
             style={s.step}>
             <Text variant="overline" tone="muted">
               {t('onboarding.language')}
@@ -117,10 +131,7 @@ export default function Onboarding() {
             />
           </Animated.View>
         ) : (
-          // Regression: the name step used to fade in (FadeInRight) while the language
-          // step faded out and the keyboard opened. On a slow Android device it stayed
-          // at opacity 0: invisible and untappable. It now appears without animation.
-          <View key="name" style={s.step}>
+          <Animated.View key="name" entering={FadeInRight.duration(400)} style={s.step}>
             <Text variant="title">{t('onboarding.nameTitle')}</Text>
             <TextField
               large
@@ -150,7 +161,7 @@ export default function Onboarding() {
               onPress={finish}
               testID="onboarding-start"
             />
-          </View>
+          </Animated.View>
         )}
       </ScrollView>
     </KeyboardAvoidingView>
