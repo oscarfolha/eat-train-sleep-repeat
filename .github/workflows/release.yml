@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -52,7 +52,7 @@ jobs:
       - name: Skip when EAS is not configured
         if: env.EXPO_TOKEN == ''
         run: echo "::notice::EXPO_TOKEN secret not set; skipping EAS build. See README > Releases."
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.EXPO_TOKEN != ''
       - uses: actions/setup-node@v4
         if: env.EXPO_TOKEN != ''
