@@ -52,13 +52,18 @@ tags: [today, screenshots]
 - tapOn:
     id: food-edit-kcal
 - inputText: '450'
+# Close the keyboard first: tapping the next field while it moves drops a character.
+- hideKeyboard
 - tapOn:
     id: food-edit-carbs
 - inputText: '40'
+- hideKeyboard
 - tapOn:
     id: food-edit-fat
 - inputText: '25'
 - hideKeyboard
+- assertVisible: '40'
+- assertVisible: '25'
 - scrollUntilVisible:
     element:
       id: food-edit-fiber
