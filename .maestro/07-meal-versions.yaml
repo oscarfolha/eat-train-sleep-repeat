@@ -42,11 +42,14 @@ tags: [plans, screenshots]
     commands:
       - tapOn:
           id: today-meal-0
-- assertVisible: Which version?
+# Labels are uppercased on Android ("WHICH VERSION?"): assert by id.
+- assertVisible:
+    id: today-meal-0-option-1
 - takeScreenshot: screenshots/meal-versions-2-today
 - tapOn:
     id: today-meal-0-option-0
 - takeScreenshot: screenshots/meal-versions-3-today-switched
 - tapOn:
     id: today-meal-0-eaten
-- assertVisible: .*Eaten.*
+- assertVisible:
+    id: today-meal-0-undo
