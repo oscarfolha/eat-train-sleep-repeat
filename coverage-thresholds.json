@@ -1,0 +1,26 @@
+{
+  "global": {
+    "statements": 83,
+    "branches": 70,
+    "functions": 76,
+    "lines": 85
+  },
+  "./src/domain/": {
+    "statements": 96,
+    "branches": 88,
+    "functions": 98,
+    "lines": 98
+  },
+  "./src/data/": {
+    "statements": 100,
+    "branches": 93,
+    "functions": 100,
+    "lines": 100
+  },
+  "./src/services/": {
+    "statements": 95,
+    "branches": 88,
+    "functions": 87,
+    "lines": 97
+  }
+}

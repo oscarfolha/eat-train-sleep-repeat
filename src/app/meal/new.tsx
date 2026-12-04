@@ -10,6 +10,8 @@ import { LIMITS, validateMealInput } from '@/domain/validation';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
+
 const SUGGESTIONS = [
   ['meal.suggest.breakfast', '08:00'],
   ['meal.suggest.morningSnack', '10:30'],
@@ -42,6 +44,7 @@ export default function NewMealSheet() {
       <Text variant="title">{t('meal.new')}</Text>
       <TextField
         label={t('meal.name')}
+        testID="meal-new-name"
         value={name}
         onChangeText={setName}
         placeholder={t('meal.namePlaceholder')}
@@ -53,6 +56,7 @@ export default function NewMealSheet() {
           <Chip
             key={key}
             label={t(key)}
+            testID={`meal-new-suggest-${hhmm}`}
             selected={name === t(key)}
             onPress={() => {
               setName(t(key));
@@ -70,6 +74,7 @@ export default function NewMealSheet() {
         size="lg"
         icon="check"
         disabled={!valid}
+        testID="meal-new-create"
         onPress={() => {
           if (!valid) return;
           const id = createMeal(template.id, valid.name, valid.time);

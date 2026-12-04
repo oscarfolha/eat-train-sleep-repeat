@@ -12,6 +12,8 @@ import { useTemplates, useWeekPlan } from '@/hooks/usePlanData';
 import { useT } from '@/i18n';
 import { makeStyles, radius, space, useTheme } from '@/theme';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
+
 export default function PlansScreen() {
   const c = useTheme();
   const s = useStyles();
@@ -42,7 +44,7 @@ export default function PlansScreen() {
           icon="fork"
           title={t('plans.emptyTitle')}
           body={t('plans.emptyBody')}
-          action={<Button label={t('plans.new')} icon="add" onPress={create} />}
+          action={<Button label={t('plans.new')} icon="add" onPress={create} testID="plans-new" />}
         />
       ) : (
         <View style={s.list}>
@@ -53,6 +55,7 @@ export default function PlansScreen() {
             return (
               <Animated.View key={tp.id} entering={FadeInDown.delay(i * 60).duration(380)}>
                 <Pressable
+                  testID={`plans-template-${i}`}
                   accessibilityRole="button"
                   onPress={() => router.push(`/template/${tp.id}`)}
                   style={({ pressed }) => [s.card, pressed && { transform: [{ scale: 0.99 }] }]}>
@@ -117,6 +120,7 @@ export default function PlansScreen() {
               variant="secondary"
               disabled={atLimit}
               onPress={create}
+              testID="plans-new"
             />
             <View style={s.limit}>
               <Text variant="caption" tone="muted" align="center">

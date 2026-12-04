@@ -9,7 +9,17 @@ const [jsPattern, [babelJest, babelOptions]] = Object.entries(expoPreset.transfo
 module.exports = {
   preset: 'jest-expo',
   testMatch: ['<rootDir>/src/**/*.test.ts?(x)'],
-  moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
+  setupFiles: ['<rootDir>/src/test/setup.ts'],
+  setupFilesAfterEnv: ['<rootDir>/src/test/setupAfterEnv.ts'],
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+    // Real SQLite (node:sqlite) behind the expo-sqlite API. See src/test/fakeExpoSqlite.ts.
+    '^expo-sqlite$': '<rootDir>/src/test/fakeExpoSqlite.ts',
+    // Reanimated 4.7's own mock crashes under Jest. expo-router/testing-library
+    // also loads `react-native-reanimated/mock`, so map both paths.
+    '^react-native-reanimated$': '<rootDir>/src/test/reanimatedEntry.ts',
+    '^react-native-reanimated/mock$': '<rootDir>/src/test/reanimatedMock.tsx',
+  },
   transform: {
     ...expoPreset.transform,
     [jsPattern]: [
@@ -17,10 +27,22 @@ module.exports = {
       { ...babelOptions, caller: { ...babelOptions.caller, supportsReactCompiler: true } },
     ],
   },
-  // Business logic is the safety net: keep it well covered.
-  collectCoverageFrom: ['src/domain/**/*.ts', 'src/i18n/**/*.ts', 'src/db/live.ts', '!**/*.test.*'],
-  coverageThreshold: { global: { statements: 80, branches: 75, lines: 80, functions: 65 } },
+  // Everything in src/ counts. Native glue that only runs on a device (root
+  // layouts, keyboard bar, app-state hooks) is covered by Maestro flows instead.
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/**/*.test.{ts,tsx}',
+    '!src/**/*.d.ts',
+    '!src/test/**',
+    '!src/db/seedFoods.ts',
+    '!src/app/**/_layout.tsx',
+    '!src/components/ui/index.ts',
+  ],
+  coverageReporters: ['text-summary', 'json', 'lcov'],
+  // Ratchet: floors live in coverage-thresholds.json and only go up.
+  // `npm run coverage:ratchet` raises them to the current numbers.
+  coverageThreshold: require('./coverage-thresholds.json'),
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|drizzle-orm|zustand)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|drizzle-orm|zustand|standard-navigation)',
   ],
 };

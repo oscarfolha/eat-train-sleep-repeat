@@ -194,6 +194,17 @@ export const es: Dictionary = {
   'settings.sources':
     'Alimentos genéricos: USDA FoodData Central (dominio público). Productos: Open Food Facts (ODbL).',
   'settings.version': 'Versión {version}',
+  'error.title': 'Algo falló en esta pantalla',
+  'error.body': 'El error se guardó en este dispositivo. Puedes compartirlo desde Ajustes.',
+  'error.retry': 'Reintentar',
+  'error.home': 'Ir a Hoy',
+  'settings.diagnostics': 'Diagnóstico',
+  'settings.errorLog': 'Registro de errores',
+  'settings.errorLogCount_one': '{count} error guardado en este dispositivo',
+  'settings.errorLogCount_other': '{count} errores guardados en este dispositivo',
+  'settings.errorLogShare': 'Compartir registro de errores',
+  'settings.errorLogClear': 'Borrar registro de errores',
+  'settings.errorLogEmpty': 'No hay errores registrados.',
 
   'notif.title': '{meal} · {time}',
   'notif.body': 'Hora de comer. Toca para ver tu plan.',

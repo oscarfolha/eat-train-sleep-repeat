@@ -20,6 +20,8 @@ import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { makeStyles, space } from '@/theme';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
+
 export default function FoodEditScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const foodId = id ? Number(id) : null;
@@ -100,6 +102,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
 
         <TextField
           label={t('foodEdit.name')}
+          testID="food-edit-name"
           value={form.name}
           onChangeText={(name) => set({ name })}
           maxLength={LIMITS.nameMax}
@@ -108,6 +111,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
         />
         <TextField
           label={t('foodEdit.brand')}
+          testID="food-edit-brand"
           value={form.brand}
           onChangeText={(brand) => set({ brand })}
           maxLength={LIMITS.brandMax}
@@ -131,6 +135,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
         </Text>
         <TextField
           label={t('foodEdit.kcal')}
+          testID="food-edit-kcal"
           value={form.kcal}
           onChangeText={(kcal) => set({ kcal })}
           error={errorText('kcalPer100', max.kcal)}
@@ -145,6 +150,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
           <View style={s.cell}>
             <TextField
               label={t('foodEdit.protein')}
+              testID="food-edit-protein"
               value={form.protein}
               onChangeText={(protein) => set({ protein })}
               error={errorText('proteinPer100', max.macro)}
@@ -154,6 +160,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
           <View style={s.cell}>
             <TextField
               label={t('foodEdit.carbs')}
+              testID="food-edit-carbs"
               value={form.carbs}
               onChangeText={(carbs) => set({ carbs })}
               error={errorText('carbsPer100', max.macro)}
@@ -163,6 +170,7 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
           <View style={s.cell}>
             <TextField
               label={t('foodEdit.fat')}
+              testID="food-edit-fat"
               value={form.fat}
               onChangeText={(fat) => set({ fat })}
               error={errorText('fatPer100', max.macro)}
@@ -171,9 +179,22 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
           </View>
         </View>
 
-        <Button label={t('common.save')} icon="check" size="lg" onPress={save} style={s.save} />
+        <Button
+          label={t('common.save')}
+          icon="check"
+          size="lg"
+          onPress={save}
+          style={s.save}
+          testID="food-edit-save"
+        />
         {existing ? (
-          <Button label={t('foodEdit.delete')} icon="trash" variant="danger" onPress={remove} />
+          <Button
+            label={t('foodEdit.delete')}
+            icon="trash"
+            variant="danger"
+            onPress={remove}
+            testID="food-edit-delete"
+          />
         ) : null}
       </ScrollView>
     </View>

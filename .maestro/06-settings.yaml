@@ -1,0 +1,18 @@
+# Feature: settings (name, weekend, diagnostics).
+appId: com.eattrainsleeprepeat.app
+tags: [settings]
+---
+- runFlow: subflows/onboard.yaml
+- tapOn: Settings
+- tapOn:
+    id: settings-name
+- eraseText
+- inputText: Renamed
+- hideKeyboard
+- tapOn:
+    id: settings-weekend
+- assertVisible: No errors recorded.
+- tapOn: Week
+- assertVisible: Weekend is turned off.*
+- tapOn: Today
+- assertVisible: .*Renamed.*

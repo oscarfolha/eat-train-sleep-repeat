@@ -12,7 +12,8 @@ export type TableName =
   | 'week_plan'
   | 'meal_logs'
   | 'meal_log_choices'
-  | 'settings';
+  | 'settings'
+  | 'error_log';
 
 type Listener = (changed: ReadonlySet<string>) => void;
 

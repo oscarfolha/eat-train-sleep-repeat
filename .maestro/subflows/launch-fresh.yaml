@@ -1,0 +1,7 @@
+# Fresh install state: no data, not onboarded, notifications allowed.
+appId: com.eattrainsleeprepeat.app
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow

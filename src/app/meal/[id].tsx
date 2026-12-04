@@ -38,6 +38,8 @@ import { openPicker } from '@/navigation';
 import { localizedFoodName, useT } from '@/i18n';
 import { fonts, makeStyles, radius, space, useTheme } from '@/theme';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
+
 export default function MealScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const mealId = Number(id);
@@ -86,11 +88,13 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
           icon="add"
           size="lg"
           onPress={() => openPicker({ kind: 'newGroup', mealId: meal.id })}
+          testID="meal-add-food"
         />
       }>
       <View style={s.stack}>
         <TextField
           label={t('meal.name')}
+          testID="meal-name"
           value={name}
           onChangeText={setName}
           onBlur={saveName}
@@ -136,6 +140,7 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
             right={
               <Toggle
                 label={t('meal.reminder')}
+                testID="meal-reminder"
                 value={meal.reminderEnabled}
                 onChange={(reminderEnabled) => updateMeal(meal.id, { reminderEnabled })}
               />
@@ -149,7 +154,7 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
         <EmptyState icon="fork" title={t('meal.addFood')} body={t('meal.noFoods')} />
       ) : (
         <View style={s.groups}>
-          {meal.groups.map((group) => {
+          {meal.groups.map((group, gi) => {
             const multi = group.options.length > 1;
             return (
               <Animated.View key={group.id} layout={LinearTransition} entering={FadeIn}>
@@ -193,6 +198,7 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
                       size="sm"
                       variant="secondary"
                       onPress={() => openPicker({ kind: 'newOption', groupId: group.id })}
+                      testID={`meal-group-${gi}-alternative`}
                     />
                     {!multi ? (
                       <Button
@@ -219,6 +225,7 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
         variant="danger"
         onPress={confirmDelete}
         style={s.delete}
+        testID="meal-delete"
       />
     </Screen>
   );

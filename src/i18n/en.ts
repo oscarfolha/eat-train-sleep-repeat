@@ -204,6 +204,17 @@ export const en = {
   'settings.sources':
     'Generic foods: USDA FoodData Central (public domain). Products: Open Food Facts (ODbL).',
   'settings.version': 'Version {version}',
+  'error.title': 'Something broke on this screen',
+  'error.body': 'The error was saved on this device. You can share it from Settings.',
+  'error.retry': 'Try again',
+  'error.home': 'Go to Today',
+  'settings.diagnostics': 'Diagnostics',
+  'settings.errorLog': 'Error log',
+  'settings.errorLogCount_one': '{count} error saved on this device',
+  'settings.errorLogCount_other': '{count} errors saved on this device',
+  'settings.errorLogShare': 'Share error log',
+  'settings.errorLogClear': 'Clear error log',
+  'settings.errorLogEmpty': 'No errors recorded.',
 
   // Notifications
   'notif.title': '{meal} · {time}',

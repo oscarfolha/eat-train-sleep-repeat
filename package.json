@@ -41,8 +41,10 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
+    "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
+    "lint-staged": "^17.6.3",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3"
   },
@@ -57,7 +59,20 @@
     "format": "prettier --write .",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:ci",
     "format:check": "prettier --check .",
-    "test:ci": "jest --ci --coverage"
+    "test:ci": "jest --ci --coverage",
+    "prepare": "husky",
+    "coverage:ratchet": "node scripts/coverage-ratchet.mjs",
+    "e2e": "maestro test .maestro",
+    "e2e:smoke": "maestro test .maestro --include-tags smoke",
+    "check:tests-touched": "node scripts/check-tests-touched.mjs"
   },
-  "private": true
+  "private": true,
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "prettier --write",
+      "eslint --fix --max-warnings=0",
+      "jest --findRelatedTests --passWithNoTests --bail"
+    ],
+    "*.{js,mjs,cjs,json,md,yml,yaml}": "prettier --write"
+  }
 }

@@ -174,6 +174,22 @@ export const settings = sqliteTable('settings', {
   value: text('value').notNull(),
 });
 
+/**
+ * Local crash/error log. Never leaves the device unless the user shares it
+ * from Settings. Capped in `data/errorLog.ts`.
+ */
+export const errorLog = sqliteTable('error_log', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  createdAt: createdAt(),
+  /** Where it was caught: 'route' (error boundary) or 'global' (uncaught). */
+  source: text('source', { enum: ['route', 'global'] }).notNull(),
+  fatal: integer('fatal', { mode: 'boolean' }).notNull().default(false),
+  route: text('route'),
+  message: text('message').notNull(),
+  stack: text('stack'),
+  appVersion: text('app_version'),
+});
+
 // Relations (used by the relational query API to load a whole plan in one query).
 
 export const dayTemplatesRelations = relations(dayTemplates, ({ many }) => ({
@@ -214,3 +230,4 @@ export const mealLogChoicesRelations = relations(mealLogChoices, ({ one }) => ({
 export type FoodRow = typeof foods.$inferSelect;
 export type DayTemplateRow = typeof dayTemplates.$inferSelect;
 export type MealRow = typeof meals.$inferSelect;
+export type ErrorLogRow = typeof errorLog.$inferSelect;

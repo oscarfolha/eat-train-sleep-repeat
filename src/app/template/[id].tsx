@@ -22,6 +22,8 @@ import { PLAN_TABLES } from '@/hooks/usePlanData';
 import { useT } from '@/i18n';
 import { makeStyles, radius, space, useTheme } from '@/theme';
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
+
 export default function TemplateScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const templateId = Number(id);
@@ -66,6 +68,7 @@ function TemplateEditor({
         <View style={s.stack}>
           <TextField
             label={t('template.name')}
+            testID="template-name"
             value={name}
             onChangeText={setName}
             onBlur={() => updateTemplate(template.id, { name })}
@@ -131,6 +134,7 @@ function TemplateEditor({
                 icon="add"
                 size="sm"
                 onPress={() => router.push(`/meal/new?templateId=${template.id}`)}
+                testID="template-add-meal"
               />
             ) : undefined
           }
@@ -146,6 +150,7 @@ function TemplateEditor({
                 label={t('template.addMeal')}
                 icon="add"
                 onPress={() => router.push(`/meal/new?templateId=${template.id}`)}
+                testID="template-add-meal"
               />
             }
           />
@@ -159,6 +164,7 @@ function TemplateEditor({
                   layout={LinearTransition}
                   entering={FadeInDown.delay(i * 40)}>
                   <Pressable
+                    testID={`template-meal-${i}`}
                     accessibilityRole="button"
                     onPress={() => router.push(`/meal/${meal.id}`)}
                     style={({ pressed }) => [s.meal, pressed && { opacity: 0.85 }]}>
@@ -193,6 +199,7 @@ function TemplateEditor({
           variant="danger"
           onPress={confirmDelete}
           style={s.delete}
+          testID="template-delete"
         />
       </Screen>
     </>

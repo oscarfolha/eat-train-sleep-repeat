@@ -1,0 +1,29 @@
+# Feature: Today view, check off a meal, undo.
+appId: com.eattrainsleeprepeat.app
+tags: [today, smoke]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- back
+- back
+- tapOn: Today
+- assertVisible:
+    id: today-meal-0
+# The next meal opens expanded; tap it open otherwise.
+- runFlow:
+    when:
+      notVisible:
+        id: today-meal-0-eaten
+    commands:
+      - tapOn:
+          id: today-meal-0
+- tapOn:
+    id: today-meal-0-eaten
+- assertVisible: .*Eaten.*
+- assertVisible: All meals done.*
+# Undo brings it back.
+- tapOn:
+    id: today-meal-0
+- tapOn:
+    id: today-meal-0-undo
+- assertNotVisible: All meals done.*

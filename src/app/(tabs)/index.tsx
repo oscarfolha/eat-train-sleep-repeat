@@ -13,8 +13,11 @@ import { useFormat } from '@/hooks/useFormat';
 import { useNow } from '@/hooks/useNow';
 import { useDayPlan } from '@/hooks/usePlanData';
 import { useT } from '@/i18n';
+import { BRAND } from '@/i18n/brand';
 import { useSettings } from '@/stores/settings';
 import { space } from '@/theme';
+
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 function greetingKey(hour: number) {
   if (hour < 12) return 'greeting.morning';
@@ -46,6 +49,7 @@ export default function TodayScreen() {
               label={template.name}
               color={template.color}
               onPress={() => router.push(`/template/${template.id}`)}
+              testID="today-template"
             />
           </View>
           <MacroSummary
@@ -67,6 +71,7 @@ export default function TodayScreen() {
                     label={t('today.addMeals')}
                     icon="add"
                     onPress={() => router.push(`/template/${template.id}`)}
+                    testID="today-add-meals"
                   />
                 }
               />
@@ -76,6 +81,7 @@ export default function TodayScreen() {
                   // Remount when the log changes so local choices reset to the saved ones.
                   key={`${meal.id}-${logs.get(meal.id)?.status ?? 'open'}`}
                   meal={meal}
+                  testID={`today-meal-${i}`}
                   state={states.get(meal.id) ?? 'upcoming'}
                   log={logs.get(meal.id)}
                   day={now}
@@ -98,6 +104,7 @@ export default function TodayScreen() {
               label={t('today.createTemplate')}
               icon="add"
               onPress={() => router.navigate('/plans')}
+              testID="today-create-template"
             />
           }
         />
@@ -111,12 +118,13 @@ export default function TodayScreen() {
               label={t('today.planWeek')}
               icon="calendar"
               onPress={() => router.navigate('/week')}
+              testID="today-plan-week"
             />
           }
         />
       )}
       <Text variant="caption" tone="faint" align="center" style={styles.footer}>
-        Eat · Train · Sleep · Repeat
+        {BRAND.footer}
       </Text>
     </Screen>
   );

@@ -20,11 +20,14 @@ import { NotificationBridge } from '@/components/NotificationBridge';
 import { KeyboardDoneBar, Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { useT } from '@/i18n';
+import { BRAND } from '@/i18n/brand';
 import { useAppearance } from '@/hooks/useAppearance';
+import { installGlobalErrorHandler } from '@/services/crashReporter';
 import { useSettings } from '@/stores/settings';
-import { fonts, useTheme } from '@/theme';
+import { fonts, palettes, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+installGlobalErrorHandler();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -140,10 +143,10 @@ function App() {
 function BootError() {
   return (
     <View style={styles.error}>
-      <Text variant="headline" color="#F3F5EE" style={{ fontFamily: undefined }}>
-        Eat Train Sleep Repeat
+      <Text variant="headline" color={palettes.dark.text} style={{ fontFamily: undefined }}>
+        {BRAND.name}
       </Text>
-      <Text color="#9BA1A9" style={{ fontFamily: undefined }} align="center">
+      <Text color={palettes.dark.textMuted} style={{ fontFamily: undefined }} align="center">
         The app could not start its local database. Please restart the app. If this keeps happening,
         reinstall it.
       </Text>
@@ -155,7 +158,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   error: {
     flex: 1,
-    backgroundColor: '#0A0B0D',
+    backgroundColor: palettes.dark.bg,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 32,

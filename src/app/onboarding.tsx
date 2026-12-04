@@ -16,9 +16,12 @@ import { Button, Icon, Text, TextField } from '@/components/ui';
 import { USER_NAME_MAX } from '@/data/settings';
 import { cleanText } from '@/domain/validation';
 import { detectLocale, LOCALE_LABELS, LOCALES, useT } from '@/i18n';
+import { BRAND } from '@/i18n/brand';
 import { requestNotificationPermission } from '@/services/notifications';
 import { useSettings } from '@/stores/settings';
 import { makeStyles, radius, space, useTheme } from '@/theme';
+
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 export default function Onboarding() {
   const c = useTheme();
@@ -63,9 +66,9 @@ export default function Onboarding() {
             <Icon name="flame" size={26} color={c.accentInk} />
           </View>
           <Text variant="display" style={s.wordmark}>
-            Eat.{'\n'}Train.{'\n'}Sleep.{'\n'}
+            {BRAND.wordmark.map((word) => `${word}\n`).join('')}
             <Text variant="display" style={s.wordmark} tone="accent">
-              Repeat.
+              {BRAND.wordmarkAccent}
             </Text>
           </Text>
           <Text variant="headline" tone="muted">
@@ -88,6 +91,7 @@ export default function Onboarding() {
                 return (
                   <Pressable
                     key={l}
+                    testID={`onboarding-lang-${l}`}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: active }}
                     onPress={() => {
@@ -106,7 +110,12 @@ export default function Onboarding() {
                 );
               })}
             </View>
-            <Button label={t('common.continue')} size="lg" onPress={() => setStep('name')} />
+            <Button
+              label={t('common.continue')}
+              size="lg"
+              onPress={() => setStep('name')}
+              testID="onboarding-continue"
+            />
           </Animated.View>
         ) : (
           <Animated.View key="name" entering={FadeInRight.duration(400)} style={s.step}>
@@ -114,6 +123,7 @@ export default function Onboarding() {
             <TextField
               large
               autoFocus
+              testID="onboarding-name"
               value={name}
               onChangeText={setName}
               placeholder={t('onboarding.namePlaceholder')}
@@ -136,6 +146,7 @@ export default function Onboarding() {
               icon="sparkles"
               disabled={!cleanText(name, USER_NAME_MAX)}
               onPress={finish}
+              testID="onboarding-start"
             />
           </Animated.View>
         )}

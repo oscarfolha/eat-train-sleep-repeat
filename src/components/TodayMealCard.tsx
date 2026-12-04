@@ -22,9 +22,21 @@ interface Props {
   isLast: boolean;
   onLog: (status: MealLogStatus, choices: Map<number, number>) => void;
   onUndo: () => void;
+  /** Base id for Maestro flows: `<id>`, `<id>-eaten`, `<id>-skip`, `<id>-undo`. */
+  testID?: string;
 }
 
-export function TodayMealCard({ meal, state, log, day, now, isLast, onLog, onUndo }: Props) {
+export function TodayMealCard({
+  meal,
+  state,
+  log,
+  day,
+  now,
+  isLast,
+  onLog,
+  onUndo,
+  testID,
+}: Props) {
   const c = useTheme();
   const s = useStyles();
   const t = useT();
@@ -99,6 +111,7 @@ export function TodayMealCard({ meal, state, log, day, now, isLast, onLog, onUnd
       </View>
 
       <Pressable
+        testID={testID}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
         accessibilityLabel={`${meal.name}, ${f.time(meal.timeHHMM)}, ${f.energy(kcal)}${status ? `, ${status.label}` : ''}`}
@@ -206,6 +219,7 @@ export function TodayMealCard({ meal, state, log, day, now, isLast, onLog, onUnd
                   variant="secondary"
                   size="sm"
                   onPress={onUndo}
+                  testID={testID ? `${testID}-undo` : undefined}
                 />
               ) : (
                 <>
@@ -213,6 +227,7 @@ export function TodayMealCard({ meal, state, log, day, now, isLast, onLog, onUnd
                     label={t('today.markEaten')}
                     icon="check"
                     style={s.primary}
+                    testID={testID ? `${testID}-eaten` : undefined}
                     onPress={() => {
                       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                       onLog('done', choices);
@@ -223,6 +238,7 @@ export function TodayMealCard({ meal, state, log, day, now, isLast, onLog, onUnd
                     label={t('today.skip')}
                     variant="ghost"
                     onPress={() => onLog('skipped', new Map())}
+                    testID={testID ? `${testID}-skip` : undefined}
                   />
                 </>
               )}

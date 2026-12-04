@@ -19,6 +19,8 @@ interface Props {
   haptic?: boolean;
   style?: ViewStyle;
   accessibilityHint?: string;
+  /** Stable id for Maestro flows and tests. */
+  testID?: string;
 }
 
 export function Button({
@@ -32,6 +34,7 @@ export function Button({
   haptic = true,
   style,
   accessibilityHint,
+  testID,
 }: Props) {
   const c = useTheme();
   const s = useStyles();
@@ -44,6 +47,7 @@ export function Button({
 
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}

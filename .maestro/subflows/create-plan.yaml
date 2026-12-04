@@ -1,0 +1,29 @@
+# From Today with no plan: create a template with one meal ("Late snack",
+# suggested time) holding 100 g of the first food matching "oats".
+# Ends on the meal screen.
+appId: com.eattrainsleeprepeat.app
+---
+- tapOn:
+    id: today-create-template
+- tapOn:
+    id: plans-new
+- tapOn:
+    id: template-add-meal
+- tapOn:
+    id: meal-new-name
+- eraseText
+- inputText: Late snack
+- hideKeyboard
+- tapOn:
+    id: meal-new-create
+- tapOn:
+    id: meal-add-food
+- tapOn:
+    id: picker-search
+- inputText: oats
+- tapOn:
+    id: picker-food-0
+- tapOn:
+    id: picker-add
+- assertVisible:
+    id: meal-add-food

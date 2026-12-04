@@ -197,6 +197,18 @@ export const de: Dictionary = {
   'settings.sources':
     'Allgemeine Lebensmittel: USDA FoodData Central (gemeinfrei). Produkte: Open Food Facts (ODbL).',
   'settings.version': 'Version {version}',
+  'error.title': 'Auf diesem Bildschirm ist ein Fehler aufgetreten',
+  'error.body':
+    'Der Fehler wurde auf diesem Gerät gespeichert. Du kannst ihn in den Einstellungen teilen.',
+  'error.retry': 'Erneut versuchen',
+  'error.home': 'Zu Heute',
+  'settings.diagnostics': 'Diagnose',
+  'settings.errorLog': 'Fehlerprotokoll',
+  'settings.errorLogCount_one': '{count} Fehler auf diesem Gerät gespeichert',
+  'settings.errorLogCount_other': '{count} Fehler auf diesem Gerät gespeichert',
+  'settings.errorLogShare': 'Fehlerprotokoll teilen',
+  'settings.errorLogClear': 'Fehlerprotokoll löschen',
+  'settings.errorLogEmpty': 'Keine Fehler gespeichert.',
 
   'notif.title': '{meal} · {time}',
   'notif.body': 'Zeit zu essen. Tippe, um deinen Plan zu sehen.',
