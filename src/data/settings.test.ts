@@ -29,6 +29,14 @@ describe('settings', () => {
       energyUnit: 'kj',
       appearance: 'light',
       seedVersion: 3,
+      unitSystem: 'imperial',
+      bodyProfile: {
+        heightCm: 170,
+        weightKg: 65,
+        birthYear: 1990,
+        sex: 'female',
+        activity: 'light',
+      },
     } as const;
     writeSettings(patch);
     expect(readSettings()).toEqual(patch);
@@ -72,5 +80,11 @@ describe('week plan', () => {
     expect(plan.get(0)).toBeNull();
     expect(plan.get(1)).toBe(first);
     expect(plan.get(6)).toBe(second);
+  });
+
+  it('falls back on a malformed body profile or unit system', () => {
+    writeRaw('bodyProfile', JSON.stringify({ heightCm: 10 }));
+    writeRaw('unitSystem', JSON.stringify('cubits'));
+    expect(readSettings()).toMatchObject({ bodyProfile: null, unitSystem: 'metric' });
   });
 });

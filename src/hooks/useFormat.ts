@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
 
+import { kgToLb } from '@/domain/body';
 import { KJ_PER_KCAL } from '@/domain/nutrition';
 import { formatTime, weekdayName } from '@/domain/time';
 import type { FoodUnit, Weekday } from '@/domain/types';
 import { INTL_TAGS, translate } from '@/i18n';
 import { useSettings } from '@/stores/settings';
+
+const LB_PER_KG = kgToLb(1);
 
 /** Intl.NumberFormat when the JS engine has it, else a plain fallback. */
 function numberFormat(tag: string, digits: number): { format: (n: number) => string } {
@@ -20,6 +23,7 @@ function numberFormat(tag: string, digits: number): { format: (n: number) => str
 export function useFormat() {
   const locale = useSettings((s) => s.locale);
   const energyUnit = useSettings((s) => s.energyUnit);
+  const unitSystem = useSettings((s) => s.unitSystem);
 
   return useMemo(() => {
     const tag = INTL_TAGS[locale];
@@ -37,6 +41,17 @@ export function useFormat() {
       energy: (kcal: number) => `${int.format(Math.round(energyValue(kcal)))} ${energyLabel}`,
       grams: (g: number) => `${g > 0 && g < 10 ? dec.format(g) : int.format(Math.round(g))} g`,
       number: (n: number) => dec.format(n),
+      /** Signed energy difference: "+250 kcal" / "−300 kcal". */
+      energyDelta: (kcal: number) => {
+        const v = Math.round(energyValue(kcal));
+        return `${v > 0 ? '+' : v < 0 ? '−' : ''}${int.format(Math.abs(v))} ${energyLabel}`;
+      },
+      /** Body weight in the user's unit system ("80 kg" / "176.4 lb"). */
+      bodyWeight: (kg: number, signed = false) => {
+        const v = unitSystem === 'imperial' ? kg * LB_PER_KG : kg;
+        const sign = signed ? (v > 0.005 ? '+' : v < -0.005 ? '−' : '') : '';
+        return `${sign}${dec.format(Math.abs(Math.round(v * 100) / 100))} ${unitSystem === 'imperial' ? 'lb' : 'kg'}`;
+      },
       quantity: (q: number, unit: FoodUnit) =>
         `${dec.format(q)} ${translate(locale, `unit.${unit}`)}`,
       time: (hhmm: string) => formatTime(hhmm, tag),
@@ -45,7 +60,7 @@ export function useFormat() {
       longDate: (d: Date) =>
         d.toLocaleDateString(tag, { weekday: 'long', day: 'numeric', month: 'long' }),
     };
-  }, [locale, energyUnit]);
+  }, [locale, energyUnit, unitSystem]);
 }
 
 export type Formatters = ReturnType<typeof useFormat>;

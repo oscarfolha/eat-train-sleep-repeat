@@ -1,15 +1,15 @@
 {
   "global": {
-    "statements": 84,
-    "branches": 72,
-    "functions": 77,
-    "lines": 86
+    "statements": 86,
+    "branches": 74,
+    "functions": 79,
+    "lines": 87
   },
   "./src/domain/": {
-    "statements": 96,
-    "branches": 88,
+    "statements": 97,
+    "branches": 92,
     "functions": 98,
-    "lines": 98
+    "lines": 99
   },
   "./src/data/": {
     "statements": 100,
