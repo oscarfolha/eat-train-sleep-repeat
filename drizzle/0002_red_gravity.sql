@@ -1,0 +1,1 @@
+ALTER TABLE `meals` ADD `versioned` integer DEFAULT false NOT NULL;

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { TimeField } from '@/components/TimeField';
@@ -8,6 +8,7 @@ import {
   Button,
   KEYBOARD_DONE_ID,
   Card,
+  Chip,
   Divider,
   EmptyState,
   Icon,
@@ -20,10 +21,12 @@ import {
   Toggle,
 } from '@/components/ui';
 import {
+  addMealVersion,
   deleteMeal,
   getMealPlan,
   removeItem,
   removeOption,
+  renameOption,
   setDefaultOption,
   updateItemQuantity,
   updateMeal,
@@ -59,6 +62,16 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
   const f = useFormat();
   const [name, setName] = useState(meal.name);
   const totals = mealMacros(meal);
+  const versions = meal.versioned ? (meal.groups[0]?.options ?? []) : [];
+  const [activeVersionId, setActiveVersionId] = useState<number | null>(null);
+  const activeVersion =
+    versions.find((o) => o.id === activeVersionId) ??
+    versions.find((o) => o.isDefault) ??
+    versions[0];
+  const canAddVersion =
+    !meal.versioned && meal.groups.length > 0 && meal.groups.every((g) => g.options.length === 1);
+
+  const addVersion = () => setActiveVersionId(addMealVersion(meal.id, activeVersion?.id));
 
   const saveName = () => {
     const clean = cleanText(name, LIMITS.mealNameMax);
@@ -87,7 +100,13 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
           label={t('meal.addFood')}
           icon="add"
           size="lg"
-          onPress={() => openPicker({ kind: 'newGroup', mealId: meal.id })}
+          onPress={() =>
+            openPicker(
+              activeVersion
+                ? { kind: 'option', optionId: activeVersion.id }
+                : { kind: 'newGroup', mealId: meal.id },
+            )
+          }
           testID="meal-add-food"
         />
       }>
@@ -149,7 +168,57 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
         </Card>
       </View>
 
-      <SectionHeader title={t('meal.foods')} />
+      {activeVersion ? (
+        <VersionsEditor
+          groupId={meal.groups[0].id}
+          versions={versions}
+          active={activeVersion}
+          onSelect={setActiveVersionId}
+          onAdd={addVersion}
+        />
+      ) : (
+        <>
+          <SectionHeader title={t('meal.foods')} />
+          <FoodGroups meal={meal} />
+          {canAddVersion ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={addVersion}
+              testID="meal-add-version"
+              style={s.addVersion}>
+              <Icon name="swap" size={16} color={c.accentText} />
+              <View style={s.addVersionText}>
+                <Text variant="bodyStrong" tone="accent">
+                  {t('meal.addVersion')}
+                </Text>
+                <Text variant="caption" tone="muted">
+                  {t('meal.addVersionHint')}
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
+        </>
+      )}
+
+      <Button
+        label={t('meal.delete')}
+        icon="trash"
+        variant="danger"
+        onPress={confirmDelete}
+        style={s.delete}
+        testID="meal-delete"
+      />
+    </Screen>
+  );
+}
+
+/** Per-food groups: plain items and "this or that" alternatives. */
+function FoodGroups({ meal }: { meal: PlanMeal }) {
+  const c = useTheme();
+  const s = useStyles();
+  const t = useT();
+  return (
+    <>
       {meal.groups.length === 0 ? (
         <EmptyState icon="fork" title={t('meal.addFood')} body={t('meal.noFoods')} />
       ) : (
@@ -218,16 +287,115 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
           })}
         </View>
       )}
+    </>
+  );
+}
 
-      <Button
-        label={t('meal.delete')}
-        icon="trash"
-        variant="danger"
-        onPress={confirmDelete}
-        style={s.delete}
-        testID="meal-delete"
-      />
-    </Screen>
+const versionName = (t: ReturnType<typeof useT>, option: PlanOption, index: number) =>
+  option.label ?? t('meal.version', { letter: String.fromCharCode(65 + (index % 26)) });
+
+/** Whole-meal versions: a tab per version, then the active version's foods. */
+function VersionsEditor({
+  groupId,
+  versions,
+  active,
+  onSelect,
+  onAdd,
+}: {
+  groupId: number;
+  versions: PlanOption[];
+  active: PlanOption;
+  onSelect: (id: number) => void;
+  onAdd: () => void;
+}) {
+  const c = useTheme();
+  const s = useStyles();
+  const t = useT();
+  const f = useFormat();
+  const index = versions.findIndex((o) => o.id === active.id);
+  const placeholder = t('meal.version', { letter: String.fromCharCode(65 + (index % 26)) });
+  const [label, setLabel] = useState(active.label ?? '');
+  const [labelFor, setLabelFor] = useState(active.id);
+  if (labelFor !== active.id) {
+    setLabelFor(active.id);
+    setLabel(active.label ?? '');
+  }
+  const remove = () => {
+    const next = versions[index + 1] ?? versions[index - 1];
+    removeOption(active.id);
+    if (next) onSelect(next.id);
+  };
+
+  return (
+    <View style={s.versions}>
+      <SectionHeader title={t('meal.versions')} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tabs}>
+        {versions.map((o, i) => (
+          <Chip
+            key={o.id}
+            label={versionName(t, o, i)}
+            icon={o.isDefault ? 'star' : undefined}
+            selected={o.id === active.id}
+            onPress={() => onSelect(o.id)}
+            testID={`meal-version-${i}`}
+          />
+        ))}
+        <Chip label={t('meal.newVersion')} icon="add" onPress={onAdd} testID="meal-version-add" />
+      </ScrollView>
+      <Card style={s.group}>
+        <TextField
+          label={t('meal.versionName')}
+          placeholder={placeholder}
+          value={label}
+          onChangeText={setLabel}
+          onBlur={() => renameOption(active.id, label)}
+          maxLength={LIMITS.mealNameMax}
+          returnKeyType="done"
+          testID="meal-version-name"
+        />
+        <View style={s.versionMeta}>
+          {active.isDefault ? (
+            <View style={s.optionTitle}>
+              <Icon name="star" size={15} color={c.accentText} />
+              <Text variant="caption" tone="accent">
+                {t('meal.plannedVersion')}
+              </Text>
+            </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setDefaultOption(groupId, active.id)}
+              hitSlop={8}
+              testID="meal-version-default"
+              style={s.optionTitle}>
+              <Icon name="starOutline" size={15} color={c.textFaint} />
+              <Text variant="caption" tone="muted">
+                {t('meal.makePlanned')}
+              </Text>
+            </Pressable>
+          )}
+          <Text variant="caption" tone="muted">
+            {f.energy(optionMacros(active).kcal)}
+          </Text>
+        </View>
+        <Divider />
+        {active.items.length === 0 ? (
+          <Text variant="caption" tone="muted">
+            {t('meal.versionEmpty')}
+          </Text>
+        ) : (
+          active.items.map((item) => <ItemRow key={item.id} item={item} />)
+        )}
+        <Button
+          label={t('meal.removeVersion')}
+          icon="trash"
+          size="sm"
+          variant="ghost"
+          onPress={remove}
+          testID="meal-version-remove"
+        />
+      </Card>
+    </View>
   );
 }
 
@@ -366,5 +534,20 @@ const useStyles = makeStyles((c) =>
       paddingVertical: 0,
     },
     delete: { marginTop: space.xxxl },
+    versions: { gap: space.md },
+    tabs: { gap: space.sm, paddingVertical: 2 },
+    versionMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    addVersion: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.md,
+      marginTop: space.md,
+      padding: space.lg,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderStyle: 'dashed',
+      borderColor: c.borderStrong,
+    },
+    addVersionText: { flex: 1, gap: 2 },
   }),
 );

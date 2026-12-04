@@ -62,6 +62,7 @@ export const de: Dictionary = {
   'today.skipped': 'Übersprungen',
   'today.eatenAt': 'Gegessen um {time}',
   'today.chooseOne': 'Wähle eine',
+  'today.chooseVersion': 'Welche Version?',
   'today.emptyMeal': 'Keine Lebensmittel in dieser Mahlzeit',
   'today.allDone': 'Alle Mahlzeiten erledigt. Starker Tag!',
   'time.hm': '{h} Std. {m} Min.',
@@ -122,6 +123,18 @@ export const de: Dictionary = {
   'meal.default': 'Standard',
   'meal.makeDefault': 'Als Standard',
   'meal.removeOption': 'Option entfernen',
+  'meal.addVersion': 'Version dieser Mahlzeit hinzufügen',
+  'meal.addVersionHint':
+    'Für Pläne wie „Frühstück A oder B“. Jede Version hat eigene Lebensmittel.',
+  'meal.versions': 'Versionen · jeden Tag eine wählen',
+  'meal.version': 'Version {letter}',
+  'meal.newVersion': 'Neue Version',
+  'meal.versionName': 'Name der Version',
+  'meal.plannedVersion': 'Geplante Version',
+  'meal.makePlanned': 'Als geplante Version festlegen',
+  'meal.versionEmpty':
+    'Noch keine Lebensmittel in dieser Version. Nutze „Lebensmittel hinzufügen“.',
+  'meal.removeVersion': 'Diese Version entfernen',
   'meal.noFoods':
     'Füge dieser Mahlzeit Lebensmittel hinzu. Lege Alternativen an, wenn du ein Lebensmittel austauschen kannst.',
   'meal.delete': 'Mahlzeit löschen',

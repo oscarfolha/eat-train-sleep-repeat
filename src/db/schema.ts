@@ -67,6 +67,11 @@ export const meals = sqliteTable(
     timeHHMM: text('time_hhmm').notNull(),
     reminderEnabled: integer('reminder_enabled', { mode: 'boolean' }).notNull().default(true),
     sortOrder: integer('sort_order').notNull().default(0),
+    /**
+     * Whole-meal versions ("Breakfast A or Breakfast B"): the meal has one group
+     * and each of its options is a full version of the meal.
+     */
+    versioned: integer('versioned', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [
     index('meals_template_idx').on(t.dayTemplateId, t.timeHHMM),

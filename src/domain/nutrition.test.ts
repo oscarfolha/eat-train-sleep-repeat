@@ -37,6 +37,7 @@ const breakfast: PlanMeal = {
   name: 'Breakfast',
   timeHHMM: '08:00',
   reminderEnabled: true,
+  versioned: false,
   groups: [
     {
       id: 100,

@@ -52,6 +52,8 @@ export interface PlanMeal {
   name: string;
   timeHHMM: string;
   reminderEnabled: boolean;
+  /** Whole-meal versions: one group whose options are full versions of the meal. */
+  versioned: boolean;
   groups: PlanGroup[];
 }
 
