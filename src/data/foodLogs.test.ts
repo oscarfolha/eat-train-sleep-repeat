@@ -24,6 +24,19 @@ describe('food logs', () => {
     expect(() => addFoodLog('2026-12-04', 9999, 1)).toThrow('not found');
   });
 
+  it('snapshots detail nutrients, leaving unknown ones null', () => {
+    const id = makeFood({ unit: 'g', fiberPer100: 10, sodiumPer100: 400, sugarPer100: null });
+    addFoodLog('2026-12-04', id, 50);
+    expect(getFoodLogs('2026-12-04')[0]).toMatchObject({
+      fiber: 5,
+      sugar: null,
+      satFat: null,
+      sodium: 200,
+    });
+    addQuickLog('2026-12-04', { name: 'Kebab', kcal: 700, protein: 30, carbs: 60, fat: 35 });
+    expect(getFoodLogs('2026-12-04')[1]).toMatchObject({ fiber: null, sodium: null });
+  });
+
   it('logs a quick add and deletes entries', () => {
     const id = addQuickLog('2026-12-04', {
       name: 'Burger menu',

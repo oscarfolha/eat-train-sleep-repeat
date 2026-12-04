@@ -80,10 +80,46 @@ describe('mapOffHit', () => {
       proteinPer100: 8.6,
       carbsPer100: 3.9,
       fatPer100: 4,
+      fiberPer100: null,
+      sugarPer100: null,
+      satFatPer100: null,
+      sodiumPer100: null,
       packageQuantity: '907 g',
       servingQuantity: null,
       servingLabel: null,
     });
+  });
+
+  it('maps detail nutrients, sodium in mg, falling back to salt', () => {
+    const nutriments = {
+      ...hit.nutriments,
+      fiber_100g: 0.04,
+      sugars_100g: '3.6',
+      'saturated-fat_100g': 2.6,
+      sodium_100g: 0.036,
+      salt_100g: 0.09,
+    };
+    expect(mapOffHit({ ...hit, nutriments })).toMatchObject({
+      fiberPer100: 0,
+      sugarPer100: 3.6,
+      satFatPer100: 2.6,
+      sodiumPer100: 36,
+    });
+    const { sodium_100g: _, ...saltOnly } = nutriments;
+    expect(mapOffHit({ ...hit, nutriments: saltOnly })?.sodiumPer100).toBe(36);
+  });
+
+  it('drops implausible detail nutrients but keeps the product', () => {
+    const mapped = mapOffHit({
+      ...hit,
+      nutriments: {
+        ...hit.nutriments,
+        sugars_100g: 50, // more than the 3.9 g of carbs
+        'saturated-fat_100g': -1,
+        sodium_100g: 99,
+      },
+    });
+    expect(mapped).toMatchObject({ sugarPer100: null, satFatPer100: null, sodiumPer100: null });
   });
 
   it('keeps a plausible serving and its label', () => {

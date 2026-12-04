@@ -32,6 +32,12 @@ export const foods = sqliteTable(
     proteinPer100: real('protein_per_100').notNull(),
     carbsPer100: real('carbs_per_100').notNull(),
     fatPer100: real('fat_per_100').notNull(),
+    /** Optional detail nutrients, same basis as the macros (null = unknown). */
+    fiberPer100: real('fiber_per_100'),
+    sugarPer100: real('sugar_per_100'),
+    satFatPer100: real('sat_fat_per_100'),
+    /** Sodium in mg. */
+    sodiumPer100: real('sodium_per_100'),
     source: text('source', { enum: ['builtin', 'user', 'off'] }).notNull(),
     /** Stable key for builtin seeds and the barcode for Open Food Facts products. */
     externalId: text('external_id'),
@@ -198,6 +204,11 @@ export const foodLogs = sqliteTable(
     protein: real('protein').notNull(),
     carbs: real('carbs').notNull(),
     fat: real('fat').notNull(),
+    /** Detail nutrients snapshot; null when the food has no value. Sodium in mg. */
+    fiber: real('fiber'),
+    sugar: real('sugar'),
+    satFat: real('sat_fat'),
+    sodium: real('sodium'),
     createdAt: createdAt(),
   },
   (t) => [

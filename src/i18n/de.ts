@@ -66,6 +66,23 @@ export const de: Dictionary = {
   'today.emptyMeal': 'Keine Lebensmittel in dieser Mahlzeit',
   'today.allDone': 'Alle Mahlzeiten erledigt. Starker Tag!',
   'today.extras': 'Heute außerdem gegessen',
+  'nutrients.title': 'Nährstoffe',
+  'nutrients.fiber': 'Ballaststoffe',
+  'nutrients.sugar': 'Zucker',
+  'nutrients.satFat': 'Gesättigte Fettsäuren',
+  'nutrients.sodium': 'Natrium',
+  'nutrients.goalMin': 'Ziel: mindestens {amount}',
+  'nutrients.goalMax': 'Grenze: {amount}',
+  'nutrients.plan': 'Plan: {amount}',
+  'nutrients.salt': '≈ {amount} Salz',
+  'nutrients.incomplete':
+    '* Für manche Lebensmittel fehlt dieser Wert, die echte Menge kann also höher sein.',
+  'nutrients.source':
+    'Richtwerte: WHO, EFSA und US-Ernährungsrichtlinien. Keine medizinische Beratung.',
+  'nutrients.status.below': 'unter dem Ziel',
+  'nutrients.status.met': 'im Rahmen',
+  'nutrients.status.over': 'über der Grenze',
+  'nutrients.status.none': 'ohne Grenze',
   'today.extrasEmpty':
     'Etwas außerhalb deines Plans gegessen? Trag es hier ein, damit deine Summen stimmen.',
   'today.addExtra': 'Lebensmittel hinzufügen',
@@ -266,10 +283,22 @@ export const de: Dictionary = {
   'foodEdit.inUse':
     'Dieses Lebensmittel wird in einer Mahlzeit verwendet. Entferne es zuerst dort.',
   'foodEdit.kcalHint': 'Aus Makros: ≈ {kcal} kcal',
+  'foodEdit.more': 'Weitere Nährstoffe (optional)',
+  'foodEdit.moreHint':
+    'Lass Felder leer, die nicht auf dem Etikett stehen. Leer zählt nicht als null.',
+  'foodEdit.fiber': 'Ballaststoffe (g)',
+  'foodEdit.sugar': 'Zucker (g)',
+  'foodEdit.satFat': 'Gesättigte Fettsäuren (g)',
+  'foodEdit.salt': 'Salz (g)',
+  'foodEdit.sodium': 'Natrium (mg)',
+  'foodEdit.saltMode': 'Salz',
+  'foodEdit.sodiumMode': 'Natrium',
   'validation.nameTooShort': 'Gib einen Namen ein (mindestens 2 Zeichen).',
   'validation.outOfRange': 'Gib eine Zahl von 0 bis {max} ein.',
   'validation.macrosExceed':
     'Eiweiß + Kohlenhydrate + Fett dürfen 100 g pro 100 g nicht überschreiten.',
+  'validation.sugarExceedsCarbs': 'Zucker kann nicht mehr sein als die Kohlenhydrate.',
+  'validation.satFatExceedsFat': 'Gesättigte Fettsäuren können nicht mehr sein als das Fett.',
   'validation.quantity': 'Gib eine Menge größer als 0 ein.',
 
   'settings.title': 'Einstellungen',

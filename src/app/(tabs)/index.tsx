@@ -4,9 +4,11 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { ExtrasSection } from '@/components/ExtrasSection';
 import { MacroSummary } from '@/components/MacroSummary';
+import { NutrientsCard } from '@/components/NutrientsCard';
 import { TodayMealCard } from '@/components/TodayMealCard';
 import { Button, Chip, EmptyState, Screen, Text } from '@/components/ui';
 import { clearMealLog, logMeal } from '@/data/logs';
+import { dayNutrients } from '@/domain/nutrients';
 import { dayTotals, withExtras } from '@/domain/nutrition';
 import { toISODate } from '@/domain/time';
 import { mealStates } from '@/domain/today';
@@ -38,6 +40,8 @@ export default function TodayScreen() {
   const title = userName ? t('greeting.withName', { greeting, name: userName }) : greeting;
   const meals = template?.meals ?? [];
   const totals = withExtras(dayTotals(meals, logs), extras);
+  const nutrients = dayNutrients(meals, logs, extras);
+  const nutrientEnergy = totals.planned.kcal > 0 ? totals.planned.kcal : totals.eaten.kcal;
   const states = mealStates(meals, logs, now, now);
   const allDone = meals.length > 0 && meals.every((m) => logs.has(m.id));
 
@@ -95,6 +99,7 @@ export default function TodayScreen() {
             )}
           </View>
           <ExtrasSection date={dateKey} logs={extras} />
+          <NutrientsCard nutrients={nutrients} energyKcal={nutrientEnergy} />
         </Animated.View>
       ) : templateCount === 0 ? (
         <EmptyState
@@ -129,6 +134,7 @@ export default function TodayScreen() {
             <MacroSummary eaten={totals.eaten} planned={totals.planned} />
           ) : null}
           <ExtrasSection date={dateKey} logs={extras} />
+          <NutrientsCard nutrients={nutrients} energyKcal={nutrientEnergy} />
         </View>
       )}
       <Text variant="caption" tone="faint" align="center" style={styles.footer}>

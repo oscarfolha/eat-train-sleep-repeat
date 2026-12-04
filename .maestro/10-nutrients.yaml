@@ -1,0 +1,82 @@
+# Feature: detail nutrients (fiber, sugars, saturated fat, sodium): the Today
+# card against daily guidance, the picker's nutrient line, and the optional
+# fields of the food form (salt or sodium).
+# Screenshots land in screenshots/ (uploaded with the CI `maestro` artifact).
+appId: com.eattrainsleeprepeat.app
+tags: [today, screenshots]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- back
+- back
+- tapOn: Today
+# The planned oats already bring fiber data: the card shows the plan.
+- scrollUntilVisible:
+    element:
+      id: today-nutrients
+- assertVisible:
+    id: today-nutrient-fiber
+- takeScreenshot: screenshots/nutrients-1-today
+# Log lentils off-plan; the picker shows their nutrients for the quantity.
+- scrollUntilVisible:
+    element:
+      id: today-extra-add
+- tapOn:
+    id: today-extra-add
+- tapOn:
+    id: picker-search
+- inputText: lentils
+- tapOn:
+    id: picker-food-0
+- assertVisible:
+    id: picker-nutrients
+- takeScreenshot: screenshots/nutrients-2-picker
+- tapOn:
+    id: picker-add
+- scrollUntilVisible:
+    element:
+      id: today-nutrient-sodium
+- takeScreenshot: screenshots/nutrients-3-eaten
+# A custom food with fiber and salt from the label.
+- scrollUntilVisible:
+    element:
+      id: today-extra-add
+- tapOn:
+    id: today-extra-add
+- tapOn:
+    id: picker-create-food
+- tapOn:
+    id: food-edit-name
+- inputText: Seed crackers
+- tapOn:
+    id: food-edit-kcal
+- inputText: '450'
+- tapOn:
+    id: food-edit-carbs
+- inputText: '40'
+- tapOn:
+    id: food-edit-fat
+- inputText: '25'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: food-edit-fiber
+- tapOn:
+    id: food-edit-fiber
+- inputText: '12'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: food-edit-sodium
+- tapOn:
+    id: food-edit-sodium
+- inputText: '480'
+- hideKeyboard
+- takeScreenshot: screenshots/nutrients-4-form
+- scrollUntilVisible:
+    element:
+      id: food-edit-save
+- tapOn:
+    id: food-edit-save
+- assertVisible:
+    id: picker-search

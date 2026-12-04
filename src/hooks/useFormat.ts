@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { kgToLb } from '@/domain/body';
+import type { NutrientKey } from '@/domain/nutrients';
 import { KJ_PER_KCAL } from '@/domain/nutrition';
 import { formatTime, weekdayName } from '@/domain/time';
 import type { FoodUnit, Weekday } from '@/domain/types';
@@ -41,6 +42,11 @@ export function useFormat() {
       energy: (kcal: number) => `${int.format(Math.round(energyValue(kcal)))} ${energyLabel}`,
       grams: (g: number) => `${g > 0 && g < 10 ? dec.format(g) : int.format(Math.round(g))} g`,
       number: (n: number) => dec.format(n),
+      /** A detail nutrient in its own unit: grams, sodium in mg. */
+      nutrient: (key: NutrientKey, amount: number) =>
+        key === 'sodium'
+          ? `${int.format(Math.round(amount))} mg`
+          : `${amount > 0 && amount < 10 ? dec.format(amount) : int.format(Math.round(amount))} g`,
       /** Signed energy difference: "+250 kcal" / "−300 kcal". */
       energyDelta: (kcal: number) => {
         const v = Math.round(energyValue(kcal));

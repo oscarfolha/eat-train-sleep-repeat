@@ -29,6 +29,11 @@ those apps, while keeping our edge: the plan is built once and checked off.
    Recent foods in the picker. Serving sizes from Open Food Facts.
 4. **Richer food data** (PR 4). Fiber, sugar, saturated fat, sodium (nullable)
    for built-ins (USDA SR Legacy), Open Food Facts and user foods.
+   Today shows a nutrients card: eaten vs guidance (fiber ≥ 14 g/1000 kcal and
+   ≥ 25 g; saturated fat < 10 % of energy; sodium < 2000 mg, WHO), plus the
+   plan's amount. Sugars have no limit: labels give total sugars, guidance is
+   for free sugars. Unknown values stay null, never zero; totals that miss data
+   are marked. The food form takes salt (EU labels) or sodium (US labels).
 5. **Weigh-ins + adaptive maintenance** (PR 5). Log weight; trend = exponential
    moving average; once 14+ days of weigh-ins and intake exist, maintenance =
    average intake − trend change × 7700 / days.

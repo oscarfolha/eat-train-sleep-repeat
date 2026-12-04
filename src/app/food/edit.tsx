@@ -7,10 +7,12 @@ import { Button, IconButton, Segmented, Text, TextField } from '@/components/ui'
 import { createUserFood, deleteUserFood, getFood, updateUserFood } from '@/data/foods';
 import type { FoodRow } from '@/db/schema';
 import { FoodInUseError } from '@/domain/limits';
+import { saltGFromSodiumMg } from '@/domain/nutrients';
 import type { FoodUnit } from '@/domain/types';
 import {
   LIMITS,
   parseDecimal,
+  SODIUM_MG_PER_SALT_G,
   validateFoodForm,
   type FieldErrors,
   type FoodDraft,
@@ -19,6 +21,7 @@ import {
 import { useFormat } from '@/hooks/useFormat';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useT } from '@/i18n';
+import { useSettings } from '@/stores/settings';
 import { makeStyles, space } from '@/theme';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
@@ -40,7 +43,17 @@ const toInput = (food?: FoodRow): FoodFormInput => ({
   protein: food ? String(food.proteinPer100) : '',
   carbs: food ? String(food.carbsPer100) : '',
   fat: food ? String(food.fatPer100) : '',
+  fiber: food?.fiberPer100 == null ? '' : String(food.fiberPer100),
+  sugar: food?.sugarPer100 == null ? '' : String(food.sugarPer100),
+  satFat: food?.satFatPer100 == null ? '' : String(food.satFatPer100),
+  sodium: food?.sodiumPer100 == null ? '' : String(food.sodiumPer100),
+  salt:
+    food?.sodiumPer100 == null
+      ? ''
+      : String(Math.round(saltGFromSodiumMg(food.sodiumPer100) * 100) / 100),
 });
+
+type SaltMode = 'salt' | 'sodium';
 
 function FoodForm({ existing }: { existing?: FoodRow }) {
   const s = useStyles();
@@ -53,12 +66,16 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
   const keyboardPad = Platform.OS === 'android' ? keyboard : 0;
   const [form, setForm] = useState<FoodFormInput>(() => toInput(existing));
   const [errors, setErrors] = useState<FieldErrors<FoodDraft>>({});
+  // EU labels list salt, US labels sodium.
+  const locale = useSettings((st) => st.locale);
+  const [saltMode, setSaltMode] = useState<SaltMode>(locale === 'en' ? 'sodium' : 'salt');
   const set = (patch: Partial<FoodFormInput>) => setForm((prev) => ({ ...prev, ...patch }));
 
   const perUnit = form.unit === 'unit';
   const max = {
     kcal: perUnit ? LIMITS.kcalPerUnitMax : LIMITS.kcalMax,
     macro: perUnit ? LIMITS.macroPerUnitMax : LIMITS.macroMax,
+    sodium: perUnit ? LIMITS.sodiumPerUnitMax : LIMITS.sodiumMax,
   };
   const errorText = (field: keyof FoodDraft, fieldMax: number) => {
     const code = errors[field];
@@ -71,7 +88,10 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
   const estimate = Math.round(p * 4 + cb * 4 + ft * 9);
 
   const save = () => {
-    const result = validateFoodForm(form);
+    // Only the visible field counts.
+    const result = validateFoodForm(
+      saltMode === 'salt' ? { ...form, sodium: '' } : { ...form, salt: '' },
+    );
     if (!result.ok) {
       setErrors(result.errors);
       return;
@@ -186,6 +206,70 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
             />
           </View>
         </View>
+
+        <Text variant="headline" style={s.values}>
+          {t('foodEdit.more')}
+        </Text>
+        <Text variant="caption" tone="muted" style={s.label}>
+          {t('foodEdit.moreHint')}
+        </Text>
+        <View style={s.grid}>
+          <View style={s.cell}>
+            <TextField
+              label={t('foodEdit.fiber')}
+              testID="food-edit-fiber"
+              value={form.fiber ?? ''}
+              onChangeText={(fiber) => set({ fiber })}
+              error={errorText('fiberPer100', max.macro)}
+              {...numeric}
+            />
+          </View>
+          <View style={s.cell}>
+            <TextField
+              label={t('foodEdit.sugar')}
+              testID="food-edit-sugar"
+              value={form.sugar ?? ''}
+              onChangeText={(sugar) => set({ sugar })}
+              error={errorText('sugarPer100', max.macro)}
+              {...numeric}
+            />
+          </View>
+        </View>
+        <TextField
+          label={t('foodEdit.satFat')}
+          testID="food-edit-sat-fat"
+          value={form.satFat ?? ''}
+          onChangeText={(satFat) => set({ satFat })}
+          error={errorText('satFatPer100', max.macro)}
+          {...numeric}
+        />
+        <Segmented<SaltMode>
+          value={saltMode}
+          onChange={setSaltMode}
+          options={[
+            { value: 'salt', label: t('foodEdit.saltMode') },
+            { value: 'sodium', label: t('foodEdit.sodiumMode') },
+          ]}
+        />
+        {saltMode === 'salt' ? (
+          <TextField
+            label={t('foodEdit.salt')}
+            testID="food-edit-salt"
+            value={form.salt ?? ''}
+            onChangeText={(salt) => set({ salt })}
+            error={errorText('sodiumPer100', max.sodium / SODIUM_MG_PER_SALT_G)}
+            {...numeric}
+          />
+        ) : (
+          <TextField
+            label={t('foodEdit.sodium')}
+            testID="food-edit-sodium"
+            value={form.sodium ?? ''}
+            onChangeText={(sodium) => set({ sodium })}
+            error={errorText('sodiumPer100', max.sodium)}
+            {...numeric}
+          />
+        )}
 
         <Button
           label={t('common.save')}

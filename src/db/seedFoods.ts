@@ -1,9 +1,10 @@
 /**
  * Starter set of generic foods. Values per 100 g / 100 ml (or per piece for
  * `unit`), rounded, based on USDA FoodData Central (SR Legacy, public domain).
- * Bump SEED_VERSION when this list changes; seeding upserts by key.
+ * Detail nutrients live in `seedNutrients.ts`. Bump SEED_VERSION when either
+ * changes; seeding upserts by key.
  */
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 
 type Unit = 'g' | 'ml' | 'unit';
 /** [key, unit, kcal, protein, carbs, fat, en, es, fr, pt, de] */

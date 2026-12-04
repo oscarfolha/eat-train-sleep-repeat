@@ -73,6 +73,42 @@ describe('validateFoodForm', () => {
     const result = validateFoodForm({ ...base, name: ' ' });
     expect(result.ok).toBe(false);
   });
+
+  it('keeps empty detail nutrients unknown and parses filled ones', () => {
+    const result = validateFoodForm({ ...base, fiber: '10,1', sugar: '', sodium: '6' });
+    expect(result).toMatchObject({
+      ok: true,
+      value: { fiberPer100: 10.1, sugarPer100: null, satFatPer100: null, sodiumPer100: 6 },
+    });
+  });
+
+  it('rejects detail nutrients out of range or above their macro', () => {
+    const result = validateFoodForm({
+      ...base,
+      fiber: '120',
+      sugar: '70',
+      satFat: '8',
+      sodium: '50000',
+    });
+    expect(result).toEqual({
+      ok: false,
+      errors: {
+        fiberPer100: 'outOfRange',
+        sugarPer100: 'sugarExceedsCarbs',
+        satFatPer100: 'satFatExceedsFat',
+        sodiumPer100: 'outOfRange',
+      },
+    });
+    // Salt (EU labels) is stored as sodium; it wins when both are filled.
+    expect(validateFoodForm({ ...base, salt: '1,2', sodium: '9' })).toMatchObject({
+      value: { sodiumPer100: 480 },
+    });
+    expect(validateFoodForm({ ...base, salt: '150' })).toMatchObject({
+      errors: { sodiumPer100: 'outOfRange' },
+    });
+    // Per piece, sodium can go higher.
+    expect(validateFoodForm({ ...base, unit: 'unit', sodium: '15000' }).ok).toBe(true);
+  });
 });
 
 describe('validateQuantity', () => {
