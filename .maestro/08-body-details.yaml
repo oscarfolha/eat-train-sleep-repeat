@@ -10,7 +10,7 @@ tags: [plans, screenshots]
 - tapOn:
     id: plans-details
 - assertVisible:
-    id: details-save
+    id: details-height
 - tapOn: ft · lb
 - tapOn:
     id: details-height
