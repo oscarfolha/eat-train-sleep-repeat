@@ -169,11 +169,6 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
           error={errorText('kcalPer100', max.kcal)}
           {...numeric}
         />
-        {estimate > 0 ? (
-          <Text variant="caption" tone="muted" style={s.label}>
-            {t('foodEdit.kcalHint', { kcal: f.number(estimate) })}
-          </Text>
-        ) : null}
         <View style={s.grid}>
           <View style={s.cell}>
             <TextField
@@ -206,6 +201,13 @@ function FoodForm({ existing }: { existing?: FoodRow }) {
             />
           </View>
         </View>
+        {/* Regression: above the macros, this hint appeared with the first digit and
+            pushed the focused field down mid-typing; Android dropped a keystroke. */}
+        {estimate > 0 ? (
+          <Text variant="caption" tone="muted" style={s.label} testID="food-edit-kcal-hint">
+            {t('foodEdit.kcalHint', { kcal: f.number(estimate) })}
+          </Text>
+        ) : null}
 
         <Text variant="headline" style={s.values}>
           {t('foodEdit.more')}
