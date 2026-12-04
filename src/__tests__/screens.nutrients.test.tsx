@@ -59,6 +59,18 @@ describe('Food form detail nutrients', () => {
     await fireEvent.changeText(screen.getByTestId('food-edit-fat'), '10');
   };
 
+  // Regression: the kcal hint sat above the macro fields. It appeared with the
+  // first digit typed and moved the focused field, and Android dropped a keystroke.
+  it('shows the kcal estimate below the macro fields, not above them', async () => {
+    await renderRouter({ index: FoodEdit }, { initialUrl: '/' });
+    expect(screen.queryByTestId('food-edit-kcal-hint')).toBeNull();
+    await fireEvent.changeText(screen.getByTestId('food-edit-carbs'), '40');
+    expect(screen.getByTestId('food-edit-kcal-hint')).toHaveTextContent(/160 kcal/);
+    // Matches come in tree order.
+    const ids = screen.getAllByTestId(/^food-edit-/).map((n) => n.props.testID as string);
+    expect(ids.indexOf('food-edit-kcal-hint')).toBeGreaterThan(ids.indexOf('food-edit-fat'));
+  });
+
   it('saves fiber and converts salt to sodium (EU labels)', async () => {
     useSettings.getState().update({ locale: 'pt' });
     await renderRouter({ index: FoodEdit }, { initialUrl: '/' });

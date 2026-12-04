@@ -52,7 +52,6 @@ tags: [today, screenshots]
 - tapOn:
     id: food-edit-kcal
 - inputText: '450'
-# Close the keyboard first: tapping the next field while it moves drops a character.
 - hideKeyboard
 - tapOn:
     id: food-edit-carbs
@@ -62,6 +61,7 @@ tags: [today, screenshots]
     id: food-edit-fat
 - inputText: '25'
 - hideKeyboard
+# Regression: a hint appearing above the macros dropped the first digit.
 - assertVisible: '40'
 - assertVisible: '25'
 - scrollUntilVisible:
