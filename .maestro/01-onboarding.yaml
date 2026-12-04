@@ -29,5 +29,7 @@ tags: [onboarding, smoke]
 # Onboarding is not shown again after a restart.
 - stopApp
 - launchApp
-- assertVisible:
-    id: today-create-template
+- extendedWaitUntil:
+    visible:
+      id: today-create-template
+    timeout: 60000

@@ -12,7 +12,8 @@ appId: com.eattrainsleeprepeat.app
       visible: .*isn't responding.*
     commands:
       - tapOn: Wait
+# Cold start on a slow emulator (migrations + food seed) took over 20 s.
 - extendedWaitUntil:
     visible:
       id: onboarding-continue
-    timeout: 20000
+    timeout: 60000
