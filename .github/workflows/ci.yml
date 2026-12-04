@@ -144,8 +144,14 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
+          # More CPU/RAM and no system ANR dialogs: a slow emulator showed
+          # "Pixel Launcher isn't responding" over the app.
+          cores: 4
+          ram-size: 4096M
           script: |
+            adb shell settings put global hide_error_dialogs 1
             adb install -r "$RUNNER_TEMP/app-release.apk"
+            sleep 20
             maestro test .maestro --format junit --output maestro-report.xml
       - name: Upload Maestro report and screenshots
         if: always()

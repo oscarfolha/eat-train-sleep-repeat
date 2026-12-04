@@ -5,3 +5,14 @@ appId: com.eattrainsleeprepeat.app
     clearState: true
     permissions:
       notifications: allow
+# Regression: on the CI emulator, a "Pixel Launcher isn't responding" system
+# dialog covered the app and hid every element. Dismiss it if it shows.
+- runFlow:
+    when:
+      visible: .*isn't responding.*
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible:
+      id: onboarding-continue
+    timeout: 20000
