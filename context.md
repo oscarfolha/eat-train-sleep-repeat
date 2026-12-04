@@ -4,6 +4,7 @@ Meal-plan app (Expo SDK 58, React Native 0.88, TypeScript strict). Local-only: n
 
 ## Commands
 - `npm start`: dev server (needs a dev build, not Expo Go, for notification actions)
+- `npm run mobile`: dev server for Expo Go on a phone (no notification actions)
 - `npm run check`: typecheck + lint + tests. Run before finishing any task.
 - `npm run db:generate`: after editing `src/db/schema.ts`, creates a migration in `drizzle/`
 - Node 24 (`.nvmrc`). Add native packages with `npx expo install`.

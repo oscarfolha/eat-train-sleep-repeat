@@ -21,6 +21,7 @@ Notification actions (Snooze / Mark as eaten) need a development build. Expo Go 
 | Command | What it does |
 |---|---|
 | `npm run check` | Typecheck, lint and unit tests |
+| `npm run mobile` | Dev server for Expo Go on your phone (same Wi-Fi; scan the QR code) |
 | `npm test` | Jest unit tests |
 | `npm run db:generate` | Generate a SQL migration after changing `src/db/schema.ts` |
 | `npm run format` | Prettier |
