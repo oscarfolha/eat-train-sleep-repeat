@@ -1,0 +1,194 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button, IconButton, Segmented, Text, TextField } from '@/components/ui';
+import { createUserFood, deleteUserFood, getFood, updateUserFood } from '@/data/foods';
+import type { FoodRow } from '@/db/schema';
+import { FoodInUseError } from '@/domain/limits';
+import type { FoodUnit } from '@/domain/types';
+import {
+  LIMITS,
+  parseDecimal,
+  validateFoodForm,
+  type FieldErrors,
+  type FoodDraft,
+  type FoodFormInput,
+} from '@/domain/validation';
+import { useFormat } from '@/hooks/useFormat';
+import { useT } from '@/i18n';
+import { makeStyles, space } from '@/theme';
+
+export default function FoodEditScreen() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const foodId = id ? Number(id) : null;
+  const existing = foodId && Number.isInteger(foodId) ? getFood(foodId) : undefined;
+  // Only the user's own foods are editable.
+  if (foodId !== null && existing?.source !== 'user') return null;
+  return <FoodForm existing={existing} />;
+}
+
+const toInput = (food?: FoodRow): FoodFormInput => ({
+  name: food?.name ?? '',
+  brand: food?.brand ?? '',
+  unit: food?.unit ?? 'g',
+  kcal: food ? String(food.kcalPer100) : '',
+  protein: food ? String(food.proteinPer100) : '',
+  carbs: food ? String(food.carbsPer100) : '',
+  fat: food ? String(food.fatPer100) : '',
+});
+
+function FoodForm({ existing }: { existing?: FoodRow }) {
+  const s = useStyles();
+  const t = useT();
+  const f = useFormat();
+  const insets = useSafeAreaInsets();
+  const [form, setForm] = useState<FoodFormInput>(() => toInput(existing));
+  const [errors, setErrors] = useState<FieldErrors<FoodDraft>>({});
+  const set = (patch: Partial<FoodFormInput>) => setForm((prev) => ({ ...prev, ...patch }));
+
+  const perUnit = form.unit === 'unit';
+  const max = {
+    kcal: perUnit ? LIMITS.kcalPerUnitMax : LIMITS.kcalMax,
+    macro: perUnit ? LIMITS.macroPerUnitMax : LIMITS.macroMax,
+  };
+  const errorText = (field: keyof FoodDraft, fieldMax: number) => {
+    const code = errors[field];
+    return code ? t(`validation.${code}`, { max: fieldMax }) : undefined;
+  };
+
+  const p = parseDecimal(form.protein) ?? 0;
+  const cb = parseDecimal(form.carbs) ?? 0;
+  const ft = parseDecimal(form.fat) ?? 0;
+  const estimate = Math.round(p * 4 + cb * 4 + ft * 9);
+
+  const save = () => {
+    const result = validateFoodForm(form);
+    if (!result.ok) {
+      setErrors(result.errors);
+      return;
+    }
+    if (existing) updateUserFood(existing.id, result.value);
+    else createUserFood(result.value);
+    router.back();
+  };
+
+  const remove = () => {
+    if (!existing) return;
+    try {
+      deleteUserFood(existing.id);
+      router.back();
+    } catch (e) {
+      Alert.alert(e instanceof FoodInUseError ? t('foodEdit.inUse') : t('common.error'));
+    }
+  };
+
+  const numeric = { keyboardType: 'decimal-pad' as const, maxLength: 7, selectTextOnFocus: true };
+
+  return (
+    <View style={s.root}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={[s.content, { paddingBottom: insets.bottom + space.xxl }]}>
+        <View style={s.header}>
+          <Text variant="title">{existing ? t('foodEdit.editTitle') : t('foodEdit.newTitle')}</Text>
+          <IconButton icon="close" label={t('common.cancel')} onPress={() => router.back()} />
+        </View>
+
+        <TextField
+          label={t('foodEdit.name')}
+          value={form.name}
+          onChangeText={(name) => set({ name })}
+          maxLength={LIMITS.nameMax}
+          error={errorText('name', 0)}
+          autoFocus={!existing}
+        />
+        <TextField
+          label={t('foodEdit.brand')}
+          value={form.brand}
+          onChangeText={(brand) => set({ brand })}
+          maxLength={LIMITS.brandMax}
+        />
+
+        <Text variant="overline" tone="muted" style={s.label}>
+          {t('foodEdit.unit')}
+        </Text>
+        <Segmented<FoodUnit>
+          value={form.unit}
+          onChange={(unit) => set({ unit })}
+          options={[
+            { value: 'g', label: t('unit.name.g') },
+            { value: 'ml', label: t('unit.name.ml') },
+            { value: 'unit', label: t('unit.name.unit') },
+          ]}
+        />
+
+        <Text variant="headline" style={s.values}>
+          {t('foodEdit.values', { per: t(`unit.per.${form.unit}`) })}
+        </Text>
+        <TextField
+          label={t('foodEdit.kcal')}
+          value={form.kcal}
+          onChangeText={(kcal) => set({ kcal })}
+          error={errorText('kcalPer100', max.kcal)}
+          {...numeric}
+        />
+        {estimate > 0 ? (
+          <Text variant="caption" tone="muted" style={s.label}>
+            {t('foodEdit.kcalHint', { kcal: f.number(estimate) })}
+          </Text>
+        ) : null}
+        <View style={s.grid}>
+          <View style={s.cell}>
+            <TextField
+              label={t('foodEdit.protein')}
+              value={form.protein}
+              onChangeText={(protein) => set({ protein })}
+              error={errorText('proteinPer100', max.macro)}
+              {...numeric}
+            />
+          </View>
+          <View style={s.cell}>
+            <TextField
+              label={t('foodEdit.carbs')}
+              value={form.carbs}
+              onChangeText={(carbs) => set({ carbs })}
+              error={errorText('carbsPer100', max.macro)}
+              {...numeric}
+            />
+          </View>
+          <View style={s.cell}>
+            <TextField
+              label={t('foodEdit.fat')}
+              value={form.fat}
+              onChangeText={(fat) => set({ fat })}
+              error={errorText('fatPer100', max.macro)}
+              {...numeric}
+            />
+          </View>
+        </View>
+
+        <Button label={t('common.save')} icon="check" size="lg" onPress={save} style={s.save} />
+        {existing ? (
+          <Button label={t('foodEdit.delete')} icon="trash" variant="danger" onPress={remove} />
+        ) : null}
+      </ScrollView>
+    </View>
+  );
+}
+
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: c.bgElevated },
+    content: { padding: space.xl, gap: space.lg },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    label: { paddingHorizontal: 4 },
+    values: { marginTop: space.md },
+    grid: { flexDirection: 'row', gap: space.sm },
+    cell: { flex: 1 },
+    save: { marginTop: space.lg },
+  }),
+);

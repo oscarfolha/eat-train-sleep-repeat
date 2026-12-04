@@ -1,0 +1,216 @@
+import { relations, sql } from 'drizzle-orm';
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
+
+export type LocalizedNames = Partial<Record<'en' | 'es' | 'fr' | 'pt' | 'de', string>>;
+
+const createdAt = () =>
+  integer('created_at', { mode: 'timestamp_ms' })
+    .notNull()
+    .$defaultFn(() => new Date());
+
+/** Nutrition is per 100 g / 100 ml, or per 1 piece when `unit` is "unit". */
+export const foods = sqliteTable(
+  'foods',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name: text('name').notNull(),
+    /** Localized display names for builtin foods; falls back to `name`. */
+    names: text('names', { mode: 'json' }).$type<LocalizedNames>(),
+    searchName: text('search_name').notNull(),
+    brand: text('brand'),
+    unit: text('unit', { enum: ['g', 'ml', 'unit'] }).notNull(),
+    kcalPer100: real('kcal_per_100').notNull(),
+    proteinPer100: real('protein_per_100').notNull(),
+    carbsPer100: real('carbs_per_100').notNull(),
+    fatPer100: real('fat_per_100').notNull(),
+    source: text('source', { enum: ['builtin', 'user', 'off'] }).notNull(),
+    /** Stable key for builtin seeds and the barcode for Open Food Facts products. */
+    externalId: text('external_id'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('foods_search_idx').on(t.searchName),
+    uniqueIndex('foods_source_external_idx').on(t.source, t.externalId),
+    check('foods_unit_chk', sql`${t.unit} in ('g', 'ml', 'unit')`),
+    check(
+      'foods_values_chk',
+      sql`${t.kcalPer100} >= 0 and ${t.proteinPer100} >= 0 and ${t.carbsPer100} >= 0 and ${t.fatPer100} >= 0`,
+    ),
+  ],
+);
+
+export const dayTemplates = sqliteTable('day_templates', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  color: text('color').notNull(),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: createdAt(),
+});
+
+export const meals = sqliteTable(
+  'meals',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    dayTemplateId: integer('day_template_id')
+      .notNull()
+      .references(() => dayTemplates.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    timeHHMM: text('time_hhmm').notNull(),
+    reminderEnabled: integer('reminder_enabled', { mode: 'boolean' }).notNull().default(true),
+    sortOrder: integer('sort_order').notNull().default(0),
+  },
+  (t) => [
+    index('meals_template_idx').on(t.dayTemplateId, t.timeHHMM),
+    check('meals_time_chk', sql`${t.timeHHMM} glob '[0-2][0-9]:[0-5][0-9]'`),
+  ],
+);
+
+/** A group with a single option is a plain item; more options = alternatives. */
+export const mealGroups = sqliteTable(
+  'meal_groups',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    mealId: integer('meal_id')
+      .notNull()
+      .references(() => meals.id, { onDelete: 'cascade' }),
+    label: text('label'),
+    sortOrder: integer('sort_order').notNull().default(0),
+  },
+  (t) => [index('meal_groups_meal_idx').on(t.mealId)],
+);
+
+export const mealOptions = sqliteTable(
+  'meal_options',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    mealGroupId: integer('meal_group_id')
+      .notNull()
+      .references(() => mealGroups.id, { onDelete: 'cascade' }),
+    label: text('label'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [index('meal_options_group_idx').on(t.mealGroupId)],
+);
+
+export const mealOptionItems = sqliteTable(
+  'meal_option_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    mealOptionId: integer('meal_option_id')
+      .notNull()
+      .references(() => mealOptions.id, { onDelete: 'cascade' }),
+    foodId: integer('food_id')
+      .notNull()
+      .references(() => foods.id, { onDelete: 'restrict' }),
+    /** In the food's unit (g, ml or pieces). */
+    quantity: real('quantity').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+  },
+  (t) => [
+    index('meal_option_items_option_idx').on(t.mealOptionId),
+    index('meal_option_items_food_idx').on(t.foodId),
+    check('meal_option_items_qty_chk', sql`${t.quantity} > 0`),
+  ],
+);
+
+/** weekday: Monday = 0 … Sunday = 6. Null template = no plan that day. */
+export const weekPlan = sqliteTable(
+  'week_plan',
+  {
+    weekday: integer('weekday').primaryKey(),
+    dayTemplateId: integer('day_template_id').references(() => dayTemplates.id, {
+      onDelete: 'set null',
+    }),
+  },
+  (t) => [check('week_plan_weekday_chk', sql`${t.weekday} between 0 and 6`)],
+);
+
+export const mealLogs = sqliteTable(
+  'meal_logs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Local calendar date, YYYY-MM-DD. */
+    date: text('date').notNull(),
+    mealId: integer('meal_id')
+      .notNull()
+      .references(() => meals.id, { onDelete: 'cascade' }),
+    status: text('status', { enum: ['done', 'skipped'] }).notNull(),
+    completedAt: integer('completed_at', { mode: 'timestamp_ms' }),
+  },
+  (t) => [
+    uniqueIndex('meal_logs_date_meal_idx').on(t.date, t.mealId),
+    check('meal_logs_status_chk', sql`${t.status} in ('done', 'skipped')`),
+  ],
+);
+
+export const mealLogChoices = sqliteTable(
+  'meal_log_choices',
+  {
+    mealLogId: integer('meal_log_id')
+      .notNull()
+      .references(() => mealLogs.id, { onDelete: 'cascade' }),
+    mealGroupId: integer('meal_group_id')
+      .notNull()
+      .references(() => mealGroups.id, { onDelete: 'cascade' }),
+    mealOptionId: integer('meal_option_id')
+      .notNull()
+      .references(() => mealOptions.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.mealLogId, t.mealGroupId] })],
+);
+
+export const settings = sqliteTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+});
+
+// Relations (used by the relational query API to load a whole plan in one query).
+
+export const dayTemplatesRelations = relations(dayTemplates, ({ many }) => ({
+  meals: many(meals),
+}));
+
+export const mealsRelations = relations(meals, ({ one, many }) => ({
+  template: one(dayTemplates, { fields: [meals.dayTemplateId], references: [dayTemplates.id] }),
+  groups: many(mealGroups),
+}));
+
+export const mealGroupsRelations = relations(mealGroups, ({ one, many }) => ({
+  meal: one(meals, { fields: [mealGroups.mealId], references: [meals.id] }),
+  options: many(mealOptions),
+}));
+
+export const mealOptionsRelations = relations(mealOptions, ({ one, many }) => ({
+  group: one(mealGroups, { fields: [mealOptions.mealGroupId], references: [mealGroups.id] }),
+  items: many(mealOptionItems),
+}));
+
+export const mealOptionItemsRelations = relations(mealOptionItems, ({ one }) => ({
+  option: one(mealOptions, {
+    fields: [mealOptionItems.mealOptionId],
+    references: [mealOptions.id],
+  }),
+  food: one(foods, { fields: [mealOptionItems.foodId], references: [foods.id] }),
+}));
+
+export const mealLogsRelations = relations(mealLogs, ({ many }) => ({
+  choices: many(mealLogChoices),
+}));
+
+export const mealLogChoicesRelations = relations(mealLogChoices, ({ one }) => ({
+  log: one(mealLogs, { fields: [mealLogChoices.mealLogId], references: [mealLogs.id] }),
+}));
+
+export type FoodRow = typeof foods.$inferSelect;
+export type DayTemplateRow = typeof dayTemplates.$inferSelect;
+export type MealRow = typeof meals.$inferSelect;
