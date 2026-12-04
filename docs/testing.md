@@ -6,7 +6,7 @@ Three layers. Each change updates the layers it touches, in the same PR.
 |---|---|---|---|
 | Unit | Jest | `src/**/*.test.ts` next to the code | pre-commit (related tests), CI |
 | Screen | Jest + `expo-router/testing-library` | `src/__tests__/screens.*.test.tsx`, `src/components/*.test.tsx` | pre-commit, CI |
-| End to end | Maestro | `.maestro/*.yaml` | CI on every PR (Android emulator), locally on demand |
+| End to end | Maestro | `.maestro/*.yaml` | CI: smoke flows on UI PRs, all flows nightly and on release (Android emulator). Locally on demand |
 
 ## Rules
 
@@ -62,4 +62,13 @@ Writing flows:
 - Flows run in English, so text assertions use `src/i18n/en.ts` strings.
 - Add `tags: [smoke]` to the few flows that cover the core loop.
 
-CI runs all flows on an Android API 34 emulator with a release build (`e2e-android` job). Reports and screenshots of failures are uploaded as the `maestro` artifact.
+CI runs flows on an Android API 34 emulator with a release build (`.github/workflows/e2e-android.yml`, ~15-25 min):
+
+- **PRs** that touch screens, components, theme, i18n, `.maestro/`, app config or dependencies run the `smoke` flows (`e2e-pr.yml`). It is not a required check, but don't merge a red one without a reason.
+- **Nightly** on `main` runs every flow (`e2e-nightly.yml`). A failure opens an issue labelled `e2e-nightly`. Fix it first, before new work.
+- **Release tags** run every flow before the EAS build (`release.yml`).
+- **On demand**: Actions > E2E (Maestro, Android) > Run workflow, optionally with tags.
+
+Reports and screenshots of failures are uploaded as the `maestro` artifact.
+
+The CI emulator is slow. Wait for elements with `extendedWaitUntil` after a launch, and use `scrollUntilVisible` for anything that may be below the fold or under the keyboard.

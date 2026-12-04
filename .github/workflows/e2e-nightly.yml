@@ -1,0 +1,36 @@
+name: E2E nightly
+
+# All Maestro flows on main, every night. A failure opens an issue labelled
+# `e2e-nightly` (or comments on the open one) with a link to the run.
+on:
+  schedule:
+    - cron: '17 3 * * *' # 03:17 UTC daily
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    uses: ./.github/workflows/e2e-android.yml
+
+  report-nightly-failure:
+    name: Report nightly failure
+    needs: e2e
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the e2e-nightly issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create e2e-nightly --color B60205 --description "Nightly E2E run failed" --force
+          issue=$(gh issue list --label e2e-nightly --state open --json number --jq '.[0].number')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --label e2e-nightly --title "Nightly E2E flows failed" --body "The nightly Maestro run on main failed: $RUN_URL. Screenshots are in the run's \`maestro\` artifact. Close this issue once main is green again."
+          fi

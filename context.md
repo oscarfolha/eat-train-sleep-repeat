@@ -7,7 +7,7 @@ Meal-plan app (Expo SDK 58, React Native 0.88, TypeScript strict). Local-only: n
 - `npm run mobile`: dev server for Expo Go on a phone (no notification actions)
 - `npm run check`: typecheck + lint + format + tests with coverage gate. Run before finishing any task.
 - `npm run coverage:ratchet`: after `npm run test:ci`, raises the floors in `coverage-thresholds.json`. Commit them.
-- `npm run e2e` / `npm run e2e:smoke`: Maestro flows in `.maestro/` (needs an emulator with the app installed).
+- `npm run e2e` / `npm run e2e:smoke`: Maestro flows in `.maestro/` (needs an emulator with the app installed). CI: smoke flows on UI PRs, all flows nightly and on release tags (`docs/testing.md`).
 - `npm run db:generate`: after editing `src/db/schema.ts`, creates a migration in `drizzle/`
 - Node 24 (`.nvmrc`). Add native packages with `npx expo install`.
 

@@ -1,0 +1,33 @@
+name: E2E smoke (PR)
+
+# Smoke flows (tag `smoke`: onboarding, plan builder, log a meal) for PRs that can
+# change what the app shows or how it builds. Not a required check: logic is
+# covered by Jest in CI. The full suite runs nightly (e2e-android.yml).
+on:
+  pull_request:
+    paths:
+      - 'src/app/**'
+      - 'src/components/**'
+      - 'src/hooks/**'
+      - 'src/theme/**'
+      - 'src/i18n/**'
+      - '.maestro/**'
+      - 'app.json'
+      - 'app.config.*'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/e2e-*.yml'
+
+# A new push to the PR cancels the outdated run.
+concurrency:
+  group: e2e-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    uses: ./.github/workflows/e2e-android.yml
+    with:
+      tags: smoke

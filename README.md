@@ -47,7 +47,15 @@ Git hooks (husky, installed by `npm install`): pre-commit formats, lints and run
 | DB migrations in sync | `drizzle-kit check` and fails if `schema.ts` changed without a committed migration |
 | Expo doctor & bundle | `expo-doctor` and a real Hermes bundle for iOS and Android |
 | Dependency audit | `npm audit` on production deps (fails on high/critical) |
-| E2E flows (Maestro, Android) | Release APK on an API 34 emulator, every flow in `.maestro/` |
+
+**E2E** (Maestro on an Android API 34 emulator, release APK, ~15-25 min) runs where it pays off, not on every push:
+
+| When | Workflow | Flows |
+|---|---|---|
+| PR that touches screens, components, theme, i18n, `.maestro/`, app config or dependencies | `e2e-pr.yml` | `smoke` tag only (not a required check) |
+| Every night on `main` (03:17 UTC) | `e2e-nightly.yml` | All. A failure opens an `e2e-nightly` issue. |
+| Release tag `v*` | `release.yml` | All, before the EAS build |
+| On demand (Actions > E2E > Run workflow) | `e2e-android.yml` | All, or the tags you pick |
 
 **PR checks** (`.github/workflows/pr-checks.yml`) fails a PR that changes `src/` without tests, or screens without a Maestro flow. Labels `no-tests-needed` / `no-e2e-needed` skip it.
 
