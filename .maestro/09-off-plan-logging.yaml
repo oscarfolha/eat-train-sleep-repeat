@@ -49,7 +49,9 @@ tags: [today, screenshots]
 # The picker now lists recent foods; open the barcode scanner.
 - tapOn:
     id: today-extra-add
-- assertVisible: Recent
+# The "Recent" header is uppercased on Android: assert by id.
+- assertVisible:
+    id: picker-recent-0
 - takeScreenshot: screenshots/off-plan-3-recent
 - tapOn:
     id: picker-scan
