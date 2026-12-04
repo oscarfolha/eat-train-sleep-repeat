@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -58,7 +58,7 @@ jobs:
         run: echo "::notice::EXPO_TOKEN secret not set; skipping EAS build. See README > Releases."
       - uses: actions/checkout@v7
         if: env.EXPO_TOKEN != ''
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: env.EXPO_TOKEN != ''
         with:
           node-version-file: .nvmrc
