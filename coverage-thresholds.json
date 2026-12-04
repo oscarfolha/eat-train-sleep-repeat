@@ -1,13 +1,13 @@
 {
   "global": {
-    "statements": 86,
-    "branches": 74,
-    "functions": 79,
-    "lines": 87
+    "statements": 87,
+    "branches": 76,
+    "functions": 80,
+    "lines": 88
   },
   "./src/domain/": {
-    "statements": 97,
-    "branches": 92,
+    "statements": 98,
+    "branches": 93,
     "functions": 98,
     "lines": 99
   },
@@ -19,8 +19,8 @@
   },
   "./src/services/": {
     "statements": 95,
-    "branches": 88,
-    "functions": 87,
-    "lines": 97
+    "branches": 90,
+    "functions": 88,
+    "lines": 98
   }
 }

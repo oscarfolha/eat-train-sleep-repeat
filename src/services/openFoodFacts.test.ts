@@ -86,3 +86,61 @@ describe('searchProducts', () => {
     await expect(pending).rejects.toThrow('aborted');
   });
 });
+
+describe('fetchProduct', () => {
+  it('looks up a barcode and maps the product', async () => {
+    fetchMock.mockReturnValue(respond({ product: { ...hit('x'), serving_quantity: 150 } }));
+    const food = await load().fetchProduct(' 5601234567890 ', 'pt');
+    expect(food).toMatchObject({ externalId: '5601234567890', name: 'Skyr', servingQuantity: 150 });
+    const url = fetchMock.mock.calls[0][0] as string;
+    expect(url).toContain('/api/v2/product/5601234567890?');
+    expect(url).toContain('product_name_pt');
+  });
+
+  it('returns null for bad barcodes, unknown products and missing data', async () => {
+    const mod = load();
+    expect(await mod.fetchProduct('abc', 'en')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock
+      .mockReturnValueOnce(respond({}, 404))
+      .mockReturnValueOnce(respond({ status: 0 }))
+      .mockReturnValueOnce(respond({ product: { product_name: 'No nutrition' } }));
+    expect(await mod.fetchProduct('12345678', 'en')).toBeNull();
+    expect(await mod.fetchProduct('12345678', 'en')).toBeNull();
+    expect(await mod.fetchProduct('12345678', 'en')).toBeNull();
+  });
+
+  it('reports rate limits and other errors', async () => {
+    fetchMock.mockReturnValueOnce(respond({}, 429)).mockReturnValueOnce(respond({}, 500));
+    const mod = load();
+    await expect(mod.fetchProduct('12345678', 'en')).rejects.toBeInstanceOf(mod.RateLimitedError);
+    await expect(mod.fetchProduct('12345678', 'en')).rejects.toThrow('500');
+  });
+
+  it('gives up after the timeout', async () => {
+    jest.useFakeTimers();
+    fetchMock.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) =>
+          init.signal?.addEventListener('abort', () => reject(new Error('timed out'))),
+        ),
+    );
+    const pending = load().fetchProduct('12345678', 'en');
+    jest.advanceTimersByTime(10_000);
+    await expect(pending).rejects.toThrow('timed out');
+    jest.useRealTimers();
+  });
+
+  it('aborts with the caller', async () => {
+    fetchMock.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) =>
+          init.signal?.addEventListener('abort', () => reject(new Error('aborted'))),
+        ),
+    );
+    const controller = new AbortController();
+    const pending = load().fetchProduct('12345678', 'en', controller.signal);
+    controller.abort();
+    await expect(pending).rejects.toThrow('aborted');
+  });
+});

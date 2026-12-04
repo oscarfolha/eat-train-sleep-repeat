@@ -1,0 +1,71 @@
+# Feature: food eaten outside the plan: quick add, search with recents,
+# barcode lookup (typed code; the CI emulator has no camera to aim).
+# Screenshots land in screenshots/ (uploaded with the CI `maestro` artifact).
+appId: com.eattrainsleeprepeat.app
+tags: [today, screenshots]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- back
+- back
+- tapOn: Today
+# Quick add a restaurant meal.
+- scrollUntilVisible:
+    element:
+      id: today-quick-add
+- tapOn:
+    id: today-quick-add
+- tapOn:
+    id: quick-name
+- inputText: Restaurant lunch
+- tapOn:
+    id: quick-kcal
+- inputText: '850'
+- tapOn:
+    id: quick-protein
+- inputText: '42'
+- hideKeyboard
+- takeScreenshot: screenshots/off-plan-1-quick-add
+- tapOn:
+    id: quick-save
+- assertVisible: Restaurant lunch
+# Add a snack from search.
+- scrollUntilVisible:
+    element:
+      id: today-extra-add
+- tapOn:
+    id: today-extra-add
+- tapOn:
+    id: picker-search
+- inputText: banana
+- tapOn:
+    id: picker-food-0
+- tapOn:
+    id: picker-add
+- scrollUntilVisible:
+    element:
+      id: today-extra-1
+- takeScreenshot: screenshots/off-plan-2-today
+# The picker now lists recent foods; open the barcode scanner.
+- tapOn:
+    id: today-extra-add
+# The "Recent" header is uppercased on Android: assert by id.
+- assertVisible:
+    id: picker-recent-0
+- takeScreenshot: screenshots/off-plan-3-recent
+- tapOn:
+    id: picker-scan
+- assertVisible:
+    id: scan-code
+- tapOn:
+    id: scan-code
+- inputText: '3017620422003'
+- hideKeyboard
+- tapOn:
+    id: scan-lookup
+- extendedWaitUntil:
+    visible:
+      id: picker-qty
+    timeout: 20000
+    optional: true
+- takeScreenshot: screenshots/off-plan-4-barcode

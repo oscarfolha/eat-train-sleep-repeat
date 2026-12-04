@@ -101,6 +101,15 @@ export function dayTotals(
   return { planned, eaten, mealsDone, mealsTotal: meals.length };
 }
 
+/**
+ * Add off-plan food (snacks, quick adds) to the day: it counts as eaten, never
+ * as planned.
+ */
+export function withExtras(totals: DayTotals, extras: readonly Macros[]): DayTotals {
+  if (extras.length === 0) return totals;
+  return { ...totals, eaten: addMacros(totals.eaten, sumMacros(extras)) };
+}
+
 /** Energy split of the macros, in percent of kcal (4/4/9 kcal per gram). */
 export function macroEnergySplit(m: Macros): { protein: number; carbs: number; fat: number } {
   const p = m.protein * 4;

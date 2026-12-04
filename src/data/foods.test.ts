@@ -3,6 +3,7 @@ import {
   deleteUserFood,
   foodSearchKey,
   getFood,
+  getFoodByBarcode,
   isFoodUsed,
   saveOffFood,
   searchFoods,
@@ -25,6 +26,8 @@ const offFood = (overrides: Partial<OffFood> = {}): OffFood => ({
   carbsPer100: 4,
   fatPer100: 5,
   packageQuantity: '500 g',
+  servingQuantity: 125,
+  servingLabel: '1 pot (125 g)',
   ...overrides,
 });
 
@@ -90,5 +93,15 @@ describe('saveOffFood', () => {
     const again = saveOffFood(offFood({ name: 'Greek yogurt 0%', kcalPer100: 57 }));
     expect(again).toBe(id);
     expect(getFood(id)).toMatchObject({ source: 'off', name: 'Greek yogurt 0%', kcalPer100: 57 });
+  });
+
+  it('keeps the serving and finds the product by barcode', () => {
+    const id = saveOffFood(offFood());
+    expect(getFoodByBarcode('5601234567890')).toMatchObject({
+      id,
+      servingQuantity: 125,
+      servingLabel: '1 pot (125 g)',
+    });
+    expect(getFoodByBarcode('0000000000000')).toBeUndefined();
   });
 });

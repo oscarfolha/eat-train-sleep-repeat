@@ -12,6 +12,7 @@ export type TableName =
   | 'week_plan'
   | 'meal_logs'
   | 'meal_log_choices'
+  | 'food_logs'
   | 'settings'
   | 'error_log';
 

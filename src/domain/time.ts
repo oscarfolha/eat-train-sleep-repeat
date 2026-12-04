@@ -29,6 +29,12 @@ export function toISODate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** A real calendar date written as YYYY-MM-DD (rejects "2026-02-30"). */
+export function isValidISODate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  return toISODate(fromISODate(value)) === value;
+}
+
 export function fromISODate(value: string): Date {
   const [y, m, d] = value.split('-').map(Number);
   return new Date(y, m - 1, d);

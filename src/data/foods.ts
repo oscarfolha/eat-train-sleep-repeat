@@ -97,6 +97,8 @@ export function saveOffFood(food: OffFood): number {
     proteinPer100: food.proteinPer100,
     carbsPer100: food.carbsPer100,
     fatPer100: food.fatPer100,
+    servingQuantity: food.servingQuantity,
+    servingLabel: food.servingLabel,
     searchName: searchKey(food.name, food.brand),
   };
   const row = db
@@ -106,6 +108,15 @@ export function saveOffFood(food: OffFood): number {
     .returning({ id: foods.id })
     .get();
   return row.id;
+}
+
+/** A saved Open Food Facts product by barcode (no network). */
+export function getFoodByBarcode(code: string): FoodRow | undefined {
+  return db
+    .select()
+    .from(foods)
+    .where(and(eq(foods.source, 'off'), eq(foods.externalId, code)))
+    .get();
 }
 
 export { searchKey as foodSearchKey };

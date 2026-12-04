@@ -2,11 +2,12 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { ExtrasSection } from '@/components/ExtrasSection';
 import { MacroSummary } from '@/components/MacroSummary';
 import { TodayMealCard } from '@/components/TodayMealCard';
 import { Button, Chip, EmptyState, Screen, Text } from '@/components/ui';
 import { clearMealLog, logMeal } from '@/data/logs';
-import { dayTotals } from '@/domain/nutrition';
+import { dayTotals, withExtras } from '@/domain/nutrition';
 import { toISODate } from '@/domain/time';
 import { mealStates } from '@/domain/today';
 import { useFormat } from '@/hooks/useFormat';
@@ -31,12 +32,12 @@ export default function TodayScreen() {
   const now = useNow();
   const userName = useSettings((s) => s.userName);
   const dateKey = toISODate(now);
-  const { weekday, template, logs, templateCount } = useDayPlan(now, dateKey);
+  const { weekday, template, logs, extras, templateCount } = useDayPlan(now, dateKey);
 
   const greeting = t(greetingKey(now.getHours()));
   const title = userName ? t('greeting.withName', { greeting, name: userName }) : greeting;
   const meals = template?.meals ?? [];
-  const totals = dayTotals(meals, logs);
+  const totals = withExtras(dayTotals(meals, logs), extras);
   const states = mealStates(meals, logs, now, now);
   const allDone = meals.length > 0 && meals.every((m) => logs.has(m.id));
 
@@ -93,6 +94,7 @@ export default function TodayScreen() {
               ))
             )}
           </View>
+          <ExtrasSection date={dateKey} logs={extras} />
         </Animated.View>
       ) : templateCount === 0 ? (
         <EmptyState
@@ -109,19 +111,25 @@ export default function TodayScreen() {
           }
         />
       ) : (
-        <EmptyState
-          icon="calendar"
-          title={t('today.noPlanTitle')}
-          body={t('today.noPlanBody', { day: f.weekday(weekday) })}
-          action={
-            <Button
-              label={t('today.planWeek')}
-              icon="calendar"
-              onPress={() => router.navigate('/week')}
-              testID="today-plan-week"
-            />
-          }
-        />
+        <View style={styles.stack}>
+          <EmptyState
+            icon="calendar"
+            title={t('today.noPlanTitle')}
+            body={t('today.noPlanBody', { day: f.weekday(weekday) })}
+            action={
+              <Button
+                label={t('today.planWeek')}
+                icon="calendar"
+                onPress={() => router.navigate('/week')}
+                testID="today-plan-week"
+              />
+            }
+          />
+          {extras.length > 0 ? (
+            <MacroSummary eaten={totals.eaten} planned={totals.planned} />
+          ) : null}
+          <ExtrasSection date={dateKey} logs={extras} />
+        </View>
       )}
       <Text variant="caption" tone="faint" align="center" style={styles.footer}>
         {BRAND.footer}

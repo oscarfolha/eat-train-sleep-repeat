@@ -35,6 +35,10 @@ export const foods = sqliteTable(
     source: text('source', { enum: ['builtin', 'user', 'off'] }).notNull(),
     /** Stable key for builtin seeds and the barcode for Open Food Facts products. */
     externalId: text('external_id'),
+    /** One serving in the food's unit (e.g. 30 g), when known. */
+    servingQuantity: real('serving_quantity'),
+    /** How the serving is described on the package ("1 slice (30 g)"). */
+    servingLabel: text('serving_label'),
     createdAt: createdAt(),
   },
   (t) => [
@@ -174,6 +178,38 @@ export const mealLogChoices = sqliteTable(
   (t) => [primaryKey({ columns: [t.mealLogId, t.mealGroupId] })],
 );
 
+/**
+ * Food eaten outside the plan (snacks, restaurant meals) or a quick add.
+ * Macros are a snapshot taken when logged, so later food edits do not
+ * rewrite history; `food_id` keeps the link for "recent foods".
+ */
+export const foodLogs = sqliteTable(
+  'food_logs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Local calendar date, YYYY-MM-DD. */
+    date: text('date').notNull(),
+    foodId: integer('food_id').references(() => foods.id, { onDelete: 'set null' }),
+    /** In the food's unit; null for a quick add. */
+    quantity: real('quantity'),
+    unit: text('unit', { enum: ['g', 'ml', 'unit'] }),
+    name: text('name').notNull(),
+    kcal: real('kcal').notNull(),
+    protein: real('protein').notNull(),
+    carbs: real('carbs').notNull(),
+    fat: real('fat').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('food_logs_date_idx').on(t.date),
+    index('food_logs_food_idx').on(t.foodId),
+    check(
+      'food_logs_values_chk',
+      sql`${t.kcal} >= 0 and ${t.protein} >= 0 and ${t.carbs} >= 0 and ${t.fat} >= 0`,
+    ),
+  ],
+);
+
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
@@ -236,3 +272,4 @@ export type FoodRow = typeof foods.$inferSelect;
 export type DayTemplateRow = typeof dayTemplates.$inferSelect;
 export type MealRow = typeof meals.$inferSelect;
 export type ErrorLogRow = typeof errorLog.$inferSelect;
+export type FoodLogRow = typeof foodLogs.$inferSelect;

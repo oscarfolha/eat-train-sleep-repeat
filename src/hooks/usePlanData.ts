@@ -1,3 +1,4 @@
+import { getFoodLogs } from '@/data/foodLogs';
 import { getDayLogs } from '@/data/logs';
 import { countTemplates, getTemplatePlan, listTemplatePlans } from '@/data/plans';
 import { getWeekPlan } from '@/data/week';
@@ -28,9 +29,10 @@ export function useDayPlan(date: Date, dateKey: string) {
         templateCount: countTemplates(),
         template: templateId === null ? null : getTemplatePlan(templateId),
         logs: getDayLogs(dateKey),
+        extras: getFoodLogs(dateKey),
       };
     },
-    [...PLAN_TABLES, 'week_plan', 'meal_logs', 'meal_log_choices'],
+    [...PLAN_TABLES, 'week_plan', 'meal_logs', 'meal_log_choices', 'food_logs'],
     [dateKey, weekendEnabled],
   );
 }
