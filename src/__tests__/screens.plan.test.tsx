@@ -6,7 +6,7 @@
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { getWeekPlan } from '@/data/week';
-import { listTemplatePlans } from '@/data/plans';
+import { getMealPlan, listTemplatePlans } from '@/data/plans';
 import { resetTestDb } from '@/test/db';
 import { makeMealWithFood } from '@/test/factories';
 
@@ -93,5 +93,31 @@ describe('Plans list', () => {
     expect(screen.getByTestId('plans-template-0')).toBeTruthy();
     expect(screen.getByTestId('plans-template-1')).toBeTruthy();
     expect(screen.getByTestId('plans-new')).toBeDisabled();
+  });
+});
+
+describe('Meal versions', () => {
+  it('turns a meal into versions A and B and edits version B', async () => {
+    const { mealId } = makeMealWithFood({ food: { name: 'Oats' } });
+    await renderRouter(routes, { initialUrl: `/meal/${mealId}` });
+    await fireEvent.press(screen.getByTestId('meal-add-version'));
+    await waitFor(() => expect(screen.getByTestId('meal-version-1')).toBeTruthy());
+    expect(getMealPlan(mealId)!.versioned).toBe(true);
+
+    // The new version is active: rename it and make it the planned one.
+    await fireEvent.changeText(screen.getByTestId('meal-version-name'), 'Eggs day');
+    await fireEvent(screen.getByTestId('meal-version-name'), 'blur');
+    await fireEvent.press(screen.getByTestId('meal-version-default'));
+    await waitFor(() => expect(screen.getByText('Planned version')).toBeTruthy());
+    const options = getMealPlan(mealId)!.groups[0].options;
+    expect(options.map((o) => [o.label, o.isDefault])).toEqual([
+      [null, false],
+      ['Eggs day', true],
+    ]);
+
+    // Removing a version leaves a plain meal.
+    await fireEvent.press(screen.getByTestId('meal-version-remove'));
+    await waitFor(() => expect(screen.getByTestId('meal-add-version')).toBeTruthy());
+    expect(getMealPlan(mealId)!.versioned).toBe(false);
   });
 });

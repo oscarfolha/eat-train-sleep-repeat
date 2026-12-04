@@ -1,0 +1,55 @@
+# Feature: whole-meal versions ("Breakfast A or Breakfast B"), edit and log.
+# Screenshots land in screenshots/ (uploaded with the CI `maestro` artifact).
+appId: com.eattrainsleeprepeat.app
+tags: [plans, screenshots]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+# Version A = the current foods; version B starts as a copy.
+- scrollUntilVisible:
+    element:
+      id: meal-add-version
+- tapOn:
+    id: meal-add-version
+- assertVisible:
+    id: meal-version-1
+- tapOn:
+    id: meal-version-name
+- inputText: Eggs day
+- hideKeyboard
+- tapOn:
+    id: meal-add-food
+- tapOn:
+    id: picker-search
+- inputText: egg
+- tapOn:
+    id: picker-food-0
+- tapOn:
+    id: picker-add
+- assertVisible: Eggs day
+- tapOn:
+    id: meal-version-default
+- assertVisible: Planned version
+- takeScreenshot: screenshots/meal-versions-1-editor
+# Today: pick the version you ate.
+- back
+- back
+- tapOn: Today
+- runFlow:
+    when:
+      notVisible:
+        id: today-meal-0-eaten
+    commands:
+      - tapOn:
+          id: today-meal-0
+# Labels are uppercased on Android ("WHICH VERSION?"): assert by id.
+- assertVisible:
+    id: today-meal-0-option-1
+- takeScreenshot: screenshots/meal-versions-2-today
+- tapOn:
+    id: today-meal-0-option-0
+- takeScreenshot: screenshots/meal-versions-3-today-switched
+- tapOn:
+    id: today-meal-0-eaten
+# A done meal collapses to a summary of the chosen version.
+- assertVisible: 'Version A: .*'

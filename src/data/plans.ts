@@ -63,6 +63,7 @@ export function toPlanMeal(m: MealTreeRow): PlanMeal {
     name: m.name,
     timeHHMM: m.timeHHMM,
     reminderEnabled: m.reminderEnabled,
+    versioned: m.versioned,
     groups: m.groups.map((g) => ({
       id: g.id,
       label: g.label,
@@ -263,13 +264,21 @@ function tidyGroup(tx: Tx, groupId: number) {
 export function removeItem(itemId: number): void {
   db.transaction((tx) => {
     const row = tx
-      .select({ optionId: mealOptionItems.mealOptionId, groupId: mealOptions.mealGroupId })
+      .select({
+        optionId: mealOptionItems.mealOptionId,
+        groupId: mealOptions.mealGroupId,
+        versioned: meals.versioned,
+      })
       .from(mealOptionItems)
       .innerJoin(mealOptions, eq(mealOptions.id, mealOptionItems.mealOptionId))
+      .innerJoin(mealGroups, eq(mealGroups.id, mealOptions.mealGroupId))
+      .innerJoin(meals, eq(meals.id, mealGroups.mealId))
       .where(eq(mealOptionItems.id, itemId))
       .get();
     if (!row) return;
     tx.delete(mealOptionItems).where(eq(mealOptionItems.id, itemId)).run();
+    // A meal version stays, even empty: the user removes it explicitly.
+    if (row.versioned) return;
     const left = tx
       .select({ n: count() })
       .from(mealOptionItems)
@@ -283,13 +292,126 @@ export function removeItem(itemId: number): void {
 export function removeOption(optionId: number): void {
   db.transaction((tx) => {
     const row = tx
-      .select({ groupId: mealOptions.mealGroupId })
+      .select({ groupId: mealOptions.mealGroupId, mealId: mealGroups.mealId })
       .from(mealOptions)
+      .innerJoin(mealGroups, eq(mealGroups.id, mealOptions.mealGroupId))
       .where(eq(mealOptions.id, optionId))
       .get();
     if (!row) return;
     tx.delete(mealOptions).where(eq(mealOptions.id, optionId)).run();
     tidyGroup(tx, row.groupId);
+    // One version left: the meal is a plain meal again.
+    const left = tx
+      .select({ id: mealOptions.id })
+      .from(mealOptions)
+      .where(eq(mealOptions.mealGroupId, row.groupId))
+      .all();
+    if (left.length <= 1) {
+      tx.update(meals).set({ versioned: false }).where(eq(meals.id, row.mealId)).run();
+    }
+  });
+}
+
+export function renameOption(optionId: number, rawLabel: string): void {
+  const label = cleanText(rawLabel, LIMITS.mealNameMax) || null;
+  db.update(mealOptions).set({ label }).where(eq(mealOptions.id, optionId)).run();
+}
+
+/** Thrown when a meal with per-food alternatives is turned into meal versions. */
+export class HasAlternativesError extends Error {
+  constructor() {
+    super('This meal has per-food alternatives; remove them before adding versions.');
+    this.name = 'HasAlternativesError';
+  }
+}
+
+/**
+ * Add a whole-meal version ("Breakfast B"), copying the foods of `fromOptionId`
+ * (default: the planned version). A plain meal is first turned into version A:
+ * all its foods move into one group with one option. Returns the new option id.
+ */
+export function addMealVersion(mealId: number, fromOptionId?: number): number {
+  return db.transaction((tx) => {
+    const meal = tx.select().from(meals).where(eq(meals.id, mealId)).get();
+    if (!meal) throw new Error(`Meal ${mealId} not found`);
+    const groups = tx
+      .select({ id: mealGroups.id })
+      .from(mealGroups)
+      .where(eq(mealGroups.mealId, mealId))
+      .orderBy(asc(mealGroups.sortOrder), asc(mealGroups.id))
+      .all();
+    const optionsOf = (groupId: number) =>
+      tx
+        .select({ id: mealOptions.id, isDefault: mealOptions.isDefault })
+        .from(mealOptions)
+        .where(eq(mealOptions.mealGroupId, groupId))
+        .orderBy(asc(mealOptions.sortOrder), asc(mealOptions.id))
+        .all();
+
+    let groupId: number;
+    if (!meal.versioned) {
+      const options = groups.map((g) => optionsOf(g.id));
+      if (options.some((o) => o.length > 1)) throw new HasAlternativesError();
+      if (groups.length === 0) {
+        groupId = tx
+          .insert(mealGroups)
+          .values({ mealId, sortOrder: 0 })
+          .returning({ id: mealGroups.id })
+          .get().id;
+        tx.insert(mealOptions).values({ mealGroupId: groupId, isDefault: true }).run();
+      } else {
+        // Version A = every food of the meal, in order, in the first group's option.
+        groupId = groups[0].id;
+        const target = options[0][0].id;
+        let order = nextOrder(tx, mealOptionItems, eq(mealOptionItems.mealOptionId, target));
+        for (let i = 1; i < groups.length; i++) {
+          for (const opt of options[i]) {
+            const items = tx
+              .select({ id: mealOptionItems.id })
+              .from(mealOptionItems)
+              .where(eq(mealOptionItems.mealOptionId, opt.id))
+              .orderBy(asc(mealOptionItems.sortOrder), asc(mealOptionItems.id))
+              .all();
+            for (const item of items) {
+              tx.update(mealOptionItems)
+                .set({ mealOptionId: target, sortOrder: order++ })
+                .where(eq(mealOptionItems.id, item.id))
+                .run();
+            }
+          }
+          tx.delete(mealGroups).where(eq(mealGroups.id, groups[i].id)).run();
+        }
+        tx.update(mealOptions).set({ isDefault: true }).where(eq(mealOptions.id, target)).run();
+      }
+      tx.update(meals).set({ versioned: true }).where(eq(meals.id, mealId)).run();
+    } else {
+      groupId = groups[0].id;
+    }
+
+    const options = optionsOf(groupId);
+    // Every group keeps a default option (see tidyGroup), so a source always exists.
+    const source =
+      options.find((o) => o.id === fromOptionId) ?? options.find((o) => o.isDefault) ?? options[0];
+    const newId = tx
+      .insert(mealOptions)
+      .values({
+        mealGroupId: groupId,
+        sortOrder: nextOrder(tx, mealOptions, eq(mealOptions.mealGroupId, groupId)),
+      })
+      .returning({ id: mealOptions.id })
+      .get().id;
+    const items = tx
+      .select({ foodId: mealOptionItems.foodId, quantity: mealOptionItems.quantity })
+      .from(mealOptionItems)
+      .where(eq(mealOptionItems.mealOptionId, source.id))
+      .orderBy(asc(mealOptionItems.sortOrder), asc(mealOptionItems.id))
+      .all();
+    if (items.length > 0) {
+      tx.insert(mealOptionItems)
+        .values(items.map((it, i) => ({ ...it, mealOptionId: newId, sortOrder: i })))
+        .run();
+    }
+    return newId;
   });
 }
 

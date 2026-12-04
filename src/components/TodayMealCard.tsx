@@ -45,12 +45,20 @@ export function TodayMealCard({
   const [choices, setChoices] = useState<Map<number, number>>(() => new Map(log?.choices ?? []));
 
   const kcal = mealMacros(meal, choices).kcal;
-  const optionName = (o: PlanOption) =>
-    o.label ?? o.items.map((i) => localizedFoodName(i.food, f.locale)).join(' + ');
+  const foodList = (o: PlanOption) =>
+    o.items.map((i) => localizedFoodName(i.food, f.locale)).join(' + ');
+  const versionName = (o: PlanOption, index: number) =>
+    o.label ?? t('meal.version', { letter: String.fromCharCode(65 + (index % 26)) });
+  const optionName = (o: PlanOption, index: number) =>
+    meal.versioned ? versionName(o, index) : (o.label ?? foodList(o));
   const summary = meal.groups
     .map((g) => {
       const o = selectedOption(g, choices);
-      return o ? optionName(o) : '';
+      if (!o) return '';
+      if (!meal.versioned) return optionName(o, 0);
+      const name = versionName(o, g.options.indexOf(o));
+      const foods = foodList(o);
+      return foods ? `${name}: ${foods}` : name;
     })
     .filter(Boolean)
     .join(' · ');
@@ -163,14 +171,15 @@ export function TodayMealCard({
                   {hasAlternatives ? (
                     <>
                       <Text variant="overline" tone="faint">
-                        {t('today.chooseOne')}
+                        {meal.versioned ? t('today.chooseVersion') : t('today.chooseOne')}
                       </Text>
-                      <View style={s.options}>
-                        {g.options.map((o) => {
+                      <View style={meal.versioned ? s.versionTabs : s.options}>
+                        {g.options.map((o, oi) => {
                           const active = o.id === selected?.id;
                           return (
                             <Pressable
                               key={o.id}
+                              testID={testID ? `${testID}-option-${oi}` : undefined}
                               disabled={done || skipped}
                               accessibilityRole="radio"
                               accessibilityState={{ selected: active, disabled: done || skipped }}
@@ -178,13 +187,17 @@ export function TodayMealCard({
                                 Haptics.selectionAsync();
                                 setChoices((prev) => new Map(prev).set(g.id, o.id));
                               }}
-                              style={[s.option, active && s.optionActive]}>
+                              style={[
+                                s.option,
+                                meal.versioned && s.versionTab,
+                                active && s.optionActive,
+                              ]}>
                               <Text
                                 variant="caption"
                                 color={active ? c.accentInk : c.text}
                                 numberOfLines={2}
                                 style={s.optionText}>
-                                {optionName(o)}
+                                {optionName(o, oi)}
                               </Text>
                               <Text variant="caption" color={active ? c.accentInk : c.textFaint}>
                                 {f.energyNumber(optionMacros(o).kcal)}
@@ -195,7 +208,7 @@ export function TodayMealCard({
                       </View>
                     </>
                   ) : null}
-                  {!hasAlternatives &&
+                  {(!hasAlternatives || meal.versioned) &&
                     selected?.items.map((i) => (
                       <View key={i.id} style={s.item}>
                         <Text variant="body" style={s.itemName} numberOfLines={1}>
@@ -293,6 +306,8 @@ const useStyles = makeStyles((c) =>
     body: { gap: space.md, marginTop: space.xs },
     group: { gap: space.sm },
     options: { gap: space.sm },
+    versionTabs: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+    versionTab: { flexGrow: 1, flexBasis: '40%' },
     option: {
       flexDirection: 'row',
       alignItems: 'center',

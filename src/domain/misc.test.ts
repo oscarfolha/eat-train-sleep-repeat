@@ -24,6 +24,7 @@ describe('mealStates', () => {
     name: `m${id}`,
     timeHHMM: time,
     reminderEnabled: true,
+    versioned: false,
     groups: [],
   });
   const meals = [meal(1, '08:00'), meal(2, '11:00'), meal(3, '13:00'), meal(4, '19:00')];

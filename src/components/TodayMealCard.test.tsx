@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { addItem, getMealPlan } from '@/data/plans';
+import { addItem, addMealVersion, getMealPlan, renameOption } from '@/data/plans';
 import { resetTestDb } from '@/test/db';
 import { makeFood, makeMealWithFood } from '@/test/factories';
 
@@ -81,5 +81,35 @@ describe('TodayMealCard', () => {
     const { view } = setup(state);
     await view;
     expect(screen.getByText(state === 'skipped' ? /Skipped/ : /Overdue|Late/)).toBeTruthy();
+  });
+
+  it('shows meal versions and logs the picked version with its foods', async () => {
+    const { mealId, groupId } = makeMealWithFood({ food: { name: 'Oats' }, time: '08:00' });
+    const b = addMealVersion(mealId);
+    renameOption(b, 'Eggs day');
+    addItem({ kind: 'option', optionId: b }, makeFood({ name: 'Eggs' }), 2);
+    const meal = getMealPlan(mealId)!;
+    const onLog = jest.fn();
+    await render(
+      <TodayMealCard
+        meal={meal}
+        state="next"
+        log={undefined}
+        day={day}
+        now={day}
+        isLast
+        onLog={onLog}
+        onUndo={jest.fn()}
+        testID="card"
+      />,
+    );
+    expect(screen.getByText('Which version?')).toBeTruthy();
+    expect(screen.getByText('Version A')).toBeTruthy();
+    expect(screen.queryByText('Eggs')).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('card-option-1'));
+    expect(screen.getByText('Eggs')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('card-eaten'));
+    expect(onLog).toHaveBeenCalledWith('done', new Map([[groupId, b]]));
   });
 });

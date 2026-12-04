@@ -1,9 +1,9 @@
 {
   "global": {
     "statements": 84,
-    "branches": 71,
-    "functions": 76,
-    "lines": 85
+    "branches": 72,
+    "functions": 77,
+    "lines": 86
   },
   "./src/domain/": {
     "statements": 96,

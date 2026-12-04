@@ -1,5 +1,7 @@
 import {
   addItem,
+  addMealVersion,
+  HasAlternativesError,
   countTemplates,
   createTemplate,
   deleteMeal,
@@ -11,13 +13,18 @@ import {
   removeGroup,
   removeItem,
   removeOption,
+  renameOption,
   setDefaultOption,
   TEMPLATE_COLORS,
   updateItemQuantity,
   updateMeal,
   updateTemplate,
 } from '@/data/plans';
+import { eq } from 'drizzle-orm';
+
 import { getWeekPlan } from '@/data/week';
+import { db } from '@/db/client';
+import { mealOptions } from '@/db/schema';
 import { FREE_TEMPLATE_LIMIT, LimitReachedError } from '@/domain/limits';
 import { countRows, resetTestDb } from '@/test/db';
 import { makeFood, makeMeal, makeMealWithFood, makeTemplate } from '@/test/factories';
@@ -166,5 +173,89 @@ describe('groups, options and items', () => {
     removeGroup(groupId);
     expect(getMealPlan(mealId)!.groups).toEqual([]);
     expect(countRows('meal_option_items')).toBe(0);
+  });
+});
+
+describe('meal versions', () => {
+  const names = (mealId: number) =>
+    getMealPlan(mealId)!.groups.map((g) =>
+      g.options.map((o) => o.items.map((i) => `${i.food.name}:${i.quantity}`)),
+    );
+
+  it('turns a plain meal into version A and copies it as version B', () => {
+    const { mealId } = makeMealWithFood({ food: { name: 'Oats' }, quantity: 60 });
+    addItem({ kind: 'newGroup', mealId }, makeFood({ name: 'Milk' }), 200);
+    const b = addMealVersion(mealId);
+
+    const meal = getMealPlan(mealId)!;
+    expect(meal.versioned).toBe(true);
+    expect(meal.groups).toHaveLength(1);
+    expect(names(mealId)).toEqual([
+      [
+        ['Oats:60', 'Milk:200'],
+        ['Oats:60', 'Milk:200'],
+      ],
+    ]);
+    expect(meal.groups[0].options.map((o) => o.isDefault)).toEqual([true, false]);
+    expect(meal.groups[0].options[1].id).toBe(b);
+  });
+
+  it('copies the version it is asked to copy', () => {
+    const { mealId } = makeMealWithFood({ food: { name: 'Oats' } });
+    const b = addMealVersion(mealId);
+    addItem({ kind: 'option', optionId: b }, makeFood({ name: 'Eggs' }), 2);
+    addMealVersion(mealId, b);
+    expect(names(mealId)[0]).toHaveLength(3);
+    expect(names(mealId)[0][2]).toEqual(['Oats:100', 'Eggs:2']);
+  });
+
+  it('copies the planned version when the asked one is unknown, else the first', () => {
+    const { mealId, optionId } = makeMealWithFood({ food: { name: 'Oats' } });
+    const b = addMealVersion(mealId);
+    addItem({ kind: 'option', optionId: b }, makeFood({ name: 'Eggs' }), 2);
+    setDefaultOption(getMealPlan(mealId)!.groups[0].id, b);
+    addMealVersion(mealId, 9999);
+    expect(names(mealId)[0][2]).toEqual(['Oats:100', 'Eggs:2']);
+
+    db.update(mealOptions).set({ isDefault: false }).where(eq(mealOptions.id, b)).run();
+    addMealVersion(mealId, 9999);
+    expect(names(mealId)[0][3]).toEqual(['Oats:100']);
+    expect(optionId).toBe(getMealPlan(mealId)!.groups[0].options[0].id);
+  });
+
+  it('starts an empty meal with two empty versions', () => {
+    const { mealId } = makeMeal();
+    addMealVersion(mealId);
+    expect(names(mealId)).toEqual([[[], []]]);
+    expect(getMealPlan(mealId)!.versioned).toBe(true);
+  });
+
+  it('refuses a meal with per-food alternatives', () => {
+    const { mealId, groupId } = makeMealWithFood();
+    addItem({ kind: 'newOption', groupId }, makeFood(), 1);
+    expect(() => addMealVersion(mealId)).toThrow(HasAlternativesError);
+    expect(getMealPlan(mealId)!.versioned).toBe(false);
+    expect(() => addMealVersion(9999)).toThrow('not found');
+  });
+
+  it('keeps an emptied version and renames it', () => {
+    const { mealId } = makeMealWithFood();
+    const b = addMealVersion(mealId);
+    const item = getMealPlan(mealId)!.groups[0].options[1].items[0];
+    removeItem(item.id);
+    renameOption(b, '  Eggs   day ');
+    const option = getMealPlan(mealId)!.groups[0].options[1];
+    expect(option).toMatchObject({ id: b, label: 'Eggs day', items: [] });
+    renameOption(b, '   ');
+    expect(getMealPlan(mealId)!.groups[0].options[1].label).toBeNull();
+  });
+
+  it('becomes a plain meal again when one version is left', () => {
+    const { mealId, optionId } = makeMealWithFood();
+    const b = addMealVersion(mealId);
+    removeOption(optionId);
+    const meal = getMealPlan(mealId)!;
+    expect(meal.versioned).toBe(false);
+    expect(meal.groups[0].options.map((o) => [o.id, o.isDefault])).toEqual([[b, true]]);
   });
 });
