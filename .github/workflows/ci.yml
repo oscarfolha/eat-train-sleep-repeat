@@ -143,7 +143,9 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          disable-animations: true
+          # Keep system animations on, like a real phone. With them off, Reanimated
+          # `entering` views stayed at opacity 0 on every launch after the first.
+          disable-animations: false
           # More CPU/RAM and no system ANR dialogs: a slow emulator showed
           # "Pixel Launcher isn't responding" over the app.
           cores: 4
