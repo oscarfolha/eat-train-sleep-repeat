@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { BodyDetailsCard } from '@/components/BodyDetailsCard';
 import { Button, EmptyState, Icon, ProgressBar, Screen, Text } from '@/components/ui';
 import { createTemplate } from '@/data/plans';
 import { FREE_TEMPLATE_LIMIT, LimitReachedError } from '@/domain/limits';
@@ -48,6 +49,7 @@ export default function PlansScreen() {
         />
       ) : (
         <View style={s.list}>
+          <BodyDetailsCard />
           {templates.map((tp, i) => {
             const totals = sumMacros(tp.meals.map((m) => mealMacros(m)));
             const split = macroEnergySplit(totals);

@@ -1,0 +1,52 @@
+# Feature: body profile (metric/imperial) and the plan verdict (cut / maintain / bulk).
+# Screenshots land in screenshots/ (uploaded with the CI `maestro` artifact).
+appId: com.eattrainsleeprepeat.app
+tags: [plans, screenshots]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- back
+- back
+- tapOn:
+    id: plans-details
+- assertVisible:
+    id: details-height
+- tapOn: ft · lb
+- tapOn:
+    id: details-height
+- inputText: '5'
+- tapOn:
+    id: details-height-in
+- inputText: '11'
+- tapOn:
+    id: details-weight
+- inputText: '176'
+- tapOn:
+    id: details-birth-year
+- inputText: '1996'
+- hideKeyboard
+- takeScreenshot: screenshots/body-details-1-form
+- scrollUntilVisible:
+    element:
+      id: details-activity-moderate
+- tapOn:
+    id: details-activity-moderate
+- scrollUntilVisible:
+    element:
+      id: details-save
+- tapOn:
+    id: details-save
+# The results open where the form was scrolled: go back up to the verdict.
+- scrollUntilVisible:
+    element:
+      id: details-goal
+    direction: UP
+- takeScreenshot: screenshots/body-details-2-verdict
+- scrollUntilVisible:
+    element:
+      id: details-edit
+- takeScreenshot: screenshots/body-details-3-breakdown
+- back
+- assertVisible:
+    id: plans-details
+- takeScreenshot: screenshots/body-details-4-plans-card

@@ -1,6 +1,7 @@
 import { db } from '@/db/client';
 import { settings } from '@/db/schema';
 import { isLocale, type Locale } from '@/i18n/locales';
+import { parseBodyProfile, type BodyProfile, type UnitSystem } from '@/domain/body';
 import { cleanText } from '@/domain/validation';
 
 export type Appearance = 'system' | 'dark' | 'light';
@@ -15,6 +16,10 @@ export interface AppSettings {
   energyUnit: EnergyUnit;
   appearance: Appearance;
   seedVersion: number;
+  /** Metric (cm, kg) or imperial (ft/in, lb) for body measurements. */
+  unitSystem: UnitSystem;
+  /** Height, weight, age, sex and activity; null until the user fills it in. */
+  bodyProfile: BodyProfile | null;
 }
 
 export const USER_NAME_MAX = 30;
@@ -28,6 +33,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   energyUnit: 'kcal',
   appearance: 'system',
   seedVersion: 0,
+  unitSystem: 'metric',
+  bodyProfile: null,
 };
 
 /** Parse a stored value, falling back to the default if it is malformed. */
@@ -52,6 +59,10 @@ function parse<K extends keyof AppSettings>(key: K, raw: string): AppSettings[K]
       return (
         typeof value === 'string' ? cleanText(value, USER_NAME_MAX) : fallback
       ) as AppSettings[K];
+    case 'unitSystem':
+      return (value === 'metric' || value === 'imperial' ? value : fallback) as AppSettings[K];
+    case 'bodyProfile':
+      return parseBodyProfile(value, new Date()) as AppSettings[K];
     case 'seedVersion':
       return (Number.isInteger(value) ? value : fallback) as AppSettings[K];
     default:
