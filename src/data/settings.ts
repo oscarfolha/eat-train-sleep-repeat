@@ -1,0 +1,85 @@
+import { db } from '@/db/client';
+import { settings } from '@/db/schema';
+import { isLocale, type Locale } from '@/i18n/locales';
+import { cleanText } from '@/domain/validation';
+
+export type Appearance = 'system' | 'dark' | 'light';
+export type EnergyUnit = 'kcal' | 'kj';
+
+export interface AppSettings {
+  onboarded: boolean;
+  locale: Locale;
+  userName: string;
+  remindersEnabled: boolean;
+  weekendEnabled: boolean;
+  energyUnit: EnergyUnit;
+  appearance: Appearance;
+  seedVersion: number;
+}
+
+export const USER_NAME_MAX = 30;
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  onboarded: false,
+  locale: 'en',
+  userName: '',
+  remindersEnabled: true,
+  weekendEnabled: true,
+  energyUnit: 'kcal',
+  appearance: 'system',
+  seedVersion: 0,
+};
+
+/** Parse a stored value, falling back to the default if it is malformed. */
+function parse<K extends keyof AppSettings>(key: K, raw: string): AppSettings[K] {
+  const fallback = DEFAULT_SETTINGS[key];
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+  switch (key) {
+    case 'locale':
+      return (isLocale(value) ? value : fallback) as AppSettings[K];
+    case 'energyUnit':
+      return (value === 'kcal' || value === 'kj' ? value : fallback) as AppSettings[K];
+    case 'appearance':
+      return (
+        value === 'system' || value === 'dark' || value === 'light' ? value : fallback
+      ) as AppSettings[K];
+    case 'userName':
+      return (
+        typeof value === 'string' ? cleanText(value, USER_NAME_MAX) : fallback
+      ) as AppSettings[K];
+    case 'seedVersion':
+      return (Number.isInteger(value) ? value : fallback) as AppSettings[K];
+    default:
+      return (typeof value === typeof fallback ? value : fallback) as AppSettings[K];
+  }
+}
+
+export function readSettings(): AppSettings {
+  const result: AppSettings = { ...DEFAULT_SETTINGS };
+  for (const row of db.select().from(settings).all()) {
+    if (row.key in DEFAULT_SETTINGS) {
+      const key = row.key as keyof AppSettings;
+      (result as unknown as Record<string, unknown>)[key] = parse(key, row.value);
+    }
+  }
+  return result;
+}
+
+export function writeSettings(patch: Partial<AppSettings>): void {
+  const entries = Object.entries(patch).filter(([k]) => k in DEFAULT_SETTINGS);
+  if (entries.length === 0) return;
+  db.transaction((tx) => {
+    for (const [key, value] of entries) {
+      const json = JSON.stringify(value);
+      tx.insert(settings)
+        .values({ key, value: json })
+        .onConflictDoUpdate({ target: settings.key, set: { value: json } })
+        .run();
+    }
+  });
+}

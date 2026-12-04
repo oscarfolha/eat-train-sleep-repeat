@@ -1,0 +1,11 @@
+node_modules
+.expo
+.claude
+android
+ios
+dist
+coverage
+drizzle
+assets
+*.md
+package-lock.json

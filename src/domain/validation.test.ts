@@ -1,0 +1,94 @@
+import {
+  cleanText,
+  normalizeForSearch,
+  parseDecimal,
+  validateFoodForm,
+  validateMealInput,
+  validateQuantity,
+} from './validation';
+
+describe('cleanText', () => {
+  it('trims, collapses whitespace, strips control and bidi characters, caps length', () => {
+    expect(cleanText('  Oat\u0000 \n meal‮ ', 80)).toBe('Oat meal');
+    expect(cleanText('abcdef', 3)).toBe('abc');
+  });
+});
+
+describe('normalizeForSearch', () => {
+  it('removes accents and lowercases', () => {
+    expect(normalizeForSearch('  Pão  de Açúcar ')).toBe('pao de acucar');
+  });
+});
+
+describe('parseDecimal', () => {
+  it('accepts dot and comma decimals', () => {
+    expect(parseDecimal('1.5')).toBe(1.5);
+    expect(parseDecimal('1,5')).toBe(1.5);
+    expect(parseDecimal('100')).toBe(100);
+  });
+
+  it('rejects junk', () => {
+    expect(parseDecimal('')).toBeNull();
+    expect(parseDecimal('-1')).toBeNull();
+    expect(parseDecimal('1e3')).toBeNull();
+    expect(parseDecimal('abc')).toBeNull();
+  });
+});
+
+describe('validateFoodForm', () => {
+  const base = {
+    name: 'Oats',
+    brand: '',
+    unit: 'g' as const,
+    kcal: '380',
+    protein: '13',
+    carbs: '67',
+    fat: '7',
+  };
+
+  it('accepts a valid food', () => {
+    const result = validateFoodForm(base);
+    expect(result.ok).toBe(true);
+    if (result.ok)
+      expect(result.value).toMatchObject({ name: 'Oats', brand: null, kcalPer100: 380 });
+  });
+
+  it('rejects macros above 100 g per 100 g', () => {
+    const result = validateFoodForm({ ...base, carbs: '90', protein: '20' });
+    expect(result.ok).toBe(false);
+  });
+
+  it('rejects out-of-range energy', () => {
+    const result = validateFoodForm({ ...base, kcal: '1200' });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors.kcalPer100).toBeDefined();
+  });
+
+  it('allows larger values per unit', () => {
+    expect(validateFoodForm({ ...base, unit: 'unit', kcal: '1200', carbs: '150' }).ok).toBe(true);
+  });
+
+  it('requires a name', () => {
+    const result = validateFoodForm({ ...base, name: ' ' });
+    expect(result.ok).toBe(false);
+  });
+});
+
+describe('validateQuantity', () => {
+  it('accepts positive values and rounds to 0.1', () => {
+    expect(validateQuantity('12,34')).toBe(12.3);
+  });
+
+  it('rejects zero and too-large values', () => {
+    expect(validateQuantity('0')).toBeNull();
+    expect(validateQuantity('999999')).toBeNull();
+  });
+});
+
+describe('validateMealInput', () => {
+  it('validates name and time', () => {
+    expect(validateMealInput(' Lunch ', '13:00')).toEqual({ name: 'Lunch', time: '13:00' });
+    expect(validateMealInput('Lunch', '25:00')).toBeNull();
+    expect(validateMealInput('', '13:00')).toBeNull();
+  });
+});
