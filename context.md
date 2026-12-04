@@ -4,6 +4,7 @@ Meal-plan app (Expo SDK 58, React Native 0.88, TypeScript strict). Local-only: n
 
 ## Commands
 - `npm start`: dev server (needs a dev build, not Expo Go, for notification actions)
+- `npm run mobile`: dev server for Expo Go on a phone (no notification actions)
 - `npm run check`: typecheck + lint + format + tests with coverage gate. Run before finishing any task.
 - `npm run coverage:ratchet`: after `npm run test:ci`, raises the floors in `coverage-thresholds.json`. Commit them.
 - `npm run e2e` / `npm run e2e:smoke`: Maestro flows in `.maestro/` (needs an emulator with the app installed).

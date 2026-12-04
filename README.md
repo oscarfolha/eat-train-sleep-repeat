@@ -21,6 +21,7 @@ Notification actions (Snooze / Mark as eaten) need a development build. Expo Go 
 | Command | What it does |
 |---|---|
 | `npm run check` | Typecheck, lint, format and Jest with the coverage gate |
+| `npm run mobile` | Dev server for Expo Go on your phone (same Wi-Fi; scan the QR code) |
 | `npm test` | Jest unit and screen tests |
 | `npm run e2e` | Maestro end-to-end flows (emulator with the app installed) |
 | `npm run coverage:ratchet` | Raise coverage floors after adding tests |
