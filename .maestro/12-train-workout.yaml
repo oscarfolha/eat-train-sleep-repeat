@@ -21,6 +21,11 @@ tags: [train, smoke]
     index: 0
 - tapOn:
     id: workout-add-exercise
+# Cardio is the last category chip: swipe the row to bring it on screen.
+- swipe:
+    from:
+      id: exercise-picker-filter-shoulders
+    direction: LEFT
 - tapOn:
     id: exercise-picker-filter-cardio
 - tapOn:
