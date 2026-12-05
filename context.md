@@ -31,7 +31,7 @@ Testing guide: `docs/testing.md`. These are not optional, also for small changes
 4. `npm run check` passes. If coverage went up, run `npm run coverage:ratchet` and commit `coverage-thresholds.json`. Floors never go down.
 5. Schema change: `npm run db:generate`, commit `drizzle/`, and keep `src/test/db.ts` migrations working.
 6. New user-visible text: key in `en.ts` and all 4 other locales.
-7. **User guide and docs**: every feature (or change users can see) updates `docs/user-guide.md` in the same PR: its section's text and screenshots in dark mode and English (`<feature>-<n>-<what>.png` in `docs/user-guide/images/`, captured by `.maestro/user-guide/`; see "Updating this guide" at the end of the guide). Also update any other `.md` doc it affects (`README.md`, `context.md`, `docs/testing.md`).
+7. **User guide and docs**: every feature (or change users can see) updates the user guide in the same PR: its section in `docs/user-guide.md`, or its own page under `docs/user-guide/` linked from there (like `train.md`), with text and screenshots in dark mode and English (`<feature>-<n>-<what>.png` in `docs/user-guide/images/`, captured by Maestro flows in `.maestro/user-guide*/`; see "Updating this guide" at the end of the guide). Also update any other `.md` doc it affects (`README.md`, `context.md`, `docs/testing.md`).
 
 ## Layers (enforced by ESLint, see `eslint.config.js`)
 - `domain/` imports nothing from React, React Native, Expo, the DB or other layers. Pass data in.
