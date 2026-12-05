@@ -126,6 +126,37 @@ export const es: Dictionary = {
   'details.aggressive': 'Es una diferencia grande. Consúltalo con tu nutricionista.',
   'details.noPlan': 'Asigna plantillas a tu semana para comparar tu plan.',
   'details.body': 'Tu cuerpo',
+  'details.maintenanceMeasured': 'Mantenimiento (tus datos)',
+  'details.formula': 'Estimación por fórmula',
+  'details.measuredHint':
+    'Medido con {days} días de pesajes y {logged} días de registros de comida.',
+  'details.adaptive.weighIns_one': 'Pésate {count} día más para medir tu mantenimiento real.',
+  'details.adaptive.weighIns_other': 'Pésate {count} días más para medir tu mantenimiento real.',
+  'details.adaptive.logs_one':
+    'Registra tu comida {count} día más para medir tu mantenimiento real.',
+  'details.adaptive.logs_other':
+    'Registra tu comida {count} días más para medir tu mantenimiento real.',
+  'details.adaptive.implausible':
+    'Tus registros de comida parecen incompletos, así que por ahora se usa la fórmula.',
+  'weight.title': 'Peso',
+  'weight.log': 'Registrar peso',
+  'weight.sheetTitle': 'Registrar peso',
+  'weight.today': 'Hoy',
+  'weight.earlier': 'Día anterior',
+  'weight.later': 'Día siguiente',
+  'weight.tip':
+    'Pésate por la mañana, antes del desayuno. La tendencia suaviza las variaciones diarias de agua.',
+  'weight.inputKg': 'Peso (kg)',
+  'weight.inputLb': 'Peso (lb)',
+  'weight.invalid': 'Introduce un peso entre {min} y {max}.',
+  'weight.recent': 'Pesajes recientes',
+  'weight.remove': 'Eliminar pesaje',
+  'weight.latest': 'Último pesaje',
+  'weight.trend': 'Tendencia',
+  'weight.weekChange': 'Últimos 7 días',
+  'weight.empty':
+    'Registra tu peso algunas mañanas por semana. Con tus registros de comida, muestra lo que gastas de verdad.',
+  'weight.chartLabel': 'Tendencia de peso de {from} a {to} en {days} días',
   'details.units': 'Unidades',
   'details.metric': 'cm · kg',
   'details.imperial': 'ft · lb',

@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { kgToLb } from '@/domain/body';
 import type { NutrientKey } from '@/domain/nutrients';
 import { KJ_PER_KCAL } from '@/domain/nutrition';
-import { formatTime, weekdayName } from '@/domain/time';
+import { formatTime, fromISODate, weekdayName } from '@/domain/time';
 import type { FoodUnit, Weekday } from '@/domain/types';
 import { INTL_TAGS, translate } from '@/i18n';
 import { useSettings } from '@/stores/settings';
@@ -63,6 +63,13 @@ export function useFormat() {
       time: (hhmm: string) => formatTime(hhmm, tag),
       clock: (d: Date) => d.toLocaleTimeString(tag, { hour: 'numeric', minute: '2-digit' }),
       weekday: (d: Weekday, style: 'long' | 'short' = 'long') => weekdayName(d, style, tag),
+      /** "Fri, 4 Dec" from a YYYY-MM-DD date. */
+      shortDate: (iso: string) =>
+        fromISODate(iso).toLocaleDateString(tag, {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+        }),
       longDate: (d: Date) =>
         d.toLocaleDateString(tag, { weekday: 'long', day: 'numeric', month: 'long' }),
     };

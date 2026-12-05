@@ -125,6 +125,37 @@ export const pt: Dictionary = {
   'details.aggressive': 'É uma diferença grande. Confirma com o teu nutricionista.',
   'details.noPlan': 'Atribui modelos à tua semana para comparar o teu plano.',
   'details.body': 'O teu corpo',
+  'details.maintenanceMeasured': 'Manutenção (os seus dados)',
+  'details.formula': 'Estimativa pela fórmula',
+  'details.measuredHint':
+    'Medido com {days} dias de pesagens e {logged} dias de registos de comida.',
+  'details.adaptive.weighIns_one': 'Pese-se mais {count} dia para medir a sua manutenção real.',
+  'details.adaptive.weighIns_other': 'Pese-se mais {count} dias para medir a sua manutenção real.',
+  'details.adaptive.logs_one':
+    'Registe a sua comida mais {count} dia para medir a sua manutenção real.',
+  'details.adaptive.logs_other':
+    'Registe a sua comida mais {count} dias para medir a sua manutenção real.',
+  'details.adaptive.implausible':
+    'Os seus registos de comida parecem incompletos, por isso a manutenção usa a fórmula por agora.',
+  'weight.title': 'Peso',
+  'weight.log': 'Registar peso',
+  'weight.sheetTitle': 'Registar peso',
+  'weight.today': 'Hoje',
+  'weight.earlier': 'Dia anterior',
+  'weight.later': 'Dia seguinte',
+  'weight.tip':
+    'Pese-se de manhã, antes do pequeno-almoço. A tendência suaviza as variações diárias de água.',
+  'weight.inputKg': 'Peso (kg)',
+  'weight.inputLb': 'Peso (lb)',
+  'weight.invalid': 'Introduza um peso entre {min} e {max}.',
+  'weight.recent': 'Pesagens recentes',
+  'weight.remove': 'Eliminar pesagem',
+  'weight.latest': 'Última pesagem',
+  'weight.trend': 'Tendência',
+  'weight.weekChange': 'Últimos 7 dias',
+  'weight.empty':
+    'Registe o seu peso algumas manhãs por semana. Com os registos de comida, mostra o que gasta de facto.',
+  'weight.chartLabel': 'Tendência de peso de {from} para {to} em {days} dias',
   'details.units': 'Unidades',
   'details.metric': 'cm · kg',
   'details.imperial': 'ft · lb',

@@ -12,6 +12,7 @@ const ICONS = {
   bellOff: { ios: 'bell.slash', android: 'notifications_off' },
   trash: { ios: 'trash', android: 'delete' },
   edit: { ios: 'pencil', android: 'edit' },
+  chevronLeft: { ios: 'chevron.left', android: 'chevron_left' },
   chevronRight: { ios: 'chevron.right', android: 'chevron_right' },
   chevronDown: { ios: 'chevron.down', android: 'expand_more' },
   fork: { ios: 'fork.knife', android: 'restaurant' },

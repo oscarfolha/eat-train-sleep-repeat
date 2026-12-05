@@ -13,6 +13,7 @@ export type TableName =
   | 'meal_logs'
   | 'meal_log_choices'
   | 'food_logs'
+  | 'weigh_ins'
   | 'settings'
   | 'error_log';
 

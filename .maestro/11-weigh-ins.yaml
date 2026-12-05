@@ -1,0 +1,65 @@
+# Feature: weigh-ins (today or a missed earlier day), the weight trend chart
+# and maintenance measured from weigh-ins and food logs.
+# Screenshots land in screenshots/ (uploaded with the CI `maestro` artifact).
+appId: com.eattrainsleeprepeat.app
+tags: [plans, screenshots]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- back
+- back
+- tapOn:
+    id: plans-details
+- tapOn:
+    id: details-height
+- inputText: '180'
+- tapOn:
+    id: details-weight
+- inputText: '81'
+- tapOn:
+    id: details-birth-year
+- inputText: '1996'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: details-save
+- tapOn:
+    id: details-save
+# Saving the form logged today's weight. Add two missed mornings.
+- scrollUntilVisible:
+    element:
+      id: details-log-weight
+- tapOn:
+    id: details-log-weight
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-input
+- inputText: '82'
+- hideKeyboard
+- takeScreenshot: screenshots/weigh-ins-1-sheet
+- tapOn:
+    id: weight-save
+- tapOn:
+    id: details-log-weight
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-input
+- inputText: '81.6'
+- hideKeyboard
+- tapOn:
+    id: weight-save
+- scrollUntilVisible:
+    element:
+      id: weight-chart
+- assertVisible:
+    id: details-weight-card
+- takeScreenshot: screenshots/weigh-ins-2-trend
+- scrollUntilVisible:
+    element:
+      id: details-adaptive
+    direction: UP
+- takeScreenshot: screenshots/weigh-ins-3-maintenance

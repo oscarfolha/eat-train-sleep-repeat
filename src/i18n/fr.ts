@@ -124,6 +124,39 @@ export const fr: Dictionary = {
   'details.aggressive': 'C’est un grand écart. Vérifie-le avec ton nutritionniste.',
   'details.noPlan': 'Attribue des modèles à ta semaine pour comparer ton plan.',
   'details.body': 'Ton corps',
+  'details.maintenanceMeasured': 'Maintien (vos données)',
+  'details.formula': 'Estimation par formule',
+  'details.measuredHint':
+    'Mesuré sur {days} jours de pesées et {logged} jours de repas enregistrés.',
+  'details.adaptive.weighIns_one':
+    'Pesez-vous encore {count} jour pour mesurer votre vrai maintien.',
+  'details.adaptive.weighIns_other':
+    'Pesez-vous encore {count} jours pour mesurer votre vrai maintien.',
+  'details.adaptive.logs_one':
+    'Enregistrez vos repas encore {count} jour pour mesurer votre vrai maintien.',
+  'details.adaptive.logs_other':
+    'Enregistrez vos repas encore {count} jours pour mesurer votre vrai maintien.',
+  'details.adaptive.implausible':
+    "Vos repas enregistrés semblent incomplets : le maintien utilise la formule pour l'instant.",
+  'weight.title': 'Poids',
+  'weight.log': 'Noter mon poids',
+  'weight.sheetTitle': 'Noter mon poids',
+  'weight.today': "Aujourd'hui",
+  'weight.earlier': 'Jour précédent',
+  'weight.later': 'Jour suivant',
+  'weight.tip':
+    "Pesez-vous le matin, avant le petit-déjeuner. La tendance lisse les variations d'eau quotidiennes.",
+  'weight.inputKg': 'Poids (kg)',
+  'weight.inputLb': 'Poids (lb)',
+  'weight.invalid': 'Saisissez un poids entre {min} et {max}.',
+  'weight.recent': 'Pesées récentes',
+  'weight.remove': 'Supprimer la pesée',
+  'weight.latest': 'Dernière pesée',
+  'weight.trend': 'Tendance',
+  'weight.weekChange': '7 derniers jours',
+  'weight.empty':
+    'Notez votre poids quelques matins par semaine. Avec vos repas, il montre ce que vous dépensez vraiment.',
+  'weight.chartLabel': 'Tendance du poids de {from} à {to} sur {days} jours',
   'details.units': 'Unités',
   'details.metric': 'cm · kg',
   'details.imperial': 'ft · lb',

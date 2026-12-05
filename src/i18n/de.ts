@@ -127,6 +127,38 @@ export const de: Dictionary = {
   'details.aggressive': 'Das ist ein großer Unterschied. Sprich mit deiner Ernährungsberatung.',
   'details.noPlan': 'Weise deiner Woche Tagesvorlagen zu, um deinen Plan zu vergleichen.',
   'details.body': 'Dein Körper',
+  'details.maintenanceMeasured': 'Erhaltungsbedarf (deine Daten)',
+  'details.formula': 'Schätzung per Formel',
+  'details.measuredHint': 'Gemessen aus {days} Tagen Wiegen und {logged} Tagen Essensprotokoll.',
+  'details.adaptive.weighIns_one':
+    'Wiege dich noch {count} Tag, um deinen echten Bedarf zu messen.',
+  'details.adaptive.weighIns_other':
+    'Wiege dich noch {count} Tage, um deinen echten Bedarf zu messen.',
+  'details.adaptive.logs_one':
+    'Protokolliere dein Essen noch an {count} Tag, um deinen echten Bedarf zu messen.',
+  'details.adaptive.logs_other':
+    'Protokolliere dein Essen noch an {count} Tagen, um deinen echten Bedarf zu messen.',
+  'details.adaptive.implausible':
+    'Dein Essensprotokoll wirkt unvollständig, daher gilt vorerst die Formel.',
+  'weight.title': 'Gewicht',
+  'weight.log': 'Gewicht eintragen',
+  'weight.sheetTitle': 'Gewicht eintragen',
+  'weight.today': 'Heute',
+  'weight.earlier': 'Früherer Tag',
+  'weight.later': 'Späterer Tag',
+  'weight.tip':
+    'Wiege dich morgens vor dem Frühstück. Der Trend glättet tägliche Wasserschwankungen.',
+  'weight.inputKg': 'Gewicht (kg)',
+  'weight.inputLb': 'Gewicht (lb)',
+  'weight.invalid': 'Gib ein Gewicht zwischen {min} und {max} ein.',
+  'weight.recent': 'Letzte Messungen',
+  'weight.remove': 'Messung löschen',
+  'weight.latest': 'Letzte Messung',
+  'weight.trend': 'Trend',
+  'weight.weekChange': 'Letzte 7 Tage',
+  'weight.empty':
+    'Trage dein Gewicht an ein paar Morgen pro Woche ein. Mit deinem Essensprotokoll zeigt es deinen echten Verbrauch.',
+  'weight.chartLabel': 'Gewichtstrend von {from} auf {to} in {days} Tagen',
   'details.units': 'Einheiten',
   'details.metric': 'cm · kg',
   'details.imperial': 'ft · lb',
