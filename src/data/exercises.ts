@@ -1,6 +1,8 @@
 import { and, asc, count, eq, sql, type SQL } from 'drizzle-orm';
 
 import { db } from '@/db/client';
+import { EXERCISE_CREDITS, type ExerciseCredit } from '@/db/exerciseCredits';
+import { EXERCISE_IMAGES } from '@/db/exerciseImages';
 import { exercises, sessionExercises, workoutExercises, type ExerciseRow } from '@/db/schema';
 import { ExerciseInUseError } from '@/domain/limits';
 import { DEFAULT_CARDIO_MET, STRENGTH_MET } from '@/domain/training';
@@ -120,4 +122,24 @@ export function deleteUserExercise(id: number): void {
   db.delete(exercises)
     .where(and(eq(exercises.id, id), eq(exercises.source, 'user')))
     .run();
+}
+
+/**
+ * The only place an image key becomes an image. Today it is a bundled asset;
+ * with a backend it can return a CDN URL without changing stored data.
+ */
+export function exerciseImage(key: string): number | null {
+  return Object.prototype.hasOwnProperty.call(EXERCISE_IMAGES, key) ? EXERCISE_IMAGES[key] : null;
+}
+
+export type { ExerciseCredit };
+
+/** Author and licence of a photo, if it has one. */
+export function imageCredit(imageKey: string): ExerciseCredit | undefined {
+  return EXERCISE_CREDITS.find((c) => c.imageKey === imageKey);
+}
+
+/** Every credit, photos first, for the credits screen. */
+export function getExerciseCredits(): readonly ExerciseCredit[] {
+  return EXERCISE_CREDITS;
 }

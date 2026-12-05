@@ -16,6 +16,8 @@ export interface AppSettings {
   energyUnit: EnergyUnit;
   appearance: Appearance;
   seedVersion: number;
+  /** Version of the built-in exercise library last seeded. */
+  exerciseSeedVersion: number;
   /** Metric (cm, kg) or imperial (ft/in, lb) for body measurements. */
   unitSystem: UnitSystem;
   /** Height, weight, age, sex and activity; null until the user fills it in. */
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   energyUnit: 'kcal',
   appearance: 'system',
   seedVersion: 0,
+  exerciseSeedVersion: 0,
   unitSystem: 'metric',
   bodyProfile: null,
   checkInReminder: true,
@@ -67,6 +70,7 @@ function parse<K extends keyof AppSettings>(key: K, raw: string): AppSettings[K]
     case 'bodyProfile':
       return parseBodyProfile(value, new Date()) as AppSettings[K];
     case 'seedVersion':
+    case 'exerciseSeedVersion':
       return (Number.isInteger(value) ? value : fallback) as AppSettings[K];
     default:
       return (typeof value === typeof fallback ? value : fallback) as AppSettings[K];

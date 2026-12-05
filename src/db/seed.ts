@@ -4,12 +4,14 @@ import { readSettings, writeSettings } from '@/data/settings';
 import { normalizeForSearch } from '@/domain/validation';
 
 import { db } from './client';
-import { foods } from './schema';
+import { exercises, foods } from './schema';
+import { EXERCISE_SEED_VERSION, SEED_EXERCISES } from './seedExercises';
 import { SEED_FOODS, SEED_VERSION } from './seedFoods';
 import { SEED_NUTRIENTS } from './seedNutrients';
 
 /** Insert or refresh the builtin foods when the bundled seed is newer. Idempotent. */
 export function seedIfNeeded(): void {
+  seedExercisesIfNeeded();
   if (readSettings().seedVersion >= SEED_VERSION) return;
 
   db.transaction((tx) => {
@@ -39,4 +41,32 @@ export function seedIfNeeded(): void {
   });
   writeSettings({ seedVersion: SEED_VERSION });
   db.run(sql`PRAGMA optimize`);
+}
+
+/** Insert or refresh the built-in exercise library when the bundled one is newer. */
+export function seedExercisesIfNeeded(): void {
+  if (readSettings().exerciseSeedVersion >= EXERCISE_SEED_VERSION) return;
+  db.transaction((tx) => {
+    for (const x of SEED_EXERCISES) {
+      const values = {
+        name: x.names.en,
+        names: x.names,
+        instructions: x.instructions,
+        // Index every language so a search in any of them finds the exercise.
+        searchName: normalizeForSearch([...new Set(Object.values(x.names))].join(' ')),
+        category: x.category,
+        tracking: x.tracking,
+        equipment: x.equipment,
+        primaryMuscles: x.primaryMuscles,
+        secondaryMuscles: x.secondaryMuscles,
+        images: x.images,
+        met: x.met,
+      };
+      tx.insert(exercises)
+        .values({ ...values, source: 'builtin', externalId: x.key })
+        .onConflictDoUpdate({ target: [exercises.source, exercises.externalId], set: values })
+        .run();
+    }
+  });
+  writeSettings({ exerciseSeedVersion: EXERCISE_SEED_VERSION });
 }

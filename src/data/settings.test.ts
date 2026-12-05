@@ -29,6 +29,7 @@ describe('settings', () => {
       energyUnit: 'kj',
       appearance: 'light',
       seedVersion: 3,
+      exerciseSeedVersion: 2,
       unitSystem: 'imperial',
       bodyProfile: {
         heightCm: 170,
