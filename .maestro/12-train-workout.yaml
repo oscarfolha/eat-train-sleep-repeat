@@ -84,7 +84,7 @@ tags: [train, smoke]
 - tapOn:
     id: exercise-picker-row-.*
     index: 0
-- assertVisible: Swapped
+- assertVisible: Swapped today
 - scrollUntilVisible:
     element:
       id: session-finish

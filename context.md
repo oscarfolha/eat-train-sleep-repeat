@@ -1,6 +1,6 @@
 # Project context
 
-Meal-plan app (Expo SDK 58, React Native 0.88, TypeScript strict). Local-only: no backend, no account. Product scope: `PLAN.md`. Expo rules: `AGENTS.md`.
+Meal-plan and training app (Expo SDK 58, React Native 0.88, TypeScript strict). Local-only: no backend, no account. Product scope: `PLAN.md`. Expo rules: `AGENTS.md`.
 
 ## Commands
 - `npm start`: dev server (needs a dev build, not Expo Go, for notification actions)
@@ -9,14 +9,15 @@ Meal-plan app (Expo SDK 58, React Native 0.88, TypeScript strict). Local-only: n
 - `npm run coverage:ratchet`: after `npm run test:ci`, raises the floors in `coverage-thresholds.json`. Commit them.
 - `npm run e2e` / `npm run e2e:smoke`: Maestro flows in `.maestro/` (needs an emulator with the app installed). CI: smoke flows on UI PRs, all flows nightly and on release tags (`docs/testing.md`).
 - `npm run db:generate`: after editing `src/db/schema.ts`, creates a migration in `drizzle/`
+- `npm run exercises:build`: rebuilds the exercise library from wger (by hand, never at runtime; see `scripts/build-exercises.mjs`). Only CC0 / CC-BY / CC-BY-SA records; every photo keeps author and licence for the credits screen. Bump the exercise seed version when the output changes.
 - Node 24 (`.nvmrc`). Add native packages with `npx expo install`.
 
 ## Layout (`src/`)
-- `app/`: Expo Router routes only (never tests: every file there is a route; screen tests go in `src/__tests__/`). `(tabs)/` = Today, Week, Plans, Settings (NativeTabs). Stack screens: `template/[id]`, `meal/[id]`, `meal/new` (sheet), `week/[weekday]` (sheet), `food/picker` and `food/edit` (modals), `onboarding`. `_layout.tsx` runs migrations, boots the store, and uses `Stack.Protected` to gate on `onboarded`.
-- `domain/`: pure logic, no React and no DB. Nutrition math, reminder schedule, meal states, validation, OFF mapping. All unit tested (`*.test.ts`).
-- `db/`: `schema.ts` (Drizzle), `client.ts` (single sync connection, WAL, FKs on), `live.ts` (`useLiveQuery` + `subscribeToTables`), `seed.ts` + `seedFoods.ts` (built-in foods).
+- `app/`: Expo Router routes only (never tests: every file there is a route; screen tests go in `src/__tests__/`). `(tabs)/` = Today, Week, Plans, Train, Settings (NativeTabs). Stack screens: `template/[id]`, `meal/[id]`, `meal/new` (sheet), `week/[weekday]` (sheet), `food/picker` and `food/edit` (modals), `onboarding`, `workout/[id]`, `session/[id]`, `exercise/[id]`, `exercise/picker` and `exercise/edit` (modals), `exercise/credits`, `train/history`. `_layout.tsx` runs migrations, boots the store, and uses `Stack.Protected` to gate on `onboarded`.
+- `domain/`: pure logic, no React and no DB. Nutrition math, reminder and check-in schedule, meal states, validation, OFF mapping. Training: `training.ts` (calories burned: MET × BMR/1440 × minutes), `strength.ts` (e1RM, set prefill), `restTimer.ts`, `history.ts` (streaks, month comparisons). All unit tested (`*.test.ts`).
+- `db/`: `schema.ts` (Drizzle), `client.ts` (single sync connection, WAL, FKs on), `live.ts` (`useLiveQuery` + `subscribeToTables`), `seed.ts` + `seedFoods.ts` (built-in foods), `seedExercises.ts` + `exercises/seed.json` (built-in exercises, upserted by key), `exerciseImages.ts` (photos resolved by exercise key; generated) and `exerciseCredits.ts` (generated).
 - `test/`: Jest helpers. `fakeExpoSqlite.ts` (real SQLite via `node:sqlite`), `db.ts` (`resetTestDb`, `countRows`), `factories.ts`, mocks.
-- `data/`: repositories. Plain sync functions over Drizzle (`foods`, `plans`, `week`, `logs`, `settings`, `errorLog`). Multi-row writes use `db.transaction`.
+- `data/`: repositories. Plain sync functions over Drizzle (`foods`, `plans`, `week`, `logs`, `settings`, `errorLog`, `exercises`, `workouts`, `sessions`, `history`). Multi-row writes use `db.transaction`.
 - `services/`: `notifications.ts` (expo-notifications), `openFoodFacts.ts` (online product search), `crashReporter.ts` (error log, global handler, share).
 - `stores/settings.ts`: Zustand mirror of the `settings` table. SQLite is the source of truth.
 - `i18n/`: `en.ts` is the source of keys. `es`, `fr`, `pt` (pt-PT) and `de` must have every key (type + test enforce this). `useT()`, plurals via `key_one` / `key_other`.
@@ -47,8 +48,10 @@ Testing guide: `docs/testing.md`. These are not optional, also for small changes
 - Nutrition is per 100 g/ml, or per piece when `unit = 'unit'`.
 - Weekday index: Monday = 0 … Sunday = 6. Dates are local `YYYY-MM-DD`.
 - Foods: `name` is canonical. `names` (JSON) holds localized names for built-ins; display with `localizedFoodName`. `search_name` indexes every language plus the brand. Sources: `builtin` (seed, upserted by `SEED_VERSION`), `user`, `off` (saved when picked).
-- Reminders: `requestReminderSync()` is debounced and diff-based. It keeps a rolling 7-day window, capped at 56 (iOS limit is 64). IDs: `meal-<date>-<mealId>`, snoozes `snooze-…`. Re-run on plan, log or settings change and on app foreground (`components/NotificationBridge.tsx`).
-- Free tier: `FREE_TEMPLATE_LIMIT = 2`, enforced in `createTemplate` inside a transaction.
+- Reminders: `requestReminderSync()` is debounced and diff-based. It keeps a rolling 7-day window, capped at 56 (iOS limit is 64). IDs: `meal-<date>-<mealId>`, snoozes `snooze-…`, weigh-in check-ins `checkin-<date>` (they take their slots first, so meals get 56 minus check-ins). Re-run on plan, log, weigh-in or settings change and on app foreground (`components/NotificationBridge.tsx`). The rest timer is separate: `rest-<sessionId>`, scheduled only while the app is in the background.
+- Free tier: `FREE_TEMPLATE_LIMIT = 2`, enforced in `createTemplate` inside a transaction. `FREE_WORKOUT_LIMIT = 3`, enforced in `createWorkout`.
+- Training model: exercise → workout (ordered `workout_exercises`) → weekdays via `week_workouts` (dated by `effective_from`, so past days keep their plan). A session is a snapshot (`workout_sessions` → `session_exercises` → `session_sets`, names copied): swap, add and skip change the session only, and history survives deleting a workout. Exercises have a stable `key` (`wger-<uuid>` or `user-…`) for a future backend.
+- Calories burned are estimates (≈) and are hidden without a body profile. Stored on a session when it is finished.
 - Security: validate all user and external input in `domain/validation.ts` and `domain/openFoodFacts.ts`. Parse route params defensively. Escape LIKE wildcards. Never interpolate SQL.
 - SQLite skips change events for `DELETE FROM t` with no `WHERE` (truncate optimization). Always add a `WHERE` when live queries must refresh.
 - React Compiler is on (Metro and Jest): it caches calls made during render by argument identity. Never read SQLite/mutable state directly in render outside `useLiveQuery` (which opts out with `'use no memo'`).
@@ -57,6 +60,7 @@ Testing guide: `docs/testing.md`. These are not optional, also for small changes
 
 ## Known gaps / next
 - App icon and splash are still the Expo placeholders.
+- Train user guide screenshots (`docs/user-guide/train.md`) still need capturing: run `.maestro/user-guide-train` in dark mode (CI or emulator).
 - The Snooze action with the app killed on iOS is unverified; test on a device.
 - Android uses inexact alarms (may be delayed in Doze). Exact alarms come in Phase 2.
 - OFF search is limited to 8 searches/min client-side (OFF allows 10/min per IP).
