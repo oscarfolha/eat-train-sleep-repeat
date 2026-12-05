@@ -22,6 +22,7 @@ The screenshots show the app in dark mode, in English, with a fictional user cal
 12. [Weigh-ins and weight trend](#weigh-ins-and-weight-trend)
 13. [Meal reminders](#meal-reminders)
 14. [Settings](#settings)
+15. [Train](#train)
 
 ---
 
@@ -276,6 +277,13 @@ To check that reminders work on your phone, tap **Send a test reminder** in Sett
 - **Diagnostics**: if something goes wrong, the app saves the error on your phone. **Share error log** sends it from your phone's share sheet (for example to the developer by email); **Clear error log** deletes it. Nothing is sent automatically.
 
 If a screen ever breaks, it shows **Try again** and **Go to Today**, and saves the error to this log.
+
+
+## Train
+
+The **Train** tab is for your workouts: build them from the exercise library, log each session set by set with a rest timer, see them on Today and in the week, and look back at your history and check-ins.
+
+It has its own guide: **[Train: workouts, sessions and history](user-guide/train.md)**.
 
 ---
 
