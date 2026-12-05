@@ -45,12 +45,18 @@ export function TodayTraining({ date, status }: { date: string; status: DayStatu
       <Card style={s.card}>
         {planned.map((w) => {
           const done = status.doneIds.includes(w.id);
-          const running = sessionOf(w.id)?.status === 'in_progress';
+          const session = sessionOf(w.id);
+          const running = session?.status === 'in_progress';
+          // Regression: a done row showed the planned estimate, not what the session burned,
+          // so it disagreed with the summary above.
+          const kcal = done
+            ? (session?.kcal ?? null)
+            : w.items.length > 0 && body
+              ? workoutKcal(plannedItems(w), body)
+              : null;
           const meta = [
             done ? t('train.done') : running ? t('train.inProgress') : null,
-            body && w.items.length > 0
-              ? t('train.kcalEstimate', { energy: f.energy(workoutKcal(plannedItems(w), body)) })
-              : null,
+            body && kcal ? t('train.kcalEstimate', { energy: f.energy(kcal) }) : null,
           ]
             .filter(Boolean)
             .join(' · ');

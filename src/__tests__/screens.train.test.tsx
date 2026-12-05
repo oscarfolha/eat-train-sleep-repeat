@@ -2,7 +2,16 @@ import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { Alert, Text } from 'react-native';
 
-import { getDayStatus, getSessionsOn, quickDone, startSession } from '@/data/sessions';
+import {
+  finishSession,
+  getDayStatus,
+  getSession,
+  getSessionsOn,
+  quickDone,
+  startSession,
+  toggleSet,
+} from '@/data/sessions';
+import { burnBody } from '@/domain/training';
 import {
   addWorkoutExercise,
   getWorkout,
@@ -349,6 +358,21 @@ describe('Today training', () => {
     await waitFor(() => expect(screen.queryByTestId('today-burned')).toBeNull());
   });
 
+  // Regression: a done row kept the planned estimate (≈ 311 kcal) while the summary
+  // showed what the session burned (≈ 26 kcal).
+  it('shows what the finished session burned, matching the summary', async () => {
+    useSettings.getState().update({ bodyProfile: profile });
+    const id = planToday();
+    const sessionId = startSession(today, id);
+    toggleSet(getSession(sessionId)!.exercises[0].sets[0].id);
+    finishSession(sessionId, burnBody(profile, null, new Date()));
+    const kcal = Math.round(getSession(sessionId)!.kcal!);
+    await renderRouter(routes, { initialUrl: '/' });
+    const row = screen.getByTestId(`today-workout-${id}`);
+    expect(row).toHaveTextContent(new RegExp(`≈ ${kcal} kcal`));
+    expect(screen.getByTestId('today-burned')).toHaveTextContent(new RegExp(`≈ ${kcal} kcal`));
+  });
+
   it('starts, then resumes, the planned workout', async () => {
     const id = planToday();
     await renderRouter(routes, { initialUrl: '/' });
@@ -376,6 +400,16 @@ describe('Today training', () => {
     await fireEvent.press(screen.getByTestId(`today-workout-${id}-check`));
     expect(getDayStatus(today).doneIds).toEqual([id]);
     expect(screen.queryByTestId('today-burned')).toBeNull();
+  });
+
+  // Regression: with no day template yet, Today showed only the empty state and hid the training.
+  it('shows the training even before any meal template exists', async () => {
+    const id = makeWorkout('Legs');
+    addWorkoutExercise(id, makeExercise({ name: 'Squat' }));
+    setDayWorkouts(weekdayOf(new Date()), [id], today);
+    await renderRouter(routes, { initialUrl: '/' });
+    expect(screen.getByTestId('today-create-template')).toBeTruthy();
+    expect(screen.getByTestId(`today-workout-${id}`)).toBeTruthy();
   });
 
   it('shows nothing on a rest day', async () => {

@@ -109,19 +109,23 @@ export default function TodayScreen() {
           <NutrientsCard nutrients={nutrients} energyKcal={nutrientEnergy} />
         </Animated.View>
       ) : templateCount === 0 ? (
-        <EmptyState
-          icon="sparkles"
-          title={t('today.noTemplatesTitle')}
-          body={t('today.noTemplatesBody')}
-          action={
-            <Button
-              label={t('today.createTemplate')}
-              icon="add"
-              onPress={() => router.navigate('/plans')}
-              testID="today-create-template"
-            />
-          }
-        />
+        // Regression: the training was hidden here, so a Train-only user never saw it on Today.
+        <View style={styles.stack}>
+          <EmptyState
+            icon="sparkles"
+            title={t('today.noTemplatesTitle')}
+            body={t('today.noTemplatesBody')}
+            action={
+              <Button
+                label={t('today.createTemplate')}
+                icon="add"
+                onPress={() => router.navigate('/plans')}
+                testID="today-create-template"
+              />
+            }
+          />
+          {trainingSection}
+        </View>
       ) : (
         <View style={styles.stack}>
           <EmptyState
