@@ -3,7 +3,13 @@ import { and, asc, count, eq, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { EXERCISE_CREDITS, type ExerciseCredit } from '@/db/exerciseCredits';
 import { EXERCISE_IMAGES } from '@/db/exerciseImages';
-import { exercises, sessionExercises, workoutExercises, type ExerciseRow } from '@/db/schema';
+import {
+  exercises,
+  sessionExercises,
+  workoutExercises,
+  type ExerciseRow,
+  type LocalizedNames,
+} from '@/db/schema';
 import { ExerciseInUseError } from '@/domain/limits';
 import { DEFAULT_CARDIO_MET, STRENGTH_MET } from '@/domain/training';
 import type { ExerciseCategory, Muscle } from '@/domain/types';
@@ -142,4 +148,43 @@ export function imageCredit(imageKey: string): ExerciseCredit | undefined {
 /** Every credit, photos first, for the credits screen. */
 export function getExerciseCredits(): readonly ExerciseCredit[] {
   return EXERCISE_CREDITS;
+}
+
+export interface CreditGroup {
+  exerciseKey: string;
+  name: string;
+  names: LocalizedNames | null;
+  authors: string[];
+  licences: string[];
+  sourceUrl: string;
+}
+
+/** Credits per built-in exercise (CC-BY-SA asks for credit per work), by name. */
+export function getCreditGroups(): CreditGroup[] {
+  const rows = db
+    .select({ key: exercises.externalId, name: exercises.name, names: exercises.names })
+    .from(exercises)
+    .where(eq(exercises.source, 'builtin'))
+    .all();
+  const byKey = new Map(rows.map((r) => [r.key, r]));
+  const groups = new Map<string, CreditGroup>();
+  for (const c of EXERCISE_CREDITS) {
+    const ex = byKey.get(c.exerciseKey);
+    if (!ex) continue;
+    let g = groups.get(c.exerciseKey);
+    if (!g) {
+      g = {
+        exerciseKey: c.exerciseKey,
+        name: ex.name,
+        names: ex.names ?? null,
+        authors: [],
+        licences: [],
+        sourceUrl: c.sourceUrl,
+      };
+      groups.set(c.exerciseKey, g);
+    }
+    if (!g.authors.includes(c.author)) g.authors.push(c.author);
+    if (!g.licences.includes(c.licence)) g.licences.push(c.licence);
+  }
+  return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

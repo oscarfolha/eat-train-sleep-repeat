@@ -146,6 +146,24 @@ function App() {
                 contentStyle: { backgroundColor: c.bgElevated },
               }}
             />
+            <Stack.Screen
+              name="exercise/picker"
+              options={{
+                presentation: 'modal',
+                headerShown: false,
+                contentStyle: { backgroundColor: c.bgElevated },
+              }}
+            />
+            <Stack.Screen
+              name="exercise/edit"
+              options={{
+                presentation: 'modal',
+                headerShown: false,
+                contentStyle: { backgroundColor: c.bgElevated },
+              }}
+            />
+            <Stack.Screen name="exercise/[id]" options={{ title: '' }} />
+            <Stack.Screen name="exercise/credits" options={{ title: t('credits.title') }} />
           </Stack.Protected>
           <Stack.Protected guard={!onboarded}>
             <Stack.Screen

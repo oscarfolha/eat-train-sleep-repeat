@@ -187,8 +187,9 @@ export function undoDone(sessionId: number): void {
 
 export function skipWorkout(date: string, workoutId: number): void {
   const workout = getWorkout(workoutId);
+  if (!workout) return;
   db.insert(workoutSessions)
-    .values({ date, workoutId, workoutName: workout?.name ?? EMPTY_NAME, status: 'skipped' })
+    .values({ date, workoutId, workoutName: workout.name, status: 'skipped' })
     .run();
 }
 

@@ -49,6 +49,15 @@ describe('durations', () => {
     ).toBe(20);
   });
 
+  it('treats missing sets or minutes as zero', () => {
+    expect(
+      plannedMinutes({ tracking: 'time', met: 7, sets: null, restSec: 0, durationSec: null }),
+    ).toBe(0);
+    expect(
+      plannedMinutes({ tracking: 'reps', met: 5, sets: null, restSec: 90, durationSec: null }),
+    ).toBe(0);
+  });
+
   it('adds up a workout', () => {
     const items = [
       { tracking: 'time' as const, met: 7, sets: null, restSec: 0, durationSec: 1200 },
@@ -115,6 +124,32 @@ describe('validateWorkoutExercise', () => {
       ok: true,
       value: { sets: null, reps: null, durationSec: 1500, targetWeightKg: null, restSec: 0 },
     });
+  });
+
+  it('rejects a weight that is not a number or too heavy', () => {
+    for (const weight of ['abc', '501']) {
+      const r = validateWorkoutExercise({ sets: '3', reps: '10', weight }, 'reps', 'metric');
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors.targetWeightKg).toBe('outOfRange');
+    }
+  });
+
+  it('keeps metric weights and an explicit rest', () => {
+    const r = validateWorkoutExercise(
+      { sets: '3', reps: '10', weight: '62.5', rest: '120' },
+      'reps',
+      'metric',
+    );
+    expect(r).toEqual({
+      ok: true,
+      value: { sets: 3, reps: 10, durationSec: null, targetWeightKg: 62.5, restSec: 120 },
+    });
+  });
+
+  it('rejects missing cardio minutes and a too-long rest', () => {
+    const r = validateWorkoutExercise({ minutes: '', rest: '601' }, 'time', 'metric');
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors).toEqual({ durationSec: 'outOfRange', restSec: 'outOfRange' });
   });
 
   it('allows an empty target weight', () => {

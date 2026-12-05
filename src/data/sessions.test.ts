@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { workoutSessions } from '@/db/schema';
+import { sessionSets, workoutSessions } from '@/db/schema';
 import { resetTestDb } from '@/test/db';
 import { makeExercise, makeWorkout } from '@/test/factories';
 
@@ -166,5 +166,43 @@ describe('sessions', () => {
     expect(s.workoutName).toBe('Push');
     expect(s.workoutId).toBeNull();
     expect(db.select().from(workoutSessions).where(eq(workoutSessions.id, id)).get()).toBeDefined();
+  });
+
+  it('ignores unknown ids', () => {
+    expect(getSession(999)).toBeUndefined();
+    expect(() => toggleSet(999)).not.toThrow();
+    expect(() => swapSessionExercise(999, makeExercise())).not.toThrow();
+    expect(() => addSessionExercise(1, 999)).toThrow('Unknown exercise');
+    expect(() => finishSession(999, body)).not.toThrow();
+  });
+
+  // Regression: skipping a workout deleted meanwhile threw a foreign-key error.
+  it('does nothing when skipping a workout that no longer exists', () => {
+    expect(() => skipWorkout(TODAY, 999)).not.toThrow();
+    expect(getSessionsOn(TODAY)).toEqual([]);
+  });
+
+  it('adds cardio and swaps to cardio as one timed set', () => {
+    const { workoutId } = pushWorkout();
+    const s = getSession(startSession(TODAY, workoutId))!;
+    const bike = makeExercise({ name: 'Bike', category: 'cardio', tracking: 'time' });
+    const added = addSessionExercise(s.id, bike);
+    swapSessionExercise(s.exercises[0].id, bike);
+    const after = getSession(s.id)!;
+    const addedEx = after.exercises.find((e) => e.id === added)!;
+    expect(addedEx).toMatchObject({ restSec: 0 });
+    expect(addedEx.sets).toEqual([expect.objectContaining({ durationSec: 1200, reps: null })]);
+    expect(after.exercises[0].sets).toHaveLength(1);
+  });
+
+  it('starts an empty exercise with one set when adding a set', () => {
+    const s = getSession(startSession(TODAY, null))!;
+    const ex = addSessionExercise(s.id, makeExercise());
+    // Remove its sets to reach the "no sets yet" path.
+    db.delete(sessionSets).where(eq(sessionSets.sessionExerciseId, ex)).run();
+    addSet(ex);
+    expect(getSession(s.id)!.exercises[0].sets).toEqual([
+      expect.objectContaining({ setIndex: 0, reps: null, weightKg: null }),
+    ]);
   });
 });

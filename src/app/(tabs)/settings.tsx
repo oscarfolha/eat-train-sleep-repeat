@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
 
@@ -186,6 +186,17 @@ export default function SettingsScreen() {
         <Text variant="caption" tone="faint">
           {t('settings.sources')}
         </Text>
+      </Card>
+
+      <SectionHeader title={t('settings.about')} />
+      <Card style={styles.card}>
+        <Row
+          icon="info"
+          title={t('settings.credits')}
+          subtitle={t('settings.creditsHint')}
+          onPress={() => router.push('/exercise/credits')}
+          testID="settings-credits"
+        />
       </Card>
 
       <SectionHeader title={t('settings.diagnostics')} />

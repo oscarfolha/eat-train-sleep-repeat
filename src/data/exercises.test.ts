@@ -2,12 +2,17 @@ import { db } from '@/db/client';
 import { workoutExercises, workouts } from '@/db/schema';
 import { ExerciseInUseError } from '@/domain/limits';
 import { validateExerciseForm } from '@/domain/validation';
+import { seedIfNeeded } from '@/db/seed';
 import { resetTestDb } from '@/test/db';
 
 import {
   createUserExercise,
   deleteUserExercise,
+  exerciseImage,
+  getCreditGroups,
   getExercise,
+  getExerciseCredits,
+  imageCredit,
   isExerciseUsed,
   searchExercises,
   updateUserExercise,
@@ -85,8 +90,61 @@ describe('validateExerciseForm', () => {
     if (!r.ok) expect(r.errors.name).toBe('nameTooShort');
   });
 
+  it('rejects an unknown category or tracking', () => {
+    const r = validateExerciseForm(
+      draft('Sled', { category: 'wings', tracking: 'laps' }) as unknown as Parameters<
+        typeof validateExerciseForm
+      >[0],
+    );
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors).toEqual({ category: 'outOfRange', tracking: 'outOfRange' });
+  });
+
+  // The error message promises "at least 2 characters", like foods.
+  it('rejects a one-letter name', () => {
+    expect(validateExerciseForm(draft(' X ')).ok).toBe(false);
+  });
+
   it('cleans the name and keeps valid muscles only', () => {
     const r = validateExerciseForm(draft('  Cable   fly ', { primaryMuscles: ['chest', 'wings'] }));
     expect(r).toEqual({ ok: true, value: draft('Cable fly') });
+  });
+});
+
+describe('getCreditGroups', () => {
+  it('groups credits per exercise with its names, sorted by name', async () => {
+    await seedIfNeeded();
+    const groups = getCreditGroups();
+    expect(groups.length).toBeGreaterThan(100);
+    const names = groups.map((g) => g.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    for (const g of groups.slice(0, 50)) {
+      expect(g.authors.length).toBeGreaterThan(0);
+      expect(new Set(g.authors).size).toBe(g.authors.length);
+      expect(g.licences.length).toBeGreaterThan(0);
+      expect(g.sourceUrl).toMatch(/^https:\/\/wger\.de\//);
+    }
+  });
+});
+
+describe('photos and credits', () => {
+  it('finds the credit of a photo', () => {
+    const withPhoto = getExerciseCredits().find((c) => c.imageKey !== null)!;
+    expect(imageCredit(withPhoto.imageKey!)).toEqual(withPhoto);
+    expect(exerciseImage(withPhoto.imageKey!)).not.toBeNull();
+    expect(imageCredit('nope/0')).toBeUndefined();
+  });
+
+  it('has no credit groups before the library is seeded', () => {
+    expect(getCreditGroups()).toEqual([]);
+  });
+});
+
+describe('equipment filter', () => {
+  it('matches exercises that use the equipment', async () => {
+    await seedIfNeeded();
+    const rows = searchExercises('', { equipment: 'kettlebell' });
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.equipment.includes('kettlebell'))).toBe(true);
   });
 });

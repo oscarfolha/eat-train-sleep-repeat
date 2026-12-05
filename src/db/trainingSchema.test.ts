@@ -1,4 +1,5 @@
-import { eq } from 'drizzle-orm';
+import { eq, is, sql } from 'drizzle-orm';
+import { getTableConfig, SQLiteTable } from 'drizzle-orm/sqlite-core';
 
 import { readSettings } from '@/data/settings';
 import { db } from '@/db/client';
@@ -10,6 +11,7 @@ import {
   workoutSessions,
   workouts,
 } from '@/db/schema';
+import * as schema from '@/db/schema';
 import { countRows, resetTestDb } from '@/test/db';
 
 beforeEach(async () => {
@@ -89,5 +91,25 @@ describe('training schema', () => {
 
   it('turns the body check-in reminder on by default', () => {
     expect(readSettings().checkInReminder).toBe(true);
+  });
+
+  // The Drizzle schema must describe the same foreign keys as the SQL migrations.
+  it('declares a foreign key for every reference in the schema', () => {
+    const all = (Object.values(schema) as unknown[]).filter((v) =>
+      is(v, SQLiteTable),
+    ) as SQLiteTable[];
+    const declared = all.flatMap((table) =>
+      getTableConfig(table).foreignKeys.map((fk) => {
+        const ref = fk.reference();
+        return `${getTableConfig(table).name}.${ref.columns[0].name} -> ${getTableConfig(ref.foreignTable).name}`;
+      }),
+    );
+    const migrated = all.flatMap((table) => {
+      const name = getTableConfig(table).name;
+      return db
+        .all<{ from: string; table: string }>(sql.raw(`pragma foreign_key_list(${name})`))
+        .map((r) => `${name}.${r.from} -> ${r.table}`);
+    });
+    expect(declared.sort()).toEqual(migrated.sort());
   });
 });

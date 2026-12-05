@@ -230,7 +230,7 @@ export interface ExerciseDraft {
 export function validateExerciseForm(input: ExerciseDraft): Validation<ExerciseDraft> {
   const errors: FieldErrors<ExerciseDraft> = {};
   const name = cleanText(input.name ?? '', LIMITS.exerciseNameMax);
-  if (name.length < 1) errors.name = 'nameTooShort';
+  if (name.length < 2) errors.name = 'nameTooShort';
   if (!EXERCISE_CATEGORIES.includes(input.category)) errors.category = 'outOfRange';
   if (input.tracking !== 'reps' && input.tracking !== 'time') errors.tracking = 'outOfRange';
   if (Object.keys(errors).length > 0) return { ok: false, errors };

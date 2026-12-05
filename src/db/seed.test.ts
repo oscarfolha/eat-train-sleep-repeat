@@ -8,7 +8,7 @@ import * as seed from '@/db/seed';
 import { seedIfNeeded } from '@/db/seed';
 import { SEED_FOODS, SEED_VERSION } from '@/db/seedFoods';
 import { SEED_NUTRIENTS } from '@/db/seedNutrients';
-import { foods , exercises } from '@/db/schema';
+import { foods, exercises } from '@/db/schema';
 import { and, eq, isNull } from 'drizzle-orm';
 import { useSettings } from '@/stores/settings';
 import { exerciseImage, searchExercises } from '@/data/exercises';

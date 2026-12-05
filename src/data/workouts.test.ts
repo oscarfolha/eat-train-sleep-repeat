@@ -16,6 +16,7 @@ import {
   removeWorkoutExercise,
   renameWorkout,
   setDayWorkouts,
+  setWorkoutColor,
   updateWorkoutExercise,
 } from './workouts';
 
@@ -152,5 +153,41 @@ describe('week assignments', () => {
     const week = getCurrentWeekWorkouts('2026-12-03');
     expect(week.get(0)).toEqual([a]);
     expect(week.get(1)).toEqual([]);
+  });
+
+  it('lists no workouts on a fresh install', () => {
+    expect(getWorkouts()).toEqual([]);
+  });
+
+  it('changes the colour', () => {
+    const a = makeWorkout('A');
+    setWorkoutColor(a, 'violet');
+    expect(getWorkout(a)!.color).toBe('violet');
+  });
+
+  it('ignores unknown ids and moves past the ends', () => {
+    expect(getWorkout(999)).toBeUndefined();
+    expect(() => addWorkoutExercise(makeWorkout('A'), 999)).toThrow('Unknown exercise');
+    expect(() => removeWorkoutExercise(999)).not.toThrow();
+    expect(() => moveWorkoutExercise(999, 1)).not.toThrow();
+    const w = makeWorkout('B');
+    const first = addWorkoutExercise(w, makeExercise({ name: 'One' }));
+    addWorkoutExercise(w, makeExercise({ name: 'Two' }));
+    moveWorkoutExercise(first, -1);
+    expect(getWorkout(w)!.items.map((i) => i.exercise.name)).toEqual(['One', 'Two']);
+  });
+
+  it('writes nothing when the day already has those workouts', () => {
+    const a = makeWorkout('A');
+    setDayWorkouts(0, [a], MON_OLD);
+    setDayWorkouts(0, [a], MON_NEW);
+    expect(getAssignmentsRange(MON_OLD, MON_NEW).get(MON_NEW)).toEqual([a]);
+  });
+
+  it('gives weekend days of a range nothing when weekends are off', () => {
+    const a = makeWorkout('A');
+    setDayWorkouts(5, [a], MON_OLD);
+    writeSettings({ weekendEnabled: false });
+    expect(getAssignmentsRange('2026-12-05', '2026-12-05').get('2026-12-05')).toEqual([]);
   });
 });
