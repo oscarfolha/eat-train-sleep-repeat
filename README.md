@@ -79,3 +79,7 @@ One-time setup:
 3. Add it as the `EXPO_TOKEN` repository secret.
 
 Until `EXPO_TOKEN` exists, the build step is skipped with a notice and the workflow still passes.
+
+## License
+
+All rights reserved. The source is public to read, but you may not use, copy, modify or distribute it. See [LICENSE](LICENSE).

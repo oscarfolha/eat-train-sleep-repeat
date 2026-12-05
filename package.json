@@ -69,6 +69,7 @@
     "check:tests-touched": "node scripts/check-tests-touched.mjs"
   },
   "private": true,
+  "license": "UNLICENSED",
   "lint-staged": {
     "*.{ts,tsx}": [
       "prettier --write",
