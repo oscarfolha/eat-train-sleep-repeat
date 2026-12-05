@@ -1,0 +1,61 @@
+# Guide: a second template ("Rest day"), the Plans list and the week plan.
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- runFlow: subflows/relaunch.yaml
+- tapOn: Plans
+- tapOn:
+    id: plans-new
+- assertVisible:
+    id: template-name
+- tapOn:
+    id: template-add-meal
+- tapOn:
+    id: meal-new-create
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: greek plain, QTY: '250' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: granola, QTY: '60' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: banana, QTY: '120' }
+- back
+- tapOn:
+    id: template-add-meal
+- tapOn:
+    id: meal-new-suggest-13:00
+- tapOn:
+    id: meal-new-create
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: lentils, QTY: '300' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: rice brown, QTY: '200' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: olive tbsp, QTY: '1' }
+- back
+- back
+- assertVisible:
+    id: plans-template-1
+# Week: rest on Saturday and Sunday.
+- tapOn: Week
+- tapOn:
+    id: week-day-5
+- tapOn:
+    id: assign-template-1
+- tapOn:
+    id: assign-day-6
+- takeScreenshot: screenshots/week-2-assign
+- tapOn:
+    id: assign-apply
+- assertVisible:
+    id: week-day-6
+- takeScreenshot: screenshots/week-1-overview
+- tapOn: Plans
+- assertVisible:
+    id: plans-template-1
+- takeScreenshot: screenshots/plans-1-list
