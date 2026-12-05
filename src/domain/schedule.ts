@@ -1,4 +1,4 @@
-import { addDays, atTime, toISODate, weekdayOf } from './time';
+import { addDays, atTime, fromISODate, toISODate, weekdayOf } from './time';
 import type { Weekday } from './types';
 
 /** iOS keeps at most 64 pending local notifications; leave headroom for snoozes. */
@@ -74,4 +74,53 @@ export function buildReminderSchedule(input: ReminderInput): ScheduledReminder[]
 
   out.sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime());
   return out.slice(0, max);
+}
+
+export const CHECKIN_ID_PREFIX = 'checkin-';
+export const CHECKIN_INTERVAL_DAYS = 14;
+export const CHECKIN_TIME = '09:00';
+
+export interface CheckInInput {
+  now: Date;
+  /** Date of the latest weigh-in, YYYY-MM-DD. */
+  lastWeighInDate: string | null;
+  hasProfile: boolean;
+  enabled: boolean;
+  days?: number;
+}
+
+export interface ScheduledCheckIn {
+  identifier: string;
+  fireAt: Date;
+  date: string;
+}
+
+/**
+ * "Time to update your weight" reminders: 14 days after the last weigh-in
+ * (today if there's a profile but no weigh-in yet), at 09:00, then every
+ * 14 days, inside the same rolling window as meal reminders.
+ */
+export function buildCheckInSchedule(input: CheckInInput): ScheduledCheckIn[] {
+  const { now, lastWeighInDate, hasProfile, enabled } = input;
+  if (!enabled) return [];
+  const today = fromISODate(toISODate(now));
+  let due: Date;
+  if (lastWeighInDate) due = addDays(fromISODate(lastWeighInDate), CHECKIN_INTERVAL_DAYS);
+  else if (hasProfile) due = today;
+  else return [];
+
+  const end = addDays(today, input.days ?? REMINDER_WINDOW_DAYS);
+  let day = due < today ? today : due;
+  if (atTime(day, CHECKIN_TIME).getTime() <= now.getTime()) day = addDays(day, 1);
+
+  const out: ScheduledCheckIn[] = [];
+  for (; day < end; day = addDays(day, CHECKIN_INTERVAL_DAYS)) {
+    const date = toISODate(day);
+    out.push({
+      identifier: `${CHECKIN_ID_PREFIX}${date}`,
+      fireAt: atTime(day, CHECKIN_TIME),
+      date,
+    });
+  }
+  return out;
 }

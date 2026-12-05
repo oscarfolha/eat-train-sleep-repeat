@@ -565,4 +565,10 @@ export const fr: Dictionary = {
   'history.emptyBody':
     'Terminez une séance ou notez votre poids, et vos progrès s’afficheront ici.',
   'history.chartLabel': '{name} : meilleur 1RM estimé par mois, de {from} à {to}',
+
+  // Weigh-in reminder
+  'notif.checkInTitle': 'C’est l’heure de vous peser',
+  'notif.checkInBody': 'Cela fait 2 semaines. Notez votre poids pour garder des calories justes.',
+  'settings.checkIn': 'Rappel de pesée',
+  'settings.checkInHint': 'Après 14 jours sans pesée, à 9 h',
 };

@@ -559,4 +559,10 @@ export const pt: Dictionary = {
   'history.emptyTitle': 'Ainda sem histórico',
   'history.emptyBody': 'Termina um treino ou regista o teu peso e o teu progresso aparece aqui.',
   'history.chartLabel': '{name}: melhor 1RM estimado por mês, de {from} a {to}',
+
+  // Weigh-in reminder
+  'notif.checkInTitle': 'Hora de te pesares',
+  'notif.checkInBody': 'Já passaram 2 semanas. Regista o teu peso para manter as calorias certas.',
+  'settings.checkIn': 'Lembrete de pesagem',
+  'settings.checkInHint': 'Após 14 dias sem pesagem, às 9:00',
 };

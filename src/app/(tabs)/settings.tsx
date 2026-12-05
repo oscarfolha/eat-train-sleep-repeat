@@ -133,6 +133,24 @@ export default function SettingsScreen() {
             />
           </View>
         ) : null}
+        {settings.remindersEnabled ? (
+          <>
+            <Divider />
+            <Row
+              icon="person"
+              title={t('settings.checkIn')}
+              subtitle={t('settings.checkInHint')}
+              right={
+                <Toggle
+                  label={t('settings.checkIn')}
+                  testID="settings-checkin"
+                  value={settings.checkInReminder}
+                  onChange={(checkInReminder) => settings.update({ checkInReminder })}
+                />
+              }
+            />
+          </>
+        ) : null}
         {settings.remindersEnabled && permission ? (
           <>
             <Divider />

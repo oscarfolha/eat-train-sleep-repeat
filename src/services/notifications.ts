@@ -4,8 +4,12 @@ import { Platform } from 'react-native';
 import { getLoggedKeys, logMeal } from '@/data/logs';
 import { getMealPlan, remindableMeals } from '@/data/plans';
 import { getWeekPlan } from '@/data/week';
+import { latestWeighIn } from '@/data/weighIns';
 import {
+  buildCheckInSchedule,
   buildReminderSchedule,
+  CHECKIN_ID_PREFIX,
+  MAX_SCHEDULED_REMINDERS,
   logKey,
   REMINDER_ID_PREFIX,
   REMINDER_WINDOW_DAYS,
@@ -45,6 +49,13 @@ function parseData(data: unknown): ReminderData | null {
     return null;
   }
   return { kind: 'meal', mealId: d.mealId as number, date: d.date, sig: String(d.sig ?? '') };
+}
+
+/** The change signature stored on one of our scheduled notifications. */
+function sigOf(data: unknown): string | undefined {
+  if (typeof data !== 'object' || data === null) return undefined;
+  const sig = (data as Record<string, unknown>).sig;
+  return typeof sig === 'string' ? sig : undefined;
 }
 
 /** Foreground presentation, Android channel and the action buttons. Call on start and on language change. */
@@ -126,7 +137,10 @@ function reminderContent(mealName: string, timeHHMM: string, data: ReminderData)
 async function syncReminders(): Promise<void> {
   const settings = useSettings.getState();
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-  const ours = scheduled.filter((n) => n.identifier.startsWith(REMINDER_ID_PREFIX));
+  const ours = scheduled.filter(
+    (n) =>
+      n.identifier.startsWith(REMINDER_ID_PREFIX) || n.identifier.startsWith(CHECKIN_ID_PREFIX),
+  );
 
   if (!settings.remindersEnabled || !(await hasNotificationPermission())) {
     await Promise.all(
@@ -161,24 +175,38 @@ async function syncReminders(): Promise<void> {
     mealsByTemplate.set(m.dayTemplateId, list);
   }
 
+  const checkIns = buildCheckInSchedule({
+    now,
+    lastWeighInDate: latestWeighIn()?.date ?? null,
+    hasProfile: settings.bodyProfile !== null,
+    enabled: settings.checkInReminder,
+  });
+  // Check-ins take their slots first, so the total stays under the OS limit.
   const desired = buildReminderSchedule({
     now,
     weekPlan,
     mealsByTemplate,
     loggedKeys,
     disabledWeekdays: settings.weekendEnabled ? undefined : new Set<Weekday>(WEEKEND),
+    max: MAX_SCHEDULED_REMINDERS - checkIns.length,
   });
 
   const mealTimes = new Map<number, string>();
   for (const list of mealsByTemplate.values())
     for (const m of list) mealTimes.set(m.id, m.timeHHMM);
 
-  const signatures = new Map(
-    desired.map((r) => [r.identifier, `${r.fireAt.getTime()}|${r.mealName}|${settings.locale}`]),
-  );
-  const existing = new Map(ours.map((n) => [n.identifier, parseData(n.content.data)?.sig]));
+  const signatures = new Map([
+    ...desired.map((r) => [r.identifier, `${r.fireAt.getTime()}|${r.mealName}|${settings.locale}`]),
+    ...checkIns.map((r) => [r.identifier, `${r.fireAt.getTime()}|checkin|${settings.locale}`]),
+  ] as [string, string][]);
+  const existing = new Map(ours.map((n) => [n.identifier, sigOf(n.content.data)]));
 
-  const stale = ours.filter((n) => signatures.get(n.identifier) !== existing.get(n.identifier));
+  // Regression: a notification that is no longer wanted and has no readable
+  // signature compared undefined === undefined and was never cancelled.
+  const stale = ours.filter(
+    (n) =>
+      !signatures.has(n.identifier) || signatures.get(n.identifier) !== existing.get(n.identifier),
+  );
   await Promise.all(stale.map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
 
   for (const r of desired) {
@@ -196,6 +224,24 @@ async function syncReminders(): Promise<void> {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: r.fireAt,
         channelId: CHANNEL_ID,
+      },
+    });
+  }
+  for (const r of checkIns) {
+    const sig = signatures.get(r.identifier)!;
+    if (existing.get(r.identifier) === sig) continue;
+    await Notifications.scheduleNotificationAsync({
+      identifier: r.identifier,
+      content: {
+        title: translate(settings.locale, 'notif.checkInTitle'),
+        body: translate(settings.locale, 'notif.checkInBody'),
+        sound: 'default',
+        data: { kind: 'checkin', date: r.date, sig },
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: r.fireAt,
+        channelId: TRAINING_CHANNEL_ID,
       },
     });
   }
@@ -263,7 +309,8 @@ function parseRestData(data: unknown): number | null {
     : null;
 }
 
-export type ResponseOutcome = 'open-today' | 'handled' | 'ignored' | { openSession: number };
+export type ResponseOutcome =
+  'open-today' | 'open-weight' | 'handled' | 'ignored' | { openSession: number };
 
 /** Handle a tap or action button on one of our reminders. */
 export async function handleNotificationResponse(
@@ -272,6 +319,8 @@ export async function handleNotificationResponse(
   const { notification, actionIdentifier } = response;
   const restSession = parseRestData(notification.request.content.data);
   if (restSession !== null) return { openSession: restSession };
+  const raw = notification.request.content.data as Record<string, unknown> | null | undefined;
+  if (raw?.kind === 'checkin') return 'open-weight';
   const data = parseData(notification.request.content.data);
   if (!data) return 'ignored';
 

@@ -566,4 +566,10 @@ export const de: Dictionary = {
   'history.emptyBody':
     'Schließ ein Training ab oder trag dein Gewicht ein, dann siehst du hier deinen Fortschritt.',
   'history.chartLabel': '{name}: bestes geschätztes 1RM pro Monat, von {from} bis {to}',
+
+  // Weigh-in reminder
+  'notif.checkInTitle': 'Zeit zum Wiegen',
+  'notif.checkInBody': 'Zwei Wochen sind um. Trag dein Gewicht ein, damit deine Kalorien stimmen.',
+  'settings.checkIn': 'Wiege-Erinnerung',
+  'settings.checkInHint': 'Nach 14 Tagen ohne Wiegen, um 9:00',
 };

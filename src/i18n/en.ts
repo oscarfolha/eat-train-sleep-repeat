@@ -566,6 +566,12 @@ export const en = {
   'history.emptyTitle': 'No history yet',
   'history.emptyBody': 'Finish a workout or log your weight, and your progress shows up here.',
   'history.chartLabel': '{name}: best estimated 1RM by month, from {from} to {to}',
+
+  // Weigh-in reminder
+  'notif.checkInTitle': 'Time for a weigh-in',
+  'notif.checkInBody': 'It’s been 2 weeks. Log your weight to keep your calorie numbers right.',
+  'settings.checkIn': 'Weigh-in reminder',
+  'settings.checkInHint': 'After 14 days without a weigh-in, at 9:00',
 } as const;
 
 export type TranslationKey = keyof typeof en;
