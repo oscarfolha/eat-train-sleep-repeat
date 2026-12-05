@@ -67,6 +67,7 @@
     "coverage:ratchet": "node scripts/coverage-ratchet.mjs",
     "e2e": "maestro test .maestro",
     "e2e:smoke": "maestro test .maestro --include-tags smoke",
+    "e2e:guide": "maestro test .maestro/user-guide",
     "check:tests-touched": "node scripts/check-tests-touched.mjs",
     "exercises:build": "node scripts/build-exercises.mjs"
   },

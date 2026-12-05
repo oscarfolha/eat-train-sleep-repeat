@@ -1,0 +1,184 @@
+# Guide: workouts, the exercise library, a live session, Today, History, credits.
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- runFlow: ../subflows/launch-fresh.yaml
+- tapOn:
+    id: onboarding-lang-en
+- tapOn:
+    id: onboarding-continue
+- tapOn:
+    id: onboarding-name
+- inputText: Alex
+- hideKeyboard
+- tapOn:
+    id: onboarding-start
+- runFlow: ../subflows/create-plan.yaml
+- back
+- back
+# Body profile, so calories burned can be estimated.
+- tapOn: Plans
+- scrollUntilVisible:
+    element:
+      id: plans-details
+- tapOn:
+    id: plans-details
+- tapOn:
+    id: details-height
+- inputText: '178'
+- tapOn:
+    id: details-weight
+- inputText: '76'
+- tapOn:
+    id: details-birth-year
+- inputText: '1994'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: Male
+- tapOn: Male
+- scrollUntilVisible:
+    element:
+      id: details-activity-light
+- tapOn:
+    id: details-activity-light
+- scrollUntilVisible:
+    element:
+      id: details-save
+- tapOn:
+    id: details-save
+- back
+# Train tab, empty.
+- tapOn: Train
+- assertVisible: No workouts yet
+- takeScreenshot: screenshots/train-1-empty
+# A workout: incline bench press (with photos) and a cardio finisher.
+- tapOn:
+    id: train-add-workout
+- tapOn:
+    id: workout-name
+- eraseText
+- inputText: Push day
+- hideKeyboard
+- tapOn:
+    id: workout-add-exercise
+- tapOn:
+    id: exercise-picker-search
+- inputText: incline bench press
+- hideKeyboard
+- tapOn:
+    id: exercise-picker-info-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: muscle-map
+    timeout: 10000
+- takeScreenshot: screenshots/train-3-exercise-photo
+- back
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- tapOn:
+    id: workout-add-exercise
+- tapOn:
+    id: exercise-picker-search
+- inputText: lateral raise isometric
+- hideKeyboard
+- tapOn:
+    id: exercise-picker-info-.*
+    index: 0
+- assertVisible:
+    id: muscle-map
+- takeScreenshot: screenshots/train-4-exercise-muscles
+- back
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- tapOn:
+    id: workout-add-exercise
+- tapOn:
+    id: exercise-picker-filter-cardio
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+# Every day, so today is planned whatever day the flow runs.
+- scrollUntilVisible:
+    element:
+      id: workout-day-6
+- tapOn:
+    id: workout-day-0
+- tapOn:
+    id: workout-day-1
+- tapOn:
+    id: workout-day-2
+- tapOn:
+    id: workout-day-3
+- tapOn:
+    id: workout-day-4
+- tapOn:
+    id: workout-day-5
+- tapOn:
+    id: workout-day-6
+- scrollUntilVisible:
+    element:
+      id: workout-name
+    direction: UP
+- takeScreenshot: screenshots/train-2-workout
+- back
+- takeScreenshot: screenshots/train-5-tab
+# A live session: tick a set, the rest timer starts.
+- tapOn:
+    id: train-today-.*-start
+- assertVisible:
+    id: session-finish
+- tapOn:
+    id: session-set-.*-check
+    index: 0
+- assertVisible:
+    id: session-rest
+- takeScreenshot: screenshots/train-6-session
+- tapOn:
+    id: session-rest-skip
+- tapOn:
+    id: session-set-.*-check
+    index: 1
+- tapOn:
+    id: session-rest-skip
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: session-finish
+- tapOn:
+    id: session-finish
+# Today: the workout is done and the summary shows calories burned.
+- tapOn: Today
+- assertVisible:
+    id: today-burned
+- takeScreenshot: screenshots/train-7-today-summary
+- scrollUntilVisible:
+    element:
+      id: today-training
+- takeScreenshot: screenshots/train-8-today-training
+# History.
+- tapOn: Train
+- scrollUntilVisible:
+    element:
+      id: train-history
+- tapOn:
+    id: train-history
+- assertVisible:
+    id: history-streak-current
+- takeScreenshot: screenshots/train-9-history
+- back
+# Settings: the weigh-in reminder and the photo credits.
+- tapOn: Settings
+- scrollUntilVisible:
+    element:
+      id: settings-checkin
+- takeScreenshot: screenshots/train-10-checkin-setting
+- scrollUntilVisible:
+    element:
+      id: settings-credits
+- tapOn:
+    id: settings-credits
+- takeScreenshot: screenshots/train-11-credits
