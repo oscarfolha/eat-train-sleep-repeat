@@ -15,6 +15,13 @@ export const LIMITS = {
   /** Sodium, mg per 100 g (pure salt is ~39 300) and per piece. */
   sodiumMax: 40000,
   sodiumPerUnitMax: 20000,
+  workoutNameMax: 40,
+  exerciseNameMax: 80,
+  setsMax: 20,
+  repsMax: 100,
+  weightKgMax: 500,
+  minutesMax: 600,
+  restSecMax: 600,
 } as const;
 
 const CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩]/g;
