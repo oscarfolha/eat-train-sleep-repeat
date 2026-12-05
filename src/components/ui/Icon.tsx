@@ -15,6 +15,7 @@ const ICONS = {
   chevronLeft: { ios: 'chevron.left', android: 'chevron_left' },
   chevronRight: { ios: 'chevron.right', android: 'chevron_right' },
   chevronDown: { ios: 'chevron.down', android: 'expand_more' },
+  chevronUp: { ios: 'chevron.up', android: 'expand_less' },
   fork: { ios: 'fork.knife', android: 'restaurant' },
   calendar: { ios: 'calendar', android: 'calendar_month' },
   sun: { ios: 'sun.max.fill', android: 'light_mode' },

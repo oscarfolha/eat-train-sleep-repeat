@@ -18,6 +18,7 @@ export function IconButton({
   label,
   tone = 'default',
   size = 40,
+  disabled,
   testID,
 }: {
   icon: IconName;
@@ -25,6 +26,7 @@ export function IconButton({
   label: string;
   tone?: 'default' | 'accent' | 'danger';
   size?: number;
+  disabled?: boolean;
   testID?: string;
 }) {
   const c = useTheme();
@@ -35,6 +37,8 @@ export function IconButton({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       hitSlop={8}
       onPress={() => {
         Haptics.selectionAsync();
@@ -44,6 +48,7 @@ export function IconButton({
         s.iconButton,
         { width: size, height: size },
         tone === 'accent' && { backgroundColor: c.accent },
+        disabled && { opacity: 0.3 },
         pressed && { opacity: 0.7 },
       ]}>
       <Icon name={icon} size={size * 0.45} color={color} />

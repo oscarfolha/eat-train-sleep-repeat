@@ -6,10 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Chip, Icon, Text } from '@/components/ui';
 import { assignWeekdays } from '@/data/week';
+import { getCurrentWeekWorkouts, setDayWorkouts } from '@/data/workouts';
 import { mealMacros, sumMacros } from '@/domain/nutrition';
+import { toISODate } from '@/domain/time';
 import { WEEKDAYS, WEEKEND, type Weekday } from '@/domain/types';
 import { useFormat } from '@/hooks/useFormat';
 import { useTemplates, useWeekPlan } from '@/hooks/usePlanData';
+import { useWorkouts } from '@/hooks/useTraining';
 import { useT } from '@/i18n';
 import { useSettings } from '@/stores/settings';
 import { makeStyles, radius, space, useTheme } from '@/theme';
@@ -39,6 +42,13 @@ function AssignDay({ weekday }: { weekday: Weekday }) {
   const weekendEnabled = useSettings((st) => st.weekendEnabled);
   const [selected, setSelected] = useState<number | null>(plan.get(weekday) ?? null);
   const [days, setDays] = useState<Set<Weekday>>(() => new Set([weekday]));
+  const today = toISODate(new Date());
+  const workouts = useWorkouts();
+  const [workoutIds, setWorkoutIds] = useState<number[]>(
+    () => getCurrentWeekWorkouts(today).get(weekday) ?? [],
+  );
+  const toggleWorkout = (id: number) =>
+    setWorkoutIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   const available = WEEKDAYS.filter((d) => weekendEnabled || !WEEKEND.includes(d));
   const toggleDay = (d: Weekday) =>
@@ -95,6 +105,33 @@ function AssignDay({ weekday }: { weekday: Weekday }) {
       </View>
 
       <Text variant="overline" tone="muted">
+        {t('week.workouts')}
+      </Text>
+      {workouts.length === 0 ? (
+        <Text variant="caption" tone="muted">
+          {t('week.noWorkouts')}
+        </Text>
+      ) : (
+        <>
+          <View style={s.chips}>
+            {workouts.map((w) => (
+              <Chip
+                key={w.id}
+                label={w.name}
+                color={w.color}
+                selected={workoutIds.includes(w.id)}
+                onPress={() => toggleWorkout(w.id)}
+                testID={`assign-workout-${w.id}`}
+              />
+            ))}
+          </View>
+          <Text variant="caption" tone="faint">
+            {t('week.workoutsHint')}
+          </Text>
+        </>
+      )}
+
+      <Text variant="overline" tone="muted">
         {t('week.applyTo')}
       </Text>
       <View style={s.chips}>
@@ -129,6 +166,7 @@ function AssignDay({ weekday }: { weekday: Weekday }) {
         testID="assign-apply"
         onPress={() => {
           assignWeekdays([...days], selected);
+          for (const d of days) setDayWorkouts(d, workoutIds, today);
           router.back();
         }}
       />

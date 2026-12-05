@@ -163,6 +163,7 @@ function App() {
               }}
             />
             <Stack.Screen name="exercise/[id]" options={{ title: '' }} />
+            <Stack.Screen name="workout/[id]" options={{ title: '' }} />
             <Stack.Screen name="exercise/credits" options={{ title: t('credits.title') }} />
           </Stack.Protected>
           <Stack.Protected guard={!onboarded}>

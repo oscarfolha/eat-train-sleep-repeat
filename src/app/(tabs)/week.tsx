@@ -4,11 +4,14 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Icon, Screen, Text } from '@/components/ui';
 import { mealMacros, sumMacros } from '@/domain/nutrition';
-import { weekdayOf } from '@/domain/time';
+import { getCurrentWeekWorkouts } from '@/data/workouts';
+import { useLiveQuery } from '@/db/live';
+import { toISODate, weekdayOf } from '@/domain/time';
 import { WEEKDAYS, WEEKEND } from '@/domain/types';
 import { useFormat } from '@/hooks/useFormat';
 import { useNow } from '@/hooks/useNow';
 import { useTemplates, useWeekPlan } from '@/hooks/usePlanData';
+import { useWorkouts, WORKOUT_TABLES } from '@/hooks/useTraining';
 import { useT } from '@/i18n';
 import { useSettings } from '@/stores/settings';
 import { makeStyles, radius, space, useTheme } from '@/theme';
@@ -25,6 +28,14 @@ export default function WeekScreen() {
   const plan = useWeekPlan();
   const templates = useTemplates();
   const byId = new Map(templates.map((tp) => [tp.id, tp]));
+  const todayKey = toISODate(useNow());
+  const workouts = useWorkouts();
+  const workoutPlan = useLiveQuery(
+    () => getCurrentWeekWorkouts(todayKey),
+    [...WORKOUT_TABLES, 'settings'],
+    [todayKey],
+  );
+  const workoutName = new Map(workouts.map((w) => [w.id, w.name]));
 
   return (
     <Screen title={t('week.title')} overline={t('week.subtitle')}>
@@ -74,6 +85,18 @@ export default function WeekScreen() {
                       {t('week.noPlan')}
                     </Text>
                   )}
+                  {!disabled && (workoutPlan.get(day)?.length ?? 0) > 0 ? (
+                    <View style={s.workouts} testID={`week-day-${day}-workouts`}>
+                      <Icon name="flame" size={12} color={c.accentText} />
+                      <Text variant="caption" tone="accent" numberOfLines={1}>
+                        {workoutPlan
+                          .get(day)!
+                          .map((id) => workoutName.get(id))
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </Text>
+                    </View>
+                  ) : null}
                 </View>
                 {!disabled ? <Icon name="chevronRight" size={14} color={c.textFaint} /> : null}
               </Pressable>
@@ -105,5 +128,6 @@ const useStyles = makeStyles((c) =>
     stripe: { width: 4, alignSelf: 'stretch', borderRadius: 2, marginLeft: space.md },
     day: { width: 110, gap: 2 },
     right: { flex: 1, alignItems: 'flex-end', gap: 2 },
+    workouts: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   }),
 );
