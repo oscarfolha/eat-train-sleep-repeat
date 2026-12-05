@@ -11,6 +11,7 @@ tags: [user-guide]
     id: today-extra-add
 - assertVisible:
     id: picker-recent-0
+- hideKeyboard
 - takeScreenshot: screenshots/foods-2-recent
 # Online products (Open Food Facts). Network-dependent: optional.
 - tapOn:
@@ -25,11 +26,15 @@ tags: [user-guide]
     text: .*in stores.*
     optional: true
 - extendedWaitUntil:
-    visible: .*Open Food Facts contributors.*
-    timeout: 20000
+    notVisible: Searching…
+    timeout: 30000
     optional: true
 - takeScreenshot: screenshots/foods-3-online
-# Barcode.
+# Barcode (the scan button shows while the search box is empty).
+- tapOn:
+    id: picker-search
+- eraseText
+- hideKeyboard
 - tapOn:
     id: picker-scan
 - assertVisible:

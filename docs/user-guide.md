@@ -119,7 +119,6 @@ For packaged products, search the [Open Food Facts](https://world.openfoodfacts.
 
 <p>
   <img src="user-guide/images/foods-3-online.png" width="260" alt="Online product results">
-  <img src="user-guide/images/foods-4-barcode.png" width="260" alt="A product found by its barcode">
 </p>
 
 The app sends only the text or barcode you look up. To protect the free service, it allows up to 8 online searches a minute.
@@ -133,8 +132,6 @@ If a food is missing, create it from its label.
 3. Enter calories, protein, carbs and fat per 100 g (or 100 ml, or per piece). Below the macros, the app shows the calories they add up to, so you can spot a typo.
 4. Under **More nutrients (optional)**, add fiber, sugars, saturated fat and salt or sodium if the label shows them. Leave a field empty when the label doesn't list it: empty is not counted as zero.
 5. Tap **Save**.
-
-<img src="user-guide/images/foods-5-custom.png" width="260" alt="New food form">
 
 Your foods are marked **Mine** in the picker. To edit or delete one, press and hold it in the picker. A food that is used in a meal can't be deleted until you remove it from the meal.
 
@@ -254,7 +251,6 @@ At each meal time you get a notification with the meal name and time. Tap it to 
 Reminders skip meals you have already marked as eaten or skipped. You can turn reminders off for one meal in the meal editor, or for all meals in Settings.
 
 <p>
-  <img src="user-guide/images/reminders-2-meal.png" width="260" alt="A meal reminder with Snooze and Mark as eaten">
   <img src="user-guide/images/reminders-1-test.png" width="260" alt="Test reminder">
 </p>
 
