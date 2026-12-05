@@ -147,12 +147,12 @@ Built-ins are upserted by `EXERCISE_SEED_VERSION`, like foods.
 
 **Calories** (`domain/training.ts`, pure and unit tested):
 - **Body data used.** Weight comes from the latest weigh-in, or else the body profile. Height, age and sex come from the body profile. Without a body profile, show "Add your body details to see calories" with a link.
-- **Corrected MET.** `RMR_ml = BMR_kcal/day ÷ 1440 ÷ 5 × 1000 ÷ kg` (BMR from the existing Mifflin-St Jeor `bmr()`). Then `MET_corr = MET × 3.5 ÷ RMR_ml`, and `kcal = MET_corr × 3.5 × kg × minutes ÷ 200`. Height, age and sex enter through the BMR.
+- **Personal MET.** `kcal = MET × (BMR_kcal/day ÷ 1440) × minutes`, with the BMR from the existing Mifflin-St Jeor `bmr()`. One MET is your own resting burn per minute, so height, age and sex count through the BMR. (The textbook "corrected MET" steps, written out, cancel back to `MET × 3.5 × kg ÷ 200`, which ignores them.)
 - **Duration.**
   - Strength: `sets × (40 s work + rest_sec)`.
   - Cardio: its minutes.
   - A logged session uses the sets that were actually logged, not elapsed wall time (people leave the app open).
-- **MET values.** Strength: 5.0 (Compendium, vigorous resistance training). Stretching: 2.3. Plyometrics: 8.0. Cardio: the value per exercise.
+- **MET values.** Strength exercises: 5.0 (Compendium, vigorous resistance training). Cardio: the value per exercise (default 7.0). wger has no stretching or plyometrics category, so there are no separate defaults for them.
 - **Display.** Always labeled as an estimate (`≈`) and shown in the user's energy unit (kcal / kJ).
 
 ### 6.3 Sessions, live logging, rest timer, Today (commit 3)
