@@ -1,5 +1,12 @@
 import { isValidHHMM } from './time';
-import type { FoodUnit } from './types';
+import {
+  EXERCISE_CATEGORIES,
+  MUSCLES,
+  type ExerciseCategory,
+  type FoodUnit,
+  type Muscle,
+  type Tracking,
+} from './types';
 
 export const LIMITS = {
   nameMax: 80,
@@ -210,4 +217,26 @@ export function validateQuickAdd(input: QuickAddInput, fallbackName: string): Va
   const fat = num(input.fat, 'fat', LIMITS.macroPerUnitMax);
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return { ok: true, value: { name, kcal, protein, carbs, fat } };
+}
+
+export interface ExerciseDraft {
+  name: string;
+  category: ExerciseCategory;
+  tracking: Tracking;
+  primaryMuscles: Muscle[];
+}
+
+/** Validate a user-created exercise (untrusted form input). */
+export function validateExerciseForm(input: ExerciseDraft): Validation<ExerciseDraft> {
+  const errors: FieldErrors<ExerciseDraft> = {};
+  const name = cleanText(input.name ?? '', LIMITS.exerciseNameMax);
+  if (name.length < 1) errors.name = 'nameTooShort';
+  if (!EXERCISE_CATEGORIES.includes(input.category)) errors.category = 'outOfRange';
+  if (input.tracking !== 'reps' && input.tracking !== 'time') errors.tracking = 'outOfRange';
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  const primaryMuscles = [...new Set(input.primaryMuscles.filter((m) => MUSCLES.includes(m)))];
+  return {
+    ok: true,
+    value: { name, category: input.category, tracking: input.tracking, primaryMuscles },
+  };
 }
