@@ -500,4 +500,32 @@ export const pt: Dictionary = {
   'week.workouts': 'Treinos',
   'week.workoutsHint': 'Escolhe quantos quiseres para os dias selecionados.',
   'week.noWorkouts': 'Cria treinos no separador Treino para os planear aqui.',
+
+  // Train: rest notification
+  'notif.trainingChannel': 'Treino',
+  'notif.restTitle': 'Descanso terminado',
+  'notif.restBody': 'Hora da próxima série.',
+
+  // Train: session
+  'session.finish': 'Terminar treino',
+  'session.addExercise': 'Adicionar exercício',
+  'session.addSet': 'Adicionar série',
+  'session.swap': 'Trocar',
+  'session.skip': 'Saltar',
+  'session.unskip': 'Anular',
+  'session.skipped': 'Saltado hoje',
+  'session.swapped': 'Trocado hoje',
+  'session.added': 'Adicionado hoje',
+  'session.empty': 'Ainda não há exercícios. Adiciona um para começar.',
+  'session.markSet': 'Marcar a série {n} como feita',
+  'session.unmarkSet': 'Marcar a série {n} como não feita',
+  'session.decrease': 'Diminuir',
+  'session.increase': 'Aumentar',
+  'session.reps': '{count} reps',
+  'session.minutes': '{count} min',
+  'session.noWeight': 'Sem peso',
+  'session.rest': 'Descanso',
+  'session.restSkip': 'Saltar descanso',
+  'session.restPlus': '+15 s',
+  'session.doneBadge': 'Terminado',
 };

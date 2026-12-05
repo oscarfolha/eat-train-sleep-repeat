@@ -6,6 +6,7 @@ import { useTheme } from '@/theme';
 /** App icon names mapped to SF Symbols (iOS) and Material Symbols (Android). */
 const ICONS = {
   add: { ios: 'plus', android: 'add' },
+  minus: { ios: 'minus', android: 'remove' },
   check: { ios: 'checkmark', android: 'check' },
   close: { ios: 'xmark', android: 'close' },
   bell: { ios: 'bell.fill', android: 'notifications' },

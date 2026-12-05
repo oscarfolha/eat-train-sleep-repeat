@@ -505,4 +505,32 @@ export const fr: Dictionary = {
   'week.workouts': 'Entraînements',
   'week.workoutsHint': 'Choisissez-en autant que vous voulez pour les jours sélectionnés.',
   'week.noWorkouts': 'Créez des entraînements dans l’onglet Sport pour les planifier ici.',
+
+  // Train: rest notification
+  'notif.trainingChannel': 'Entraînement',
+  'notif.restTitle': 'Repos terminé',
+  'notif.restBody': 'C’est l’heure de la série suivante.',
+
+  // Train: session
+  'session.finish': 'Terminer l’entraînement',
+  'session.addExercise': 'Ajouter un exercice',
+  'session.addSet': 'Ajouter une série',
+  'session.swap': 'Remplacer',
+  'session.skip': 'Passer',
+  'session.unskip': 'Annuler',
+  'session.skipped': 'Passé aujourd’hui',
+  'session.swapped': 'Remplacé aujourd’hui',
+  'session.added': 'Ajouté aujourd’hui',
+  'session.empty': 'Pas encore d’exercice. Ajoutez-en un pour commencer.',
+  'session.markSet': 'Marquer la série {n} comme faite',
+  'session.unmarkSet': 'Marquer la série {n} comme non faite',
+  'session.decrease': 'Diminuer',
+  'session.increase': 'Augmenter',
+  'session.reps': '{count} reps',
+  'session.minutes': '{count} min',
+  'session.noWeight': 'Sans charge',
+  'session.rest': 'Repos',
+  'session.restSkip': 'Passer le repos',
+  'session.restPlus': '+15 s',
+  'session.doneBadge': 'Terminé',
 };

@@ -50,7 +50,9 @@ export function NotificationBridge() {
     let mounted = true;
     const onResponse = async (response: Notifications.NotificationResponse) => {
       const outcome = await handleNotificationResponse(response).catch(() => 'ignored' as const);
-      if (mounted && outcome === 'open-today') router.navigate('/');
+      if (!mounted) return;
+      if (outcome === 'open-today') router.navigate('/');
+      else if (typeof outcome === 'object') router.navigate(`/session/${outcome.openSession}`);
     };
 
     // Response that launched the app from a killed state.

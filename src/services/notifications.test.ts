@@ -41,11 +41,13 @@ const Notifications = jest.requireMock('expo-notifications') as jest.Mocked<
 
 // eslint-disable-next-line import/first
 import {
+  cancelRestOver,
   configureNotifications,
   handleNotificationResponse,
   hasNotificationPermission,
   requestNotificationPermission,
   requestReminderSync,
+  scheduleRestOver,
   sendTestReminder,
 } from '@/services/notifications';
 
@@ -96,6 +98,19 @@ describe('configureNotifications', () => {
     const [, actions] = Notifications.setNotificationCategoryAsync.mock.calls[0];
     expect(actions.map((a) => a.identifier)).toEqual(['snooze', 'done']);
     expect(Notifications.setNotificationHandler).toHaveBeenCalled();
+  });
+
+  it('creates the meal and training channels on Android', async () => {
+    const { Platform } = jest.requireActual<typeof import('react-native')>('react-native');
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    try {
+      await configureNotifications();
+    } finally {
+      Platform.OS = os;
+    }
+    const channels = Notifications.setNotificationChannelAsync.mock.calls.map((c) => c[0]);
+    expect(channels).toEqual(expect.arrayContaining(['meal-reminders', 'training']));
   });
 });
 
@@ -202,5 +217,38 @@ describe('sendTestReminder', () => {
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
       expect.objectContaining({ trigger: expect.objectContaining({ seconds: 5 }) }),
     );
+  });
+});
+
+describe('rest timer notification', () => {
+  it('schedules one "rest over" alert per session and cancels it', async () => {
+    await scheduleRestOver(7, 75);
+    await scheduleRestOver(7, 60);
+    expect(ids()).toEqual(['rest-7']);
+    expect(mockOs.scheduled.get('rest-7')?.trigger).toMatchObject({ seconds: 60 });
+    expect(mockOs.scheduled.get('rest-7')?.content.data).toEqual({ kind: 'rest', sessionId: 7 });
+    await cancelRestOver(7);
+    expect(ids()).toEqual([]);
+  });
+
+  it('skips a rest that is already over', async () => {
+    await scheduleRestOver(7, 0);
+    expect(ids()).toEqual([]);
+  });
+
+  it('survives a reminder sync', async () => {
+    await scheduleRestOver(7, 60);
+    await sync();
+    expect(ids()).toContain('rest-7');
+  });
+
+  it('opens the session when tapped', async () => {
+    const response = {
+      actionIdentifier: 'default',
+      notification: {
+        request: { identifier: 'rest-7', content: { data: { kind: 'rest', sessionId: 7 } } },
+      },
+    } as unknown as NotificationsModule.NotificationResponse;
+    expect(await handleNotificationResponse(response)).toEqual({ openSession: 7 });
   });
 });

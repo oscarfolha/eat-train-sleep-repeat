@@ -57,3 +57,38 @@ tags: [train, smoke]
 - tapOn: Week
 - assertVisible:
     id: week-day-0-workouts
+# Live session: start today's workout, tick two sets, swap one exercise, finish.
+- tapOn: Train
+- tapOn:
+    id: train-today-.*-start
+- assertVisible:
+    id: session-finish
+- tapOn:
+    id: session-set-.*-check
+    index: 0
+- assertVisible:
+    id: session-rest
+- tapOn:
+    id: session-rest-skip
+- tapOn:
+    id: session-set-.*-check
+    index: 1
+- tapOn:
+    id: session-rest-skip
+- tapOn:
+    id: session-ex-.*-swap
+    index: 0
+- tapOn:
+    id: exercise-picker-search
+- inputText: squat
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- assertVisible: Swapped
+- scrollUntilVisible:
+    element:
+      id: session-finish
+- tapOn:
+    id: session-finish
+- assertVisible:
+    id: train-add-workout

@@ -506,4 +506,32 @@ export const de: Dictionary = {
   'week.workouts': 'Trainings',
   'week.workoutsHint': 'Wähle beliebig viele für die ausgewählten Tage.',
   'week.noWorkouts': 'Erstelle Trainings im Tab „Training“, um sie hier zu planen.',
+
+  // Train: rest notification
+  'notif.trainingChannel': 'Training',
+  'notif.restTitle': 'Pause vorbei',
+  'notif.restBody': 'Zeit für den nächsten Satz.',
+
+  // Train: session
+  'session.finish': 'Training beenden',
+  'session.addExercise': 'Übung hinzufügen',
+  'session.addSet': 'Satz hinzufügen',
+  'session.swap': 'Tauschen',
+  'session.skip': 'Überspringen',
+  'session.unskip': 'Rückgängig',
+  'session.skipped': 'Heute übersprungen',
+  'session.swapped': 'Heute getauscht',
+  'session.added': 'Heute hinzugefügt',
+  'session.empty': 'Noch keine Übungen. Füge eine hinzu, um zu starten.',
+  'session.markSet': 'Satz {n} als erledigt markieren',
+  'session.unmarkSet': 'Satz {n} als nicht erledigt markieren',
+  'session.decrease': 'Verringern',
+  'session.increase': 'Erhöhen',
+  'session.reps': '{count} Wdh.',
+  'session.minutes': '{count} Min.',
+  'session.noWeight': 'Ohne Gewicht',
+  'session.rest': 'Pause',
+  'session.restSkip': 'Pause überspringen',
+  'session.restPlus': '+15 s',
+  'session.doneBadge': 'Beendet',
 };

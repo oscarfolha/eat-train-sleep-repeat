@@ -17,6 +17,8 @@ import { INTL_TAGS, translate } from '@/i18n';
 import { useSettings } from '@/stores/settings';
 
 export const CHANNEL_ID = 'meal-reminders';
+export const TRAINING_CHANNEL_ID = 'training';
+const REST_PREFIX = 'rest-';
 const CATEGORY_ID = 'meal_reminder';
 const ACTION_SNOOZE = 'snooze';
 const ACTION_DONE = 'done';
@@ -64,6 +66,12 @@ export async function configureNotifications(): Promise<void> {
       name: t('notif.channel'),
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 200, 120, 200],
+      lightColor: '#C6F432',
+    });
+    await Notifications.setNotificationChannelAsync(TRAINING_CHANNEL_ID, {
+      name: t('notif.trainingChannel'),
+      importance: Notifications.AndroidImportance.HIGH,
+      vibrationPattern: [0, 300],
       lightColor: '#C6F432',
     });
   }
@@ -222,13 +230,48 @@ export async function sendTestReminder(): Promise<void> {
   });
 }
 
-export type ResponseOutcome = 'open-today' | 'handled' | 'ignored';
+/** Alert when a rest between sets is over, for when the app is in the background. */
+export async function scheduleRestOver(sessionId: number, seconds: number): Promise<void> {
+  await cancelRestOver(sessionId);
+  if (seconds < 1) return;
+  const { locale } = useSettings.getState();
+  await Notifications.scheduleNotificationAsync({
+    identifier: `${REST_PREFIX}${sessionId}`,
+    content: {
+      title: translate(locale, 'notif.restTitle'),
+      body: translate(locale, 'notif.restBody'),
+      sound: 'default',
+      data: { kind: 'rest', sessionId },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: Math.round(seconds),
+      channelId: TRAINING_CHANNEL_ID,
+    },
+  });
+}
+
+export async function cancelRestOver(sessionId: number): Promise<void> {
+  await Notifications.cancelScheduledNotificationAsync(`${REST_PREFIX}${sessionId}`);
+}
+
+function parseRestData(data: unknown): number | null {
+  if (typeof data !== 'object' || data === null) return null;
+  const d = data as Record<string, unknown>;
+  return d.kind === 'rest' && Number.isInteger(d.sessionId) && (d.sessionId as number) > 0
+    ? (d.sessionId as number)
+    : null;
+}
+
+export type ResponseOutcome = 'open-today' | 'handled' | 'ignored' | { openSession: number };
 
 /** Handle a tap or action button on one of our reminders. */
 export async function handleNotificationResponse(
   response: Notifications.NotificationResponse,
 ): Promise<ResponseOutcome> {
   const { notification, actionIdentifier } = response;
+  const restSession = parseRestData(notification.request.content.data);
+  if (restSession !== null) return { openSession: restSession };
   const data = parseData(notification.request.content.data);
   if (!data) return 'ignored';
 

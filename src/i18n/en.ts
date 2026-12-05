@@ -507,6 +507,34 @@ export const en = {
   'week.workouts': 'Workouts',
   'week.workoutsHint': 'Pick any number for the selected days.',
   'week.noWorkouts': 'Create workouts in the Train tab to plan them here.',
+
+  // Train: rest notification
+  'notif.trainingChannel': 'Training',
+  'notif.restTitle': 'Rest over',
+  'notif.restBody': 'Time for your next set.',
+
+  // Train: session
+  'session.finish': 'Finish workout',
+  'session.addExercise': 'Add exercise',
+  'session.addSet': 'Add set',
+  'session.swap': 'Swap',
+  'session.skip': 'Skip',
+  'session.unskip': 'Undo skip',
+  'session.skipped': 'Skipped today',
+  'session.swapped': 'Swapped today',
+  'session.added': 'Added today',
+  'session.empty': 'No exercises yet. Add one to start.',
+  'session.markSet': 'Mark set {n} done',
+  'session.unmarkSet': 'Mark set {n} not done',
+  'session.decrease': 'Decrease',
+  'session.increase': 'Increase',
+  'session.reps': '{count} reps',
+  'session.minutes': '{count} min',
+  'session.noWeight': 'No weight',
+  'session.rest': 'Rest',
+  'session.restSkip': 'Skip rest',
+  'session.restPlus': '+15 s',
+  'session.doneBadge': 'Finished',
 } as const;
 
 export type TranslationKey = keyof typeof en;
