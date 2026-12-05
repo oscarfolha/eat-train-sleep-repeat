@@ -20,6 +20,8 @@ export interface AppSettings {
   unitSystem: UnitSystem;
   /** Height, weight, age, sex and activity; null until the user fills it in. */
   bodyProfile: BodyProfile | null;
+  /** Remind to log a weigh-in after 14 days without one. */
+  checkInReminder: boolean;
 }
 
 export const USER_NAME_MAX = 30;
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   seedVersion: 0,
   unitSystem: 'metric',
   bodyProfile: null,
+  checkInReminder: true,
 };
 
 /** Parse a stored value, falling back to the default if it is malformed. */

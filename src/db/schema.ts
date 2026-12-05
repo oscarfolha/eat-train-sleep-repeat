@@ -10,7 +10,10 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core';
 
+import type { ExerciseCategory, Muscle, Tracking } from '@/domain/types';
+
 export type LocalizedNames = Partial<Record<'en' | 'es' | 'fr' | 'pt' | 'de', string>>;
+export type LocalizedSteps = Partial<Record<'en' | 'es' | 'fr' | 'pt' | 'de', string[]>>;
 
 const createdAt = () =>
   integer('created_at', { mode: 'timestamp_ms' })
@@ -237,6 +240,163 @@ export const weighIns = sqliteTable(
   ],
 );
 
+/**
+ * Exercise library. Builtins come from wger (CC-BY-SA, see assets/exercises)
+ * keyed by a stable `external_id`; images are keys resolved by
+ * `domain/exerciseImage.ts`, never file paths.
+ */
+export const exercises = sqliteTable(
+  'exercises',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    source: text('source', { enum: ['builtin', 'user'] }).notNull(),
+    externalId: text('external_id'),
+    name: text('name').notNull(),
+    names: text('names', { mode: 'json' }).$type<LocalizedNames>(),
+    instructions: text('instructions', { mode: 'json' }).$type<LocalizedSteps>(),
+    searchName: text('search_name').notNull(),
+    category: text('category').$type<ExerciseCategory>().notNull(),
+    tracking: text('tracking', { enum: ['reps', 'time'] })
+      .$type<Tracking>()
+      .notNull(),
+    equipment: text('equipment', { mode: 'json' }).$type<string[]>().notNull(),
+    primaryMuscles: text('primary_muscles', { mode: 'json' }).$type<Muscle[]>().notNull(),
+    secondaryMuscles: text('secondary_muscles', { mode: 'json' }).$type<Muscle[]>().notNull(),
+    images: text('images', { mode: 'json' }).$type<string[]>().notNull(),
+    /** Intensity for the calorie estimate (multiples of resting burn). */
+    met: real('met').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('exercises_search_idx').on(t.searchName),
+    uniqueIndex('exercises_source_external_idx').on(t.source, t.externalId),
+    check('exercises_tracking_chk', sql`${t.tracking} in ('reps', 'time')`),
+    check('exercises_met_chk', sql`${t.met} > 0 and ${t.met} <= 25`),
+  ],
+);
+
+export const workouts = sqliteTable('workouts', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  color: text('color').notNull(),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: createdAt(),
+});
+
+/** Planned exercise in a workout: sets × reps (and target weight), or minutes. */
+export const workoutExercises = sqliteTable(
+  'workout_exercises',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workoutId: integer('workout_id')
+      .notNull()
+      .references(() => workouts.id, { onDelete: 'cascade' }),
+    exerciseId: integer('exercise_id')
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'restrict' }),
+    sortOrder: integer('sort_order').notNull().default(0),
+    sets: integer('sets'),
+    reps: integer('reps'),
+    durationSec: integer('duration_sec'),
+    targetWeightKg: real('target_weight_kg'),
+    restSec: integer('rest_sec').notNull().default(90),
+    note: text('note'),
+  },
+  (t) => [
+    index('workout_exercises_workout_idx').on(t.workoutId),
+    index('workout_exercises_exercise_idx').on(t.exerciseId),
+  ],
+);
+
+/**
+ * Workouts per weekday, dated: the rows with the latest `effective_from` on or
+ * before a date are what applied that day, so past days keep their plan.
+ * A null workout means "nothing assigned" from that date.
+ */
+export const weekWorkouts = sqliteTable(
+  'week_workouts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    weekday: integer('weekday').notNull(),
+    workoutId: integer('workout_id').references(() => workouts.id, { onDelete: 'set null' }),
+    /** Local date, YYYY-MM-DD. */
+    effectiveFrom: text('effective_from').notNull(),
+  },
+  (t) => [
+    index('week_workouts_day_idx').on(t.weekday, t.effectiveFrom),
+    check('week_workouts_weekday_chk', sql`${t.weekday} between 0 and 6`),
+  ],
+);
+
+/** A workout as it was done on a date. Names are snapshots so history never changes. */
+export const workoutSessions = sqliteTable(
+  'workout_sessions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Local calendar date, YYYY-MM-DD. */
+    date: text('date').notNull(),
+    workoutId: integer('workout_id').references(() => workouts.id, { onDelete: 'set null' }),
+    workoutName: text('workout_name').notNull(),
+    status: text('status', { enum: ['in_progress', 'done', 'skipped'] }).notNull(),
+    startedAt: integer('started_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    completedAt: integer('completed_at', { mode: 'timestamp_ms' }),
+    kcal: real('kcal'),
+  },
+  (t) => [
+    index('workout_sessions_date_idx').on(t.date),
+    check('workout_sessions_status_chk', sql`${t.status} in ('in_progress', 'done', 'skipped')`),
+  ],
+);
+
+export const sessionExercises = sqliteTable(
+  'session_exercises',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sessionId: integer('session_id')
+      .notNull()
+      .references(() => workoutSessions.id, { onDelete: 'cascade' }),
+    exerciseId: integer('exercise_id')
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'restrict' }),
+    workoutExerciseId: integer('workout_exercise_id').references(() => workoutExercises.id, {
+      onDelete: 'set null',
+    }),
+    exerciseName: text('exercise_name').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    origin: text('origin', { enum: ['planned', 'added', 'swapped'] }).notNull(),
+    skipped: integer('skipped', { mode: 'boolean' }).notNull().default(false),
+    restSec: integer('rest_sec').notNull().default(90),
+  },
+  (t) => [
+    index('session_exercises_session_idx').on(t.sessionId),
+    index('session_exercises_exercise_idx').on(t.exerciseId),
+  ],
+);
+
+export const sessionSets = sqliteTable(
+  'session_sets',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sessionExerciseId: integer('session_exercise_id')
+      .notNull()
+      .references(() => sessionExercises.id, { onDelete: 'cascade' }),
+    setIndex: integer('set_index').notNull(),
+    reps: integer('reps'),
+    weightKg: real('weight_kg'),
+    durationSec: integer('duration_sec'),
+    completedAt: integer('completed_at', { mode: 'timestamp_ms' }),
+  },
+  (t) => [
+    index('session_sets_exercise_idx').on(t.sessionExerciseId),
+    check(
+      'session_sets_values_chk',
+      sql`(${t.weightKg} is null or (${t.weightKg} >= 0 and ${t.weightKg} <= 500)) and (${t.reps} is null or (${t.reps} >= 1 and ${t.reps} <= 100))`,
+    ),
+  ],
+);
+
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
@@ -301,3 +461,9 @@ export type MealRow = typeof meals.$inferSelect;
 export type ErrorLogRow = typeof errorLog.$inferSelect;
 export type FoodLogRow = typeof foodLogs.$inferSelect;
 export type WeighInRow = typeof weighIns.$inferSelect;
+export type ExerciseRow = typeof exercises.$inferSelect;
+export type WorkoutRow = typeof workouts.$inferSelect;
+export type WorkoutExerciseRow = typeof workoutExercises.$inferSelect;
+export type WorkoutSessionRow = typeof workoutSessions.$inferSelect;
+export type SessionExerciseRow = typeof sessionExercises.$inferSelect;
+export type SessionSetRow = typeof sessionSets.$inferSelect;

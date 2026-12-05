@@ -37,6 +37,7 @@ describe('settings', () => {
         sex: 'female',
         activity: 'light',
       },
+      checkInReminder: false,
     } as const;
     writeSettings(patch);
     expect(readSettings()).toEqual(patch);

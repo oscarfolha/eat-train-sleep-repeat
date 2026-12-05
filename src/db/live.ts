@@ -14,6 +14,13 @@ export type TableName =
   | 'meal_log_choices'
   | 'food_logs'
   | 'weigh_ins'
+  | 'exercises'
+  | 'workouts'
+  | 'workout_exercises'
+  | 'week_workouts'
+  | 'workout_sessions'
+  | 'session_exercises'
+  | 'session_sets'
   | 'settings'
   | 'error_log';
 
