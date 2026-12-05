@@ -72,6 +72,7 @@
     "exercises:build": "node scripts/build-exercises.mjs"
   },
   "private": true,
+  "license": "UNLICENSED",
   "lint-staged": {
     "*.{ts,tsx}": [
       "prettier --write",

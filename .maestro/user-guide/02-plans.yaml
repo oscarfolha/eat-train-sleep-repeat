@@ -1,0 +1,147 @@
+# Guide: day templates and the meal editor. Builds "Training day" with four meals,
+# a second version of breakfast and an alternative side at lunch.
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- tapOn:
+    id: today-create-template
+- tapOn:
+    id: plans-new
+- assertVisible:
+    id: template-name
+# Breakfast (suggested first, 08:00).
+- tapOn:
+    id: template-add-meal
+- assertVisible:
+    id: meal-new-create
+- takeScreenshot: screenshots/plans-3-new-meal
+- tapOn:
+    id: meal-new-create
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: oats, QTY: '80' }
+# Version B starts as a copy of A (the oats) and adds eggs. Add it while the
+# meal is short: lower down, the floating Add food button covers the link.
+- scrollUntilVisible:
+    element:
+      id: meal-add-version
+    centerElement: true
+- tapOn:
+    id: meal-add-version
+- assertVisible:
+    id: meal-version-1
+- tapOn:
+    id: meal-version-name
+- eraseText
+- inputText: With eggs
+- hideKeyboard
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: egg large, QTY: '2' }
+# Back to version A (the planned one) for milk and blueberries.
+- scrollUntilVisible:
+    element:
+      id: meal-version-0
+    direction: UP
+- tapOn:
+    id: meal-version-0
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: milk semi, QTY: '300' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: blueberries, QTY: '100' }
+- scrollUntilVisible:
+    element:
+      id: meal-version-1
+    direction: UP
+- takeScreenshot: screenshots/plans-5-versions
+- back
+# Lunch with an alternative side (rice or sweet potato).
+- tapOn:
+    id: template-add-meal
+- tapOn:
+    id: meal-new-suggest-13:00
+- tapOn:
+    id: meal-new-create
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: chicken grilled, QTY: '180' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: basmati, QTY: '250' }
+- scrollUntilVisible:
+    element:
+      id: meal-group-1-alternative
+    centerElement: true
+- tapOn:
+    id: meal-group-1-alternative
+- runFlow:
+    file: subflows/pick-food.yaml
+    env: { QUERY: sweet potato, QTY: '300' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: broccoli, QTY: '150' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: olive tbsp, QTY: '1' }
+- scrollUntilVisible:
+    element:
+      id: meal-name
+    direction: UP
+- takeScreenshot: screenshots/plans-4-meal-editor
+- back
+# Afternoon snack.
+- tapOn:
+    id: template-add-meal
+- tapOn:
+    id: meal-new-suggest-16:30
+- tapOn:
+    id: meal-new-create
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: greek plain, QTY: '200' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: banana, QTY: '120' }
+# The food picker, mid-way through adding almonds.
+- scrollUntilVisible:
+    element:
+      id: meal-add-food
+- tapOn:
+    id: meal-add-food
+- tapOn:
+    id: picker-search
+- inputText: almonds
+- tapOn:
+    id: picker-food-0
+- tapOn:
+    id: picker-qty
+- eraseText
+- inputText: '30'
+- hideKeyboard
+- takeScreenshot: screenshots/foods-1-amount
+- tapOn:
+    id: picker-add
+- back
+# Dinner.
+- tapOn:
+    id: template-add-meal
+- tapOn:
+    id: meal-new-suggest-20:00
+- tapOn:
+    id: meal-new-create
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: salmon, QTY: '180' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: potato boiled, QTY: '300' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: mixed salad, QTY: '80' }
+- back
+- assertVisible:
+    id: template-meal-3
+- takeScreenshot: screenshots/plans-2-template
+- back

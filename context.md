@@ -1,6 +1,6 @@
 # Project context
 
-Meal-plan and training app (Expo SDK 58, React Native 0.88, TypeScript strict). Local-only: no backend, no account. Product scope: `PLAN.md`. Expo rules: `AGENTS.md`.
+Meal-plan and training app (Expo SDK 58, React Native 0.88, TypeScript strict). Local-only: no backend, no account. Product scope: `PLAN.md`. Expo rules: `AGENTS.md`. What users see, feature by feature: `docs/user-guide.md`.
 
 ## Commands
 - `npm start`: dev server (needs a dev build, not Expo Go, for notification actions)
@@ -8,6 +8,7 @@ Meal-plan and training app (Expo SDK 58, React Native 0.88, TypeScript strict). 
 - `npm run check`: typecheck + lint + format + tests with coverage gate. Run before finishing any task.
 - `npm run coverage:ratchet`: after `npm run test:ci`, raises the floors in `coverage-thresholds.json`. Commit them.
 - `npm run e2e` / `npm run e2e:smoke`: Maestro flows in `.maestro/` (needs an emulator with the app installed). CI: smoke flows on UI PRs, all flows nightly and on release tags (`docs/testing.md`).
+- `npm run e2e:guide`: the user guide screenshot flows in `.maestro/user-guide/` (Train: `.maestro/user-guide-train/`; emulator in dark mode). Then `python scripts/user-guide-images.py <screenshots>`.
 - `npm run db:generate`: after editing `src/db/schema.ts`, creates a migration in `drizzle/`
 - `npm run exercises:build`: rebuilds the exercise library from wger (by hand, never at runtime; see `scripts/build-exercises.mjs`). Only CC0 / CC-BY / CC-BY-SA records; every photo keeps author and licence for the credits screen. Bump the exercise seed version when the output changes.
 - Node 24 (`.nvmrc`). Add native packages with `npx expo install`.
@@ -31,6 +32,7 @@ Testing guide: `docs/testing.md`. These are not optional, also for small changes
 4. `npm run check` passes. If coverage went up, run `npm run coverage:ratchet` and commit `coverage-thresholds.json`. Floors never go down.
 5. Schema change: `npm run db:generate`, commit `drizzle/`, and keep `src/test/db.ts` migrations working.
 6. New user-visible text: key in `en.ts` and all 4 other locales.
+7. **User guide and docs**: every feature (or change users can see) updates the user guide in the same PR: its section in `docs/user-guide.md`, or its own page under `docs/user-guide/` linked from there (like `train.md`), with text and screenshots in dark mode and English (`<feature>-<n>-<what>.png` in `docs/user-guide/images/`, captured by Maestro flows in `.maestro/user-guide*/`; see "Updating this guide" at the end of the guide). Also update any other `.md` doc it affects (`README.md`, `context.md`, `docs/testing.md`).
 
 ## Layers (enforced by ESLint, see `eslint.config.js`)
 - `domain/` imports nothing from React, React Native, Expo, the DB or other layers. Pass data in.
@@ -60,7 +62,6 @@ Testing guide: `docs/testing.md`. These are not optional, also for small changes
 
 ## Known gaps / next
 - App icon and splash are still the Expo placeholders.
-- Train user guide screenshots (`docs/user-guide/train.md`) still need capturing: run `.maestro/user-guide-train` in dark mode (CI or emulator).
 - The Snooze action with the app killed on iOS is unverified; test on a device.
 - Android uses inexact alarms (may be delayed in Doze). Exact alarms come in Phase 2.
 - OFF search is limited to 8 searches/min client-side (OFF allows 10/min per IP).

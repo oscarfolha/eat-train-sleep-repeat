@@ -1,0 +1,81 @@
+# Guide: Today. Pick a breakfast version, tick meals off, log food outside the plan,
+# nutrients. Every weekday uses "Training day" at this point.
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- runFlow: subflows/relaunch.yaml
+- extendedWaitUntil:
+    visible:
+      id: today-meal-0
+    timeout: 20000
+# Breakfast: open it, pick the version with eggs, mark it eaten.
+- runFlow:
+    when:
+      notVisible:
+        id: today-meal-0-eaten
+    commands:
+      - tapOn:
+          id: today-meal-0
+- tapOn:
+    id: today-meal-0-option-1
+- takeScreenshot: screenshots/today-2-versions
+- tapOn:
+    id: today-meal-0-eaten
+# Lunch: open it to show the alternatives, then mark it eaten.
+- scrollUntilVisible:
+    element:
+      id: today-meal-1
+- runFlow:
+    when:
+      notVisible:
+        id: today-meal-1-eaten
+    commands:
+      - tapOn:
+          id: today-meal-1
+- scrollUntilVisible:
+    element:
+      id: today-meal-1-eaten
+- takeScreenshot: screenshots/today-3-alternatives
+- tapOn:
+    id: today-meal-1-eaten
+- scrollUntilVisible:
+    element:
+      id: today-template
+    direction: UP
+- takeScreenshot: screenshots/today-1-overview
+# Food outside the plan: quick add, then a food from search.
+- scrollUntilVisible:
+    element:
+      id: today-quick-add
+- tapOn:
+    id: today-quick-add
+- tapOn:
+    id: quick-name
+- inputText: Cappuccino and croissant
+- tapOn:
+    id: quick-kcal
+- inputText: '420'
+- tapOn:
+    id: quick-protein
+- inputText: '10'
+- hideKeyboard
+- takeScreenshot: screenshots/extras-1-quick-add
+- tapOn:
+    id: quick-save
+- scrollUntilVisible:
+    element:
+      id: today-extra-add
+- tapOn:
+    id: today-extra-add
+- runFlow:
+    file: subflows/pick-food.yaml
+    env: { QUERY: apple, QTY: '180' }
+- scrollUntilVisible:
+    element:
+      id: today-extra-1
+- takeScreenshot: screenshots/extras-2-today
+# Nutrients card.
+- scrollUntilVisible:
+    element:
+      id: today-nutrient-sodium
+- takeScreenshot: screenshots/today-4-nutrients

@@ -1,0 +1,26 @@
+# Guide: onboarding (language, name). Demo user "Alex". Then forces the dark theme.
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- runFlow: ../subflows/launch-fresh.yaml
+- tapOn:
+    id: onboarding-lang-en
+- takeScreenshot: screenshots/onboarding-1-welcome
+- tapOn:
+    id: onboarding-continue
+- tapOn:
+    id: onboarding-name
+- inputText: Alex
+- hideKeyboard
+- takeScreenshot: screenshots/onboarding-2-name
+- tapOn:
+    id: onboarding-start
+- assertVisible:
+    id: today-create-template
+# Appearance: Dark (the emulator is also in night mode, for the status bar).
+- tapOn: Settings
+- tapOn: Dark
+- tapOn: Today
+- assertVisible:
+    id: today-create-template
+- takeScreenshot: screenshots/today-0-empty
