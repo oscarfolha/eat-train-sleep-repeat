@@ -1,0 +1,12 @@
+# Restart the app (keeping its data) and wait for Today.
+appId: com.eattrainsleeprepeat.app
+---
+- launchApp
+- runFlow:
+    when:
+      visible: .*isn't responding.*
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible: Today
+    timeout: 60000

@@ -1,0 +1,61 @@
+# Guide: reminder notifications. A test reminder, then a real meal reminder with
+# its Snooze / Mark as eaten actions: adds a meal a few minutes from now to
+# today's template and waits for it. Runs last: it leaves an extra meal behind.
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- runFlow: subflows/relaunch.yaml
+- tapOn: Settings
+- scrollUntilVisible:
+    element:
+      text: Send a test reminder
+- tapOn: Send a test reminder
+- swipe:
+    start: 50%, 1%
+    end: 50%, 70%
+- extendedWaitUntil:
+    visible: Reminders are working
+    timeout: 30000
+- takeScreenshot: screenshots/reminders-1-test
+- tapOn:
+    text: Clear all
+    optional: true
+- back
+# A real reminder: a meal due in about 3 minutes.
+- tapOn: Today
+- tapOn:
+    id: today-template
+- tapOn:
+    id: template-add-meal
+- runScript: subflows/in-three-minutes.js
+- tapOn: 'Time: .*'
+- tapOn:
+    id: android:id/toggle_mode
+- tapOn:
+    id: android:id/input_hour
+- eraseText
+- inputText: ${output.hour}
+- tapOn:
+    id: android:id/input_minute
+- eraseText
+- inputText: ${output.minute}
+- runFlow:
+    when:
+      visible:
+        id: android:id/am_pm_spinner
+    commands:
+      - tapOn:
+          id: android:id/am_pm_spinner
+      - tapOn: ${output.ampm}
+- tapOn: OK
+- tapOn:
+    id: meal-new-create
+- back
+- back
+- swipe:
+    start: 50%, 1%
+    end: 50%, 70%
+- extendedWaitUntil:
+    visible: Time to eat.*
+    timeout: 480000
+- takeScreenshot: screenshots/reminders-2-meal

@@ -1,0 +1,12 @@
+# User guide screenshots (docs/user-guide.md). Not part of the regular E2E run:
+# `.maestro/config.yaml` only picks top-level flows.
+# Run: `maestro test .maestro/user-guide` on an emulator in dark mode
+# (`adb shell cmd uimode night yes`), or in CI: Actions > E2E (Maestro, Android)
+# > Run workflow with flows `.maestro/user-guide` and dark mode on.
+# The flows share state and run in order: each one continues where the last ended.
+# Screenshots land in screenshots/; `python scripts/user-guide-images.py screenshots`
+# resizes them into docs/user-guide/images/.
+flows:
+  - '*.yaml'
+executionOrder:
+  continueOnFailure: true

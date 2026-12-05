@@ -6,6 +6,8 @@ name: E2E (Maestro, Android)
 # - Every night on main: all flows (e2e-nightly.yml).
 # - On demand: Actions tab > this workflow > Run workflow (optionally pick tags).
 # - Release tags: all flows, before the EAS build (release.yml).
+# - User guide screenshots: Run workflow with flows `.maestro/user-guide` and dark on
+#   (docs/user-guide.md, "Updating the screenshots").
 on:
   workflow_dispatch:
     inputs:
@@ -13,12 +15,28 @@ on:
         description: Maestro tags to run (comma-separated). Empty = all flows.
         type: string
         default: ''
+      flows:
+        description: Folder of flows to run. `.maestro/user-guide` captures the user guide screenshots.
+        type: string
+        default: .maestro
+      dark:
+        description: Run the emulator in dark mode (user guide screenshots are dark).
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       tags:
         description: Maestro tags to run (comma-separated). Empty = all flows.
         type: string
         default: ''
+      flows:
+        description: Folder of flows to run. `.maestro/user-guide` captures the user guide screenshots.
+        type: string
+        default: .maestro
+      dark:
+        description: Run the emulator in dark mode (user guide screenshots are dark).
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -86,8 +104,9 @@ jobs:
           script: |
             adb shell settings put global hide_error_dialogs 1
             adb install -r "$RUNNER_TEMP/app-release.apk"
+            if [ "${{ inputs.dark }}" = "true" ]; then adb shell cmd uimode night yes; fi
             sleep 20
-            maestro test .maestro ${{ inputs.tags && format('--include-tags {0}', inputs.tags) || '' }} --format junit --output maestro-report.xml
+            maestro test ${{ inputs.flows || '.maestro' }} ${{ inputs.tags && format('--include-tags {0}', inputs.tags) || '' }} --format junit --output maestro-report.xml
       - name: Upload Maestro report and screenshots
         if: always()
         uses: actions/upload-artifact@v4

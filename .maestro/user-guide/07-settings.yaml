@@ -1,0 +1,17 @@
+# Guide: Settings (profile, language, appearance, reminders, week, units, diagnostics).
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- runFlow: subflows/relaunch.yaml
+- tapOn: Settings
+- assertVisible:
+    id: settings-name
+- takeScreenshot: screenshots/settings-1-profile
+- scrollUntilVisible:
+    element:
+      id: settings-weekend
+- takeScreenshot: screenshots/settings-2-reminders
+- scrollUntilVisible:
+    element:
+      text: No errors recorded.
+- takeScreenshot: screenshots/settings-3-data

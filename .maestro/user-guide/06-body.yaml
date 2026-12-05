@@ -1,0 +1,121 @@
+# Guide: body details, the plan verdict and weigh-ins with the trend chart.
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- runFlow: subflows/relaunch.yaml
+- tapOn: Plans
+- scrollUntilVisible:
+    element:
+      id: plans-details
+- tapOn:
+    id: plans-details
+- tapOn:
+    id: details-height
+- inputText: '178'
+- tapOn:
+    id: details-weight
+- inputText: '76'
+- tapOn:
+    id: details-birth-year
+- inputText: '1994'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: Male
+- tapOn: Male
+- scrollUntilVisible:
+    element:
+      id: details-activity-light
+- tapOn:
+    id: details-activity-light
+- scrollUntilVisible:
+    element:
+      id: details-height
+    direction: UP
+- takeScreenshot: screenshots/body-1-form
+- scrollUntilVisible:
+    element:
+      id: details-save
+- tapOn:
+    id: details-save
+- scrollUntilVisible:
+    element:
+      id: details-goal
+    direction: UP
+- takeScreenshot: screenshots/body-2-verdict
+- scrollUntilVisible:
+    element:
+      id: details-edit
+- takeScreenshot: screenshots/body-3-breakdown
+# Weigh-ins: saving the form logged today. Add four earlier mornings.
+- scrollUntilVisible:
+    element:
+      id: details-log-weight
+- tapOn:
+    id: details-log-weight
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-input
+- inputText: '76.2'
+- hideKeyboard
+- takeScreenshot: screenshots/weigh-ins-1-sheet
+- tapOn:
+    id: weight-save
+- tapOn:
+    id: details-log-weight
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-input
+- inputText: '76.5'
+- hideKeyboard
+- tapOn:
+    id: weight-save
+- tapOn:
+    id: details-log-weight
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-input
+- inputText: '76.6'
+- hideKeyboard
+- tapOn:
+    id: weight-save
+- tapOn:
+    id: details-log-weight
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-date-prev
+- tapOn:
+    id: weight-input
+- inputText: '76.9'
+- hideKeyboard
+- tapOn:
+    id: weight-save
+- scrollUntilVisible:
+    element:
+      id: weight-chart
+- takeScreenshot: screenshots/weigh-ins-2-chart
+- back
+- scrollUntilVisible:
+    element:
+      id: plans-details
+- takeScreenshot: screenshots/body-4-plans-card

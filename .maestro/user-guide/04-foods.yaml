@@ -1,0 +1,102 @@
+# Guide: the food picker outside a meal: recent foods, online products,
+# barcode lookup (typed: the emulator has no camera) and a custom food.
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- runFlow: subflows/relaunch.yaml
+- scrollUntilVisible:
+    element:
+      id: today-extra-add
+- tapOn:
+    id: today-extra-add
+- assertVisible:
+    id: picker-recent-0
+- takeScreenshot: screenshots/foods-2-recent
+# Online products (Open Food Facts). Network-dependent: optional.
+- tapOn:
+    id: picker-search
+- inputText: greek yogurt
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: .*in stores.*
+    optional: true
+- tapOn:
+    text: .*in stores.*
+    optional: true
+- extendedWaitUntil:
+    visible: .*Open Food Facts contributors.*
+    timeout: 20000
+    optional: true
+- takeScreenshot: screenshots/foods-3-online
+# Barcode.
+- tapOn:
+    id: picker-scan
+- assertVisible:
+    id: scan-code
+- tapOn:
+    id: scan-code
+- inputText: '3017620422003'
+- hideKeyboard
+- tapOn:
+    id: scan-lookup
+- extendedWaitUntil:
+    visible:
+      id: picker-qty
+    timeout: 20000
+    optional: true
+- takeScreenshot: screenshots/foods-4-barcode
+- back
+- runFlow:
+    when:
+      visible:
+        id: picker-search
+    commands:
+      - back
+# Custom food from a label.
+- scrollUntilVisible:
+    element:
+      id: today-extra-add
+- tapOn:
+    id: today-extra-add
+- tapOn:
+    id: picker-create-food
+- tapOn:
+    id: food-edit-name
+- inputText: Homemade granola
+- tapOn:
+    id: food-edit-kcal
+- inputText: '470'
+- hideKeyboard
+- tapOn:
+    id: food-edit-protein
+- inputText: '12'
+- hideKeyboard
+- tapOn:
+    id: food-edit-carbs
+- inputText: '55'
+- hideKeyboard
+- tapOn:
+    id: food-edit-fat
+- inputText: '22'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: food-edit-fiber
+- tapOn:
+    id: food-edit-fiber
+- inputText: '8'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: food-edit-name
+    direction: UP
+- takeScreenshot: screenshots/foods-5-custom
+- scrollUntilVisible:
+    element:
+      id: food-edit-save
+- tapOn:
+    id: food-edit-save
+- assertVisible:
+    id: picker-search
+- back

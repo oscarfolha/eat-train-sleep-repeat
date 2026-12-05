@@ -1,0 +1,16 @@
+# In the food picker: search QUERY, pick the first result, set the amount to QTY, add it.
+appId: com.eattrainsleeprepeat.app
+---
+- tapOn:
+    id: picker-search
+- eraseText
+- inputText: ${QUERY}
+- tapOn:
+    id: picker-food-0
+- tapOn:
+    id: picker-qty
+- eraseText
+- inputText: ${QTY}
+- hideKeyboard
+- tapOn:
+    id: picker-add
