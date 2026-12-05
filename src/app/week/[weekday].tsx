@@ -44,11 +44,16 @@ function AssignDay({ weekday }: { weekday: Weekday }) {
   const [days, setDays] = useState<Set<Weekday>>(() => new Set([weekday]));
   const today = toISODate(new Date());
   const workouts = useWorkouts();
+  // Workouts are only written when the user changed them here, so applying a
+  // template to the week never wipes other days' workouts.
+  const [workoutsTouched, setWorkoutsTouched] = useState(false);
   const [workoutIds, setWorkoutIds] = useState<number[]>(
     () => getCurrentWeekWorkouts(today).get(weekday) ?? [],
   );
-  const toggleWorkout = (id: number) =>
+  const toggleWorkout = (id: number) => {
+    setWorkoutsTouched(true);
     setWorkoutIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
 
   const available = WEEKDAYS.filter((d) => weekendEnabled || !WEEKEND.includes(d));
   const toggleDay = (d: Weekday) =>
@@ -166,7 +171,8 @@ function AssignDay({ weekday }: { weekday: Weekday }) {
         testID="assign-apply"
         onPress={() => {
           assignWeekdays([...days], selected);
-          for (const d of days) setDayWorkouts(d, workoutIds, today);
+          // Regression: this ran on every Apply and overwrote other days' workouts.
+          if (workoutsTouched) for (const d of days) setDayWorkouts(d, workoutIds, today);
           router.back();
         }}
       />

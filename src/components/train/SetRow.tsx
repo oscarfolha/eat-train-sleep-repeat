@@ -2,12 +2,12 @@ import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon, IconButton, Text } from '@/components/ui';
-import { updateSet } from '@/data/sessions';
+import { Icon, IconButton, Text, TextField } from '@/components/ui';
+import { updateSetAndLater } from '@/data/sessions';
 import type { SessionSetRow } from '@/db/schema';
 import { kgToLb, lbToKg, type UnitSystem } from '@/domain/body';
 import type { Tracking } from '@/domain/types';
-import { LIMITS } from '@/domain/validation';
+import { LIMITS, parseDecimal } from '@/domain/validation';
 import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { makeStyles, radius, space, useTheme } from '@/theme';
@@ -48,18 +48,60 @@ export function SetRow({
   const t = useT();
   const f = useFormat();
   const [editing, setEditing] = useState<Field | null>(null);
+  const [draft, setDraft] = useState('');
   const done = set.completedAt !== null;
   const id = `session-set-${set.id}`;
 
+  // Changes also go to the later sets not done yet, so a weight is set once.
+  const save = updateSetAndLater.bind(null, set.id);
+  const minutesOf = (sec: number | null) => Math.round((sec ?? 0) / 60);
+
+  /** The field's value as typed: weight in the user's unit, one decimal at most. */
+  const draftOf = (field: Field) => {
+    if (field === 'weight') {
+      if (set.weightKg === null) return '';
+      const v = units === 'imperial' ? kgToLb(set.weightKg) : set.weightKg;
+      return String(Math.round(v * 10) / 10);
+    }
+    return String(field === 'reps' ? (set.reps ?? '') : minutesOf(set.durationSec));
+  };
+
+  const open = (field: Field) => {
+    if (editing === field) return setEditing(null);
+    setDraft(draftOf(field));
+    setEditing(field);
+  };
+
   const step = (direction: 1 | -1) => {
     Haptics.selectionAsync();
-    if (editing === 'weight')
-      updateSet(set.id, { weightKg: stepWeightKg(set.weightKg, direction, units) });
-    else if (editing === 'reps')
-      updateSet(set.id, { reps: clamp((set.reps ?? 0) + direction, 1, LIMITS.repsMax) });
-    else if (editing === 'minutes') {
-      const minutes = Math.round((set.durationSec ?? 0) / 60);
-      updateSet(set.id, { durationSec: clamp(minutes + direction, 1, LIMITS.minutesMax) * 60 });
+    let next = '';
+    if (editing === 'weight') {
+      const kg = stepWeightKg(set.weightKg, direction, units);
+      save({ weightKg: kg });
+      next = String(Math.round((units === 'imperial' ? kgToLb(kg) : kg) * 10) / 10);
+    } else if (editing === 'reps') {
+      const reps = clamp((set.reps ?? 0) + direction, 1, LIMITS.repsMax);
+      save({ reps });
+      next = String(reps);
+    } else if (editing === 'minutes') {
+      const minutes = clamp(minutesOf(set.durationSec) + direction, 1, LIMITS.minutesMax);
+      save({ durationSec: minutes * 60 });
+      next = String(minutes);
+    }
+    setDraft(next);
+  };
+
+  /** Save what was typed; out-of-range or unreadable input is ignored. */
+  const commit = () => {
+    const n = parseDecimal(draft);
+    if (n === null) return setDraft(editing ? draftOf(editing) : '');
+    if (editing === 'weight') {
+      const kg = units === 'imperial' ? lbToKg(n) : n;
+      if (kg <= LIMITS.weightKgMax) save({ weightKg: Math.round(kg * 100) / 100 });
+    } else if (editing === 'reps') {
+      if (Number.isInteger(n) && n >= 1 && n <= LIMITS.repsMax) save({ reps: n });
+    } else if (editing === 'minutes') {
+      if (Number.isInteger(n) && n >= 1 && n <= LIMITS.minutesMax) save({ durationSec: n * 60 });
     }
   };
 
@@ -68,7 +110,7 @@ export function SetRow({
       testID={`${id}-${field}`}
       accessibilityRole="button"
       accessibilityState={{ expanded: editing === field }}
-      onPress={() => setEditing(editing === field ? null : field)}
+      onPress={() => open(field)}
       style={[s.value, editing === field && s.valueActive]}>
       <Text variant="bodyStrong" style={s.number}>
         {label}
@@ -117,13 +159,27 @@ export function SetRow({
             onPress={() => step(-1)}
             testID={`${id}-minus`}
           />
-          <Text variant="caption" tone="muted">
-            {editing === 'weight'
-              ? units === 'metric'
-                ? `± ${KG_STEP} kg`
-                : `± ${LB_STEP} lb`
-              : '± 1'}
-          </Text>
+          <View style={s.input}>
+            <TextField
+              testID={`${id}-input`}
+              value={draft}
+              onChangeText={setDraft}
+              onSubmitEditing={commit}
+              onBlur={commit}
+              keyboardType={editing === 'weight' ? 'decimal-pad' : 'number-pad'}
+              selectTextOnFocus
+              accessibilityLabel={t(`session.input.${editing}`)}
+              suffix={
+                editing === 'weight'
+                  ? units === 'imperial'
+                    ? 'lb'
+                    : 'kg'
+                  : editing === 'reps'
+                    ? t('session.repsUnit')
+                    : 'min'
+              }
+            />
+          </View>
           <IconButton
             icon="add"
             label={t('session.increase')}
@@ -162,6 +218,7 @@ const useStyles = makeStyles((c) =>
       justifyContent: 'center',
     },
     checkDone: { backgroundColor: c.accent, borderColor: c.accent },
+    input: { width: 140 },
     stepper: {
       flexDirection: 'row',
       alignItems: 'center',

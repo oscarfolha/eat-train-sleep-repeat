@@ -5,14 +5,14 @@ import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExerciseImage } from '@/components/train/ExerciseImage';
-import { equipmentLabel } from '@/components/train/labels';
+import { EQUIPMENT_KEYS, equipmentLabel } from '@/components/train/labels';
 import { Chip, Icon, IconButton, Text } from '@/components/ui';
 import { searchExercises } from '@/data/exercises';
 import { addSessionExercise, swapSessionExercise } from '@/data/sessions';
 import { addWorkoutExercise } from '@/data/workouts';
 import { useLiveQuery } from '@/db/live';
 import type { ExerciseRow } from '@/db/schema';
-import { EXERCISE_CATEGORIES, type ExerciseCategory } from '@/domain/types';
+import { EXERCISE_CATEGORIES, type ExerciseCategory, MUSCLES, type Muscle } from '@/domain/types';
 import { localizedFoodName, useT } from '@/i18n';
 import { useSettings } from '@/stores/settings';
 import { fonts, makeStyles, radius, space, useTheme } from '@/theme';
@@ -56,11 +56,18 @@ export default function ExercisePicker() {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ExerciseCategory | null>(null);
+  const [muscle, setMuscle] = useState<Muscle | null>(null);
+  const [equipment, setEquipment] = useState<string | null>(null);
   const deferredQuery = useDeferredValue(query);
   const results = useLiveQuery(
-    () => searchExercises(deferredQuery, category ? { category } : {}),
+    () =>
+      searchExercises(deferredQuery, {
+        ...(category ? { category } : {}),
+        ...(muscle ? { muscle } : {}),
+        ...(equipment ? { equipment } : {}),
+      }),
     ['exercises'],
-    [deferredQuery, category],
+    [deferredQuery, category, muscle, equipment],
   );
 
   const pick = (exercise: ExerciseRow) => {
@@ -137,6 +144,38 @@ export default function ExercisePicker() {
             selected={category === cat}
             onPress={() => setCategory(category === cat ? null : cat)}
             testID={`exercise-picker-filter-${cat}`}
+          />
+        ))}
+      </ScrollView>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        style={s.filtersScroll}
+        contentContainerStyle={s.subFilters}>
+        {MUSCLES.map((m) => (
+          <Chip
+            key={m}
+            label={t(`muscle.${m}`)}
+            selected={muscle === m}
+            onPress={() => setMuscle(muscle === m ? null : m)}
+            testID={`exercise-picker-muscle-${m}`}
+          />
+        ))}
+      </ScrollView>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        style={s.filtersScroll}
+        contentContainerStyle={s.subFilters}>
+        {EQUIPMENT_KEYS.map((key) => (
+          <Chip
+            key={key}
+            label={equipmentLabel(t, key) ?? key}
+            selected={equipment === key}
+            onPress={() => setEquipment(equipment === key ? null : key)}
+            testID={`exercise-picker-equipment-${key}`}
           />
         ))}
       </ScrollView>
@@ -232,6 +271,7 @@ const useStyles = makeStyles((c) =>
     searchInput: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, color: c.text },
     filtersScroll: { flexGrow: 0 },
     filters: { gap: space.sm, paddingHorizontal: space.xl, paddingVertical: space.md },
+    subFilters: { gap: space.sm, paddingHorizontal: space.xl, paddingBottom: space.md },
     create: {
       flexDirection: 'row',
       alignItems: 'center',

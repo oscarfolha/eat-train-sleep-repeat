@@ -54,6 +54,29 @@ describe('Exercise picker', () => {
     expect(screen.getByText('Rowing machine')).toBeTruthy();
   });
 
+  it('filters by muscle', async () => {
+    makeExercise({ name: 'Bench press', primaryMuscles: ['chest'] });
+    makeExercise({ name: 'Squat', category: 'legs', primaryMuscles: ['quadriceps'] });
+    await renderRouter(routes, { initialUrl: '/exercise/picker' });
+    await fireEvent.press(screen.getByTestId('exercise-picker-muscle-quadriceps'));
+    await waitFor(() => expect(screen.queryByText('Bench press')).toBeNull());
+    expect(screen.getByText('Squat')).toBeTruthy();
+    // Pressing the selected chip again clears the filter.
+    await fireEvent.press(screen.getByTestId('exercise-picker-muscle-quadriceps'));
+    await waitFor(() => expect(screen.getByText('Bench press')).toBeTruthy());
+  });
+
+  it('filters by equipment', async () => {
+    await seedIfNeeded();
+    await renderRouter(routes, { initialUrl: '/exercise/picker' });
+    await fireEvent.changeText(screen.getByTestId('exercise-picker-search'), 'sumo high pull');
+    await waitFor(() => expect(screen.getByText('Kettlebell sumo high pull')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('exercise-picker-equipment-barbell'));
+    await waitFor(() => expect(screen.queryByText('Kettlebell sumo high pull')).toBeNull());
+    await fireEvent.press(screen.getByTestId('exercise-picker-equipment-kettlebell'));
+    await waitFor(() => expect(screen.getByText('Kettlebell sumo high pull')).toBeTruthy());
+  });
+
   it('adds the picked exercise to a workout', async () => {
     const workoutId = makeWorkout('Push');
     const bench = makeExercise({ name: 'Bench press' });

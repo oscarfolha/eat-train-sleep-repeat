@@ -3,7 +3,7 @@
  * editing or deleting a workout never rewrites history. Nothing here writes
  * to `workouts` or `workout_exercises`.
  */
-import { and, asc, desc, eq, inArray, isNotNull, max } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, max } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import {
@@ -151,22 +151,26 @@ function createFromWorkout(
   return sessionId;
 }
 
+function openSessionId(date: string, workoutId: number): number | undefined {
+  return db
+    .select({ id: workoutSessions.id })
+    .from(workoutSessions)
+    .where(
+      and(
+        eq(workoutSessions.date, date),
+        eq(workoutSessions.workoutId, workoutId),
+        eq(workoutSessions.status, 'in_progress'),
+      ),
+    )
+    .get()?.id;
+}
+
 /** Start (or resume today's unfinished) session; `null` starts an empty workout. */
 export function startSession(date: string, workoutId: number | null): number {
   return db.transaction(() => {
     if (workoutId !== null) {
-      const open = db
-        .select({ id: workoutSessions.id })
-        .from(workoutSessions)
-        .where(
-          and(
-            eq(workoutSessions.date, date),
-            eq(workoutSessions.workoutId, workoutId),
-            eq(workoutSessions.status, 'in_progress'),
-          ),
-        )
-        .get();
-      if (open) return open.id;
+      const open = openSessionId(date, workoutId);
+      if (open !== undefined) return open;
     }
     return createFromWorkout(date, workoutId, 'in_progress', false);
   });
@@ -175,14 +179,36 @@ export function startSession(date: string, workoutId: number | null): number {
 /** The one-tap "done" check: the plan as done, with calories when a body is known. */
 export function quickDone(date: string, workoutId: number, body: BurnBody | null): number {
   return db.transaction(() => {
+    // Regression: this always created a new session, so sets already logged in
+    // an open session never counted. Finish that session instead.
+    const open = openSessionId(date, workoutId);
+    if (open !== undefined) {
+      markFinished(open, body);
+      return open;
+    }
     const id = createFromWorkout(date, workoutId, 'done', true);
+    db.update(workoutSessions).set({ quickDone: true }).where(eq(workoutSessions.id, id)).run();
     storeKcal(id, body);
     return id;
   });
 }
 
+/**
+ * Undo "done". A one-tap session is deleted; a session logged set by set is
+ * reopened with its sets kept, so a stray tap never loses a workout.
+ */
 export function undoDone(sessionId: number): void {
-  db.delete(workoutSessions).where(eq(workoutSessions.id, sessionId)).run();
+  const row = db.select().from(workoutSessions).where(eq(workoutSessions.id, sessionId)).get();
+  if (!row) return;
+  if (row.quickDone) {
+    db.delete(workoutSessions).where(eq(workoutSessions.id, sessionId)).run();
+    return;
+  }
+  // Regression: this hard-deleted logged sessions with all their sets.
+  db.update(workoutSessions)
+    .set({ status: 'in_progress', completedAt: null, kcal: null })
+    .where(eq(workoutSessions.id, sessionId))
+    .run();
 }
 
 export function skipWorkout(date: string, workoutId: number): void {
@@ -208,6 +234,31 @@ export function updateSet(
   patch: { reps?: number | null; weightKg?: number | null; durationSec?: number | null },
 ): void {
   db.update(sessionSets).set(patch).where(eq(sessionSets.id, setId)).run();
+}
+
+/**
+ * Change a set and the later sets of the same exercise that are not done yet,
+ * so a new weight is typed once, not once per set.
+ */
+export function updateSetAndLater(
+  setId: number,
+  patch: { reps?: number | null; weightKg?: number | null; durationSec?: number | null },
+): void {
+  db.transaction(() => {
+    const row = db.select().from(sessionSets).where(eq(sessionSets.id, setId)).get();
+    if (!row) return;
+    db.update(sessionSets).set(patch).where(eq(sessionSets.id, setId)).run();
+    db.update(sessionSets)
+      .set(patch)
+      .where(
+        and(
+          eq(sessionSets.sessionExerciseId, row.sessionExerciseId),
+          gt(sessionSets.setIndex, row.setIndex),
+          isNull(sessionSets.completedAt),
+        ),
+      )
+      .run();
+  });
 }
 
 /** A new set copying the last one's values. */
@@ -325,13 +376,15 @@ function storeKcal(sessionId: number, body: BurnBody | null): void {
 }
 
 export function finishSession(sessionId: number, body: BurnBody | null): void {
-  db.transaction(() => {
-    db.update(workoutSessions)
-      .set({ status: 'done', completedAt: new Date() })
-      .where(eq(workoutSessions.id, sessionId))
-      .run();
-    storeKcal(sessionId, body);
-  });
+  db.transaction(() => markFinished(sessionId, body));
+}
+
+function markFinished(sessionId: number, body: BurnBody | null): void {
+  db.update(workoutSessions)
+    .set({ status: 'done', completedAt: new Date() })
+    .where(eq(workoutSessions.id, sessionId))
+    .run();
+  storeKcal(sessionId, body);
 }
 
 export function getSession(id: number): SessionDetail | undefined {

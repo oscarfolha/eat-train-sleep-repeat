@@ -566,4 +566,10 @@ export const es: Dictionary = {
     'Han pasado 2 semanas. Registra tu peso para que tus calorías sigan siendo correctas.',
   'settings.checkIn': 'Recordatorio de pesaje',
   'settings.checkInHint': 'Tras 14 días sin pesarte, a las 9:00',
+
+  // Typed set values
+  'session.input.weight': 'Peso',
+  'session.input.reps': 'Repeticiones',
+  'session.input.minutes': 'Minutos',
+  'session.repsUnit': 'reps',
 };

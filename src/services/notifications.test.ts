@@ -189,7 +189,7 @@ describe('check-in reminder', () => {
 
   it('schedules a weigh-in reminder 14 days after the last one and reserves its slot', async () => {
     useSettings.setState({ bodyProfile: profile, checkInReminder: true });
-    logWeighIn(daysAgo(20), 80);
+    logWeighIn(daysAgo(10), 80);
     const { templateId } = makeMealWithFood({ time: '23:50' });
     for (let i = 1; i < 10; i++) makeMealWithFood({ templateId, time: `23:5${i}` });
     await sync();
@@ -202,7 +202,7 @@ describe('check-in reminder', () => {
 
   it('is idempotent and cancels the reminder when turned off', async () => {
     useSettings.setState({ bodyProfile: profile, checkInReminder: true });
-    logWeighIn(daysAgo(20), 80);
+    logWeighIn(daysAgo(10), 80);
     await sync();
     Notifications.scheduleNotificationAsync.mockClear();
     await sync();
@@ -214,6 +214,7 @@ describe('check-in reminder', () => {
 
   it('is cancelled with the other reminders', async () => {
     useSettings.setState({ bodyProfile: profile, checkInReminder: true });
+    logWeighIn(daysAgo(10), 80);
     await sync();
     expect(ids().some((id) => id.startsWith('checkin-'))).toBe(true);
     useSettings.setState({ remindersEnabled: false });
@@ -223,6 +224,7 @@ describe('check-in reminder', () => {
 
   it('replaces our notifications whose stored data is unreadable', async () => {
     useSettings.setState({ bodyProfile: profile, checkInReminder: true });
+    logWeighIn(daysAgo(10), 80);
     const today = toISODate(new Date());
     mockOs.scheduled.set('meal-stale', { identifier: 'meal-stale', content: { data: null } });
     mockOs.scheduled.set(`checkin-${today}`, {

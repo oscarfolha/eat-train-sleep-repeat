@@ -565,4 +565,10 @@ export const pt: Dictionary = {
   'notif.checkInBody': 'Já passaram 2 semanas. Regista o teu peso para manter as calorias certas.',
   'settings.checkIn': 'Lembrete de pesagem',
   'settings.checkInHint': 'Após 14 dias sem pesagem, às 9:00',
+
+  // Typed set values
+  'session.input.weight': 'Peso',
+  'session.input.reps': 'Repetições',
+  'session.input.minutes': 'Minutos',
+  'session.repsUnit': 'reps',
 };

@@ -42,7 +42,7 @@ To delete a workout, open it and tap **Delete workout**. Workouts you already di
 
 ## The exercise library
 
-The library has about 1,000 gym and cardio exercises in all five languages. Search by name, or filter by category. Each row shows the category and the equipment; your own exercises are marked **Mine**.
+The library has about 1,000 gym and cardio exercises in all five languages. Search by name, or filter by category, muscle and equipment (tap a chip again to clear it). Each row shows the category and the equipment; your own exercises are marked **Mine**.
 
 Tap the **(i)** next to an exercise to see its photos (where available), the muscles it works, the equipment and how to do it. Exercises without photos show a muscle map: the main muscles in the accent colour, the ones that also work in a lighter shade.
 
@@ -70,7 +70,7 @@ Changing which days a workout is on only affects today and later. Past days keep
 Tap **Start** on a workout (on **Train** or **Today**). Each set starts with what you did last time, or with the workout's plan the first time.
 
 1. Do a set, then tick its circle. The rest timer starts.
-2. To change the weight, reps or minutes, tap the number and use **−** and **+**. Weight goes up in steps of 2.5 kg (or 5 lb).
+2. To change the weight, reps or minutes, tap the number and type the value, or use **−** and **+** (weight steps 2.5 kg or 5 lb). A new value also fills the later sets of that exercise you have not ticked yet.
 3. **Add set** adds one more set to an exercise.
 4. When you're done, tap **Finish workout**.
 

@@ -571,4 +571,10 @@ export const fr: Dictionary = {
   'notif.checkInBody': 'Cela fait 2 semaines. Notez votre poids pour garder des calories justes.',
   'settings.checkIn': 'Rappel de pesée',
   'settings.checkInHint': 'Après 14 jours sans pesée, à 9 h',
+
+  // Typed set values
+  'session.input.weight': 'Poids',
+  'session.input.reps': 'Répétitions',
+  'session.input.minutes': 'Minutes',
+  'session.repsUnit': 'reps',
 };

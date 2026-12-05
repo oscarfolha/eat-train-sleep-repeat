@@ -50,6 +50,13 @@
       "when": 1796480272599,
       "tag": "0006_needy_talon",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796501788589,
+      "tag": "0007_fuzzy_firestar",
+      "breakpoints": true
     }
   ]
 }

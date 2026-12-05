@@ -7,6 +7,7 @@ import {
   addWorkoutExercise,
   getWorkout,
   getWorkouts,
+  getCurrentWeekWorkouts,
   setDayWorkouts,
   updateWorkoutExercise,
 } from '@/data/workouts';
@@ -285,6 +286,31 @@ describe('Workout editor items', () => {
     await fireEvent.press(screen.getByTestId('assign-apply'));
     await renderRouter(routes, { initialUrl: '/week' });
     expect(screen.queryByTestId('week-day-1-workouts')).toBeNull();
+  });
+
+  // Regression: Apply wrote the opened day's workouts to every selected day,
+  // even when only the meal template was meant to change.
+  it("keeps the other days' workouts when only the template is applied to the week", async () => {
+    const today = toISODate(new Date());
+    const push = makeWorkout('Push');
+    const legs = makeWorkout('Legs');
+    setDayWorkouts(0, [push], today);
+    setDayWorkouts(1, [legs], today);
+    await renderRouter(routes, { initialUrl: '/week/0' });
+    await fireEvent.press(screen.getByTestId('assign-every-day'));
+    await fireEvent.press(screen.getByTestId('assign-apply'));
+    expect(getCurrentWeekWorkouts(today).get(1)).toEqual([legs]);
+    expect(getCurrentWeekWorkouts(today).get(0)).toEqual([push]);
+  });
+
+  it('applies a changed workout choice to every selected day', async () => {
+    const today = toISODate(new Date());
+    const push = makeWorkout('Push');
+    await renderRouter(routes, { initialUrl: '/week/0' });
+    await fireEvent.press(screen.getByTestId(`assign-workout-${push}`));
+    await fireEvent.press(screen.getByTestId('assign-every-day'));
+    await fireEvent.press(screen.getByTestId('assign-apply'));
+    expect(getCurrentWeekWorkouts(today).get(3)).toEqual([push]);
   });
 });
 

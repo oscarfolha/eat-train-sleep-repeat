@@ -572,6 +572,12 @@ export const en = {
   'notif.checkInBody': 'It’s been 2 weeks. Log your weight to keep your calorie numbers right.',
   'settings.checkIn': 'Weigh-in reminder',
   'settings.checkInHint': 'After 14 days without a weigh-in, at 9:00',
+
+  // Typed set values
+  'session.input.weight': 'Weight',
+  'session.input.reps': 'Reps',
+  'session.input.minutes': 'Minutes',
+  'session.repsUnit': 'reps',
 } as const;
 
 export type TranslationKey = keyof typeof en;

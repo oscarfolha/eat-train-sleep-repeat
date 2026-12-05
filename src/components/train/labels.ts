@@ -1,6 +1,6 @@
 import type { TFunction } from '@/i18n';
 
-const EQUIPMENT_KEYS = [
+export const EQUIPMENT_KEYS = [
   'kettlebell',
   'dumbbell',
   'barbell',

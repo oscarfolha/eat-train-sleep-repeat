@@ -98,11 +98,65 @@ describe('Session', () => {
     await openSession(id);
     const [first, second] = bench.sets;
     expect(screen.getAllByText('220.5 lb')).toHaveLength(2);
-    await fireEvent.press(screen.getByTestId(`session-set-${first.id}-weight`));
-    await fireEvent.press(screen.getByTestId(`session-set-${first.id}-plus`));
+    // Step the last set: earlier sets are never touched, so they stay exact.
+    await fireEvent.press(screen.getByTestId(`session-set-${second.id}-weight`));
+    await fireEvent.press(screen.getByTestId(`session-set-${second.id}-plus`));
     const sets = getSession(id)!.exercises[0].sets;
-    expect(sets[0].weightKg).toBeCloseTo(102.27, 2);
-    expect(sets.find((x) => x.id === second.id)!.weightKg).toBe(100);
+    expect(sets[1].weightKg).toBeCloseTo(102.27, 2);
+    expect(sets.find((x) => x.id === first.id)!.weightKg).toBe(100);
+  });
+
+  it('types a weight, which carries to the later sets not done yet', async () => {
+    const { id, bench } = pushSession();
+    await openSession(id);
+    const [first] = bench.sets;
+    await fireEvent.press(screen.getByTestId(`session-set-${first.id}-weight`));
+    await fireEvent.changeText(screen.getByTestId(`session-set-${first.id}-input`), '62,5');
+    await fireEvent(screen.getByTestId(`session-set-${first.id}-input`), 'submitEditing');
+    expect(getSession(id)!.exercises[0].sets.map((x) => x.weightKg)).toEqual([62.5, 62.5]);
+  });
+
+  it('types reps in pounds mode and ignores invalid input', async () => {
+    useSettings.getState().update({ unitSystem: 'imperial' });
+    const { id, bench } = pushSession();
+    await openSession(id);
+    const [first] = bench.sets;
+    await fireEvent.press(screen.getByTestId(`session-set-${first.id}-weight`));
+    await fireEvent.changeText(screen.getByTestId(`session-set-${first.id}-input`), '135');
+    await fireEvent(screen.getByTestId(`session-set-${first.id}-input`), 'blur');
+    expect(getSession(id)!.exercises[0].sets[0].weightKg).toBeCloseTo(61.23, 2);
+    await fireEvent.press(screen.getByTestId(`session-set-${first.id}-reps`));
+    await fireEvent.changeText(screen.getByTestId(`session-set-${first.id}-input`), '0');
+    await fireEvent(screen.getByTestId(`session-set-${first.id}-input`), 'submitEditing');
+    expect(getSession(id)!.exercises[0].sets[0].reps).toBe(5);
+    await fireEvent.changeText(screen.getByTestId(`session-set-${first.id}-input`), '8');
+    await fireEvent(screen.getByTestId(`session-set-${first.id}-input`), 'submitEditing');
+    expect(getSession(id)!.exercises[0].sets.map((x) => x.reps)).toEqual([8, 8]);
+  });
+
+  it('types minutes, resets unreadable text and closes an open field', async () => {
+    const { id, bench, bike } = pushSession();
+    await openSession(id);
+    const bikeSet = bike.sets[0];
+    const input = () => screen.getByTestId(`session-set-${bikeSet.id}-input`);
+    await fireEvent.press(screen.getByTestId(`session-set-${bikeSet.id}-minutes`));
+    await fireEvent.changeText(input(), 'abc');
+    await fireEvent(input(), 'submitEditing');
+    expect(input().props.value).toBe('20');
+    await fireEvent.changeText(input(), '45');
+    await fireEvent(input(), 'submitEditing');
+    expect(getSession(id)!.exercises[1].sets[0].durationSec).toBe(45 * 60);
+    await fireEvent.changeText(input(), '9999');
+    await fireEvent(input(), 'submitEditing');
+    expect(getSession(id)!.exercises[1].sets[0].durationSec).toBe(45 * 60);
+    await fireEvent.press(screen.getByTestId(`session-set-${bikeSet.id}-minutes`));
+    expect(screen.queryByTestId(`session-set-${bikeSet.id}-input`)).toBeNull();
+    // A weight above the limit is ignored too.
+    const benchSet = bench.sets[0];
+    await fireEvent.press(screen.getByTestId(`session-set-${benchSet.id}-weight`));
+    await fireEvent.changeText(screen.getByTestId(`session-set-${benchSet.id}-input`), '5000');
+    await fireEvent(screen.getByTestId(`session-set-${benchSet.id}-input`), 'submitEditing');
+    expect(getSession(id)!.exercises[0].sets[0].weightKg).toBe(100);
   });
 
   it('steps reps and minutes within limits', async () => {

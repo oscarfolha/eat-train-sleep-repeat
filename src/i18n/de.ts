@@ -572,4 +572,10 @@ export const de: Dictionary = {
   'notif.checkInBody': 'Zwei Wochen sind um. Trag dein Gewicht ein, damit deine Kalorien stimmen.',
   'settings.checkIn': 'Wiege-Erinnerung',
   'settings.checkInHint': 'Nach 14 Tagen ohne Wiegen, um 9:00',
+
+  // Typed set values
+  'session.input.weight': 'Gewicht',
+  'session.input.reps': 'Wiederholungen',
+  'session.input.minutes': 'Minuten',
+  'session.repsUnit': 'Wdh.',
 };

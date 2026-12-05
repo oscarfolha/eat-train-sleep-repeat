@@ -95,23 +95,27 @@ export interface ScheduledCheckIn {
   date: string;
 }
 
+/** Anchor of the check-in cycle when there is no weigh-in yet (a Monday). */
+const CHECKIN_EPOCH = '2026-01-05';
+
 /**
- * "Time to update your weight" reminders: 14 days after the last weigh-in
- * (today if there's a profile but no weigh-in yet), at 09:00, then every
- * 14 days, inside the same rolling window as meal reminders.
+ * "Time to update your weight" reminders at 09:00: 14 days after the last
+ * weigh-in, then every 14 days while none is logged. With a profile but no
+ * weigh-in yet, on a fixed 14-day cycle. Dates are stable across syncs, so an
+ * overdue check-in does not turn into a daily nag.
  */
 export function buildCheckInSchedule(input: CheckInInput): ScheduledCheckIn[] {
   const { now, lastWeighInDate, hasProfile, enabled } = input;
   if (!enabled) return [];
-  const today = fromISODate(toISODate(now));
-  let due: Date;
-  if (lastWeighInDate) due = addDays(fromISODate(lastWeighInDate), CHECKIN_INTERVAL_DAYS);
-  else if (hasProfile) due = today;
+  let day: Date;
+  if (lastWeighInDate) day = addDays(fromISODate(lastWeighInDate), CHECKIN_INTERVAL_DAYS);
+  else if (hasProfile) day = fromISODate(CHECKIN_EPOCH);
   else return [];
 
-  const end = addDays(today, input.days ?? REMINDER_WINDOW_DAYS);
-  let day = due < today ? today : due;
-  if (atTime(day, CHECKIN_TIME).getTime() <= now.getTime()) day = addDays(day, 1);
+  const end = addDays(fromISODate(toISODate(now)), input.days ?? REMINDER_WINDOW_DAYS);
+  while (atTime(day, CHECKIN_TIME).getTime() <= now.getTime()) {
+    day = addDays(day, CHECKIN_INTERVAL_DAYS);
+  }
 
   const out: ScheduledCheckIn[] = [];
   for (; day < end; day = addDays(day, CHECKIN_INTERVAL_DAYS)) {

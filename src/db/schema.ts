@@ -343,6 +343,8 @@ export const workoutSessions = sqliteTable(
       .$defaultFn(() => new Date()),
     completedAt: integer('completed_at', { mode: 'timestamp_ms' }),
     kcal: real('kcal'),
+    /** Marked done in one tap from the plan (no sets logged by hand). Undo deletes it. */
+    quickDone: integer('quick_done', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [
     index('workout_sessions_date_idx').on(t.date),

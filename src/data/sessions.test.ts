@@ -21,6 +21,7 @@ import {
   toggleSet,
   undoDone,
   updateSet,
+  updateSetAndLater,
 } from './sessions';
 import {
   addWorkoutExercise,
@@ -116,6 +117,67 @@ describe('sessions', () => {
 
     undoDone(id);
     expect(getDayStatus(TODAY).doneIds).toEqual([]);
+  });
+
+  it('carries a changed value to the later sets not done yet', () => {
+    const { workoutId } = pushWorkout();
+    const id = startSession(TODAY, workoutId);
+    const ex = getSession(id)!.exercises[0];
+    // Three sets: tick the last one, then change the first.
+    const extra = addSet(ex.id);
+    toggleSet(extra);
+    const [first, second] = getSession(id)!.exercises[0].sets;
+    updateSetAndLater(first.id, { weightKg: 60 });
+    const sets = getSession(id)!.exercises[0].sets;
+    expect(sets.map((x) => x.weightKg)).toEqual([60, 60, sets[2].weightKg]);
+    expect(sets[2].weightKg).not.toBe(60);
+    // Changing a later set never touches earlier ones.
+    updateSetAndLater(second.id, { reps: 3 });
+    expect(getSession(id)!.exercises[0].sets[0].reps).not.toBe(3);
+  });
+
+  it('ignores unknown ids for undo and set carry-over', () => {
+    expect(() => undoDone(999)).not.toThrow();
+    expect(() => updateSetAndLater(999, { reps: 5 })).not.toThrow();
+  });
+
+  it('undo deletes a quick-done session entirely', () => {
+    const { workoutId } = pushWorkout();
+    const id = quickDone(TODAY, workoutId, body);
+    undoDone(id);
+    expect(getSession(id)).toBeUndefined();
+  });
+
+  // Regression: undo hard-deleted a session logged set by set, losing every set.
+  it('undo reopens a logged session and keeps its sets', () => {
+    const { workoutId } = pushWorkout();
+    const id = startSession(TODAY, workoutId);
+    const set = getSession(id)!.exercises[0].sets[0];
+    updateSet(set.id, { weightKg: 105 });
+    toggleSet(set.id);
+    finishSession(id, body);
+    undoDone(id);
+    const s = getSession(id)!;
+    expect(s).toMatchObject({ status: 'in_progress', completedAt: null, kcal: null });
+    expect(s.exercises[0].sets[0]).toMatchObject({ weightKg: 105 });
+    expect(s.exercises[0].sets[0].completedAt).not.toBeNull();
+    expect(getDayStatus(TODAY).doneIds).toEqual([]);
+  });
+
+  // Regression: ticking done while a session was open created a second session
+  // from the plan, and the logged sets never counted.
+  it('quick-done finishes the open session instead of adding another', () => {
+    const { workoutId } = pushWorkout();
+    const open = startSession(TODAY, workoutId);
+    const set = getSession(open)!.exercises[0].sets[0];
+    updateSet(set.id, { weightKg: 110 });
+    toggleSet(set.id);
+    expect(quickDone(TODAY, workoutId, body)).toBe(open);
+    expect(getSessionsOn(TODAY)).toHaveLength(1);
+    const s = getSession(open)!;
+    expect(s.status).toBe('done');
+    expect(s.kcal).toBeGreaterThan(0);
+    expect(s.exercises[0].sets[0].weightKg).toBe(110);
   });
 
   it('stores no calories without a body profile', () => {
