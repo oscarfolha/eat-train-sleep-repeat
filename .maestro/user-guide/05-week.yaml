@@ -41,7 +41,6 @@ tags: [user-guide]
 - back
 - assertVisible:
     id: plans-template-1
-- takeScreenshot: screenshots/plans-1-list
 # Week: rest on Saturday and Sunday.
 - tapOn: Week
 - tapOn:
@@ -56,3 +55,7 @@ tags: [user-guide]
 - assertVisible:
     id: week-day-6
 - takeScreenshot: screenshots/week-1-overview
+- tapOn: Plans
+- assertVisible:
+    id: plans-template-1
+- takeScreenshot: screenshots/plans-1-list

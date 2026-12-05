@@ -20,16 +20,12 @@ tags: [user-guide]
 - runFlow:
     file: subflows/add-food.yaml
     env: { QUERY: oats, QTY: '80' }
-- runFlow:
-    file: subflows/add-food.yaml
-    env: { QUERY: milk semi, QTY: '300' }
-- runFlow:
-    file: subflows/add-food.yaml
-    env: { QUERY: blueberries, QTY: '100' }
-# Version B starts as a copy of A; it adds eggs.
+# Version B starts as a copy of A (the oats) and adds eggs. Add it while the
+# meal is short: lower down, the floating Add food button covers the link.
 - scrollUntilVisible:
     element:
       id: meal-add-version
+    centerElement: true
 - tapOn:
     id: meal-add-version
 - assertVisible:
@@ -42,6 +38,19 @@ tags: [user-guide]
 - runFlow:
     file: subflows/add-food.yaml
     env: { QUERY: egg large, QTY: '2' }
+# Back to version A (the planned one) for milk and blueberries.
+- scrollUntilVisible:
+    element:
+      id: meal-version-0
+    direction: UP
+- tapOn:
+    id: meal-version-0
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: milk semi, QTY: '300' }
+- runFlow:
+    file: subflows/add-food.yaml
+    env: { QUERY: blueberries, QTY: '100' }
 - scrollUntilVisible:
     element:
       id: meal-version-1
@@ -64,6 +73,7 @@ tags: [user-guide]
 - scrollUntilVisible:
     element:
       id: meal-group-1-alternative
+    centerElement: true
 - tapOn:
     id: meal-group-1-alternative
 - runFlow:

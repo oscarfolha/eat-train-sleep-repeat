@@ -29,20 +29,32 @@ tags: [user-guide]
       notVisible: Today
     commands:
       - back
-# A real reminder: a meal due in about 3 minutes.
+# A real reminder: a meal due in about 4 minutes.
 - tapOn: Today
 - tapOn:
     id: today-template
 - tapOn:
     id: template-add-meal
-- runScript: subflows/in-three-minutes.js
+- runScript: subflows/in-four-minutes.js
 - tapOn: 'Time: .*'
 - tapOn:
     id: android:id/toggle_mode
+# The dialog is 12- or 24-hour depending on the locale: AM/PM only in 12-hour.
 - tapOn:
     id: android:id/input_hour
 - eraseText
-- inputText: ${output.hour}
+- runFlow:
+    when:
+      visible:
+        id: android:id/am_pm_spinner
+    commands:
+      - inputText: ${output.hour12}
+- runFlow:
+    when:
+      notVisible:
+        id: android:id/am_pm_spinner
+    commands:
+      - inputText: ${output.hour24}
 - tapOn:
     id: android:id/input_minute
 - eraseText
