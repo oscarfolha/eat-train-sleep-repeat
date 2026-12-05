@@ -528,4 +528,12 @@ export const pt: Dictionary = {
   'session.restSkip': 'Saltar descanso',
   'session.restPlus': '+15 s',
   'session.doneBadge': 'Terminado',
+
+  // Training on Today
+  'today.training': 'Treino',
+  'today.burned': 'Queimadas ≈ {energy}',
+  'train.kcalEstimate': '≈ {energy}',
+  'train.resume': 'Retomar',
+  'train.offPlan': 'Fora do plano',
+  'train.inProgress': 'Em curso',
 };

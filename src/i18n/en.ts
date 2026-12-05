@@ -535,6 +535,14 @@ export const en = {
   'session.restSkip': 'Skip rest',
   'session.restPlus': '+15 s',
   'session.doneBadge': 'Finished',
+
+  // Training on Today
+  'today.training': 'Training',
+  'today.burned': 'Burned ≈ {energy}',
+  'train.kcalEstimate': '≈ {energy}',
+  'train.resume': 'Resume',
+  'train.offPlan': 'Off-plan',
+  'train.inProgress': 'In progress',
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -13,10 +13,13 @@ export function MacroSummary({
   eaten,
   planned,
   footer,
+  burnedKcal,
 }: {
   eaten: Macros;
   planned: Macros;
   footer?: string;
+  /** Calories burned by today's training; hidden when null or absent. */
+  burnedKcal?: number | null;
 }) {
   const c = useTheme();
   const s = useStyles();
@@ -70,6 +73,11 @@ export function MacroSummary({
           {footer ? (
             <Text variant="bodyStrong" tone="accent">
               {footer}
+            </Text>
+          ) : null}
+          {burnedKcal ? (
+            <Text variant="caption" tone="muted" testID="today-burned">
+              {t('today.burned', { energy: f.energy(burnedKcal) })}
             </Text>
           ) : null}
         </View>

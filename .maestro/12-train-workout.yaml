@@ -92,3 +92,10 @@ tags: [train, smoke]
     id: session-finish
 - assertVisible:
     id: train-add-workout
+# Today lists the training under the meals.
+- tapOn: Today
+- scrollUntilVisible:
+    element:
+      id: today-training
+- assertVisible:
+    id: today-workout-.*-check

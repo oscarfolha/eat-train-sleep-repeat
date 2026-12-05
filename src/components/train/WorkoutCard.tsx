@@ -2,28 +2,26 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Icon, Text } from '@/components/ui';
 import type { WorkoutWithItems } from '@/data/workouts';
-import { plannedMinutes } from '@/domain/training';
+import { plannedMinutes, type PlannedItem } from '@/domain/training';
 import type { Weekday } from '@/domain/types';
 import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { makeStyles, radius, space, useTheme } from '@/theme';
 
+/** A workout's exercises as the calorie and duration estimates take them. */
+export function plannedItems(workout: WorkoutWithItems): PlannedItem[] {
+  return workout.items.map((i) => ({
+    tracking: i.exercise.tracking,
+    met: i.exercise.met,
+    sets: i.sets,
+    restSec: i.restSec,
+    durationSec: i.durationSec,
+  }));
+}
+
 /** Planned minutes of a whole workout, rounded for display. */
 export function workoutMinutes(workout: WorkoutWithItems): number {
-  return Math.round(
-    workout.items.reduce(
-      (sum, i) =>
-        sum +
-        plannedMinutes({
-          tracking: i.exercise.tracking,
-          met: i.exercise.met,
-          sets: i.sets,
-          restSec: i.restSec,
-          durationSec: i.durationSec,
-        }),
-      0,
-    ),
-  );
+  return Math.round(plannedItems(workout).reduce((sum, i) => sum + plannedMinutes(i), 0));
 }
 
 /** One saved workout: what's in it, when it's planned, and Start / Edit. */

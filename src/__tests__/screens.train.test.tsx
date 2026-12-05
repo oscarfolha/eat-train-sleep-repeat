@@ -1,7 +1,8 @@
-import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { Alert, Text } from 'react-native';
 
-import { getDayStatus, getSessionsOn, quickDone } from '@/data/sessions';
+import { getDayStatus, getSessionsOn, quickDone, startSession } from '@/data/sessions';
 import {
   addWorkoutExercise,
   getWorkout,
@@ -12,8 +13,9 @@ import {
 import { toISODate, weekdayOf } from '@/domain/time';
 import { useSettings } from '@/stores/settings';
 import { resetTestDb } from '@/test/db';
-import { makeExercise, makeWorkout } from '@/test/factories';
+import { makeExercise, makeMealWithFood, makeWorkout } from '@/test/factories';
 
+import TodayScreen from '@/app/(tabs)/index';
 import TrainScreen from '@/app/(tabs)/train';
 import WeekScreen from '@/app/(tabs)/week';
 import ExercisePicker from '@/app/exercise/picker';
@@ -29,6 +31,7 @@ beforeEach(async () => {
 
 const Stub = () => <Text>stub</Text>;
 const routes = {
+  index: TodayScreen,
   train: TrainScreen,
   'session/[id]': Stub,
   'train/history': Stub,
@@ -282,5 +285,76 @@ describe('Workout editor items', () => {
     await fireEvent.press(screen.getByTestId('assign-apply'));
     await renderRouter(routes, { initialUrl: '/week' });
     expect(screen.queryByTestId('week-day-1-workouts')).toBeNull();
+  });
+});
+
+describe('Today training', () => {
+  const today = toISODate(new Date());
+
+  /** A 3 × 10 squat workout planned for today, and a meal so the summary shows. */
+  function planToday() {
+    makeMealWithFood({ time: '23:59' });
+    const id = makeWorkout('Legs');
+    const item = addWorkoutExercise(id, makeExercise({ name: 'Squat' }));
+    updateWorkoutExercise(item, {
+      sets: 3,
+      reps: 10,
+      durationSec: null,
+      targetWeightKg: null,
+      restSec: 90,
+      note: null,
+    });
+    setDayWorkouts(weekdayOf(new Date()), [id], today);
+    return id;
+  }
+
+  it('shows the planned workout, ticks it done and shows calories burned', async () => {
+    useSettings.getState().update({ bodyProfile: profile });
+    const id = planToday();
+    await renderRouter(routes, { initialUrl: '/' });
+    expect(screen.getByText('Legs')).toBeTruthy();
+    expect(screen.getByTestId(`today-workout-${id}`)).toHaveTextContent(/≈/);
+    expect(screen.queryByTestId('today-burned')).toBeNull();
+    await fireEvent.press(screen.getByTestId(`today-workout-${id}-check`));
+    expect(getDayStatus(today).doneIds).toEqual([id]);
+    await waitFor(() => expect(screen.getByTestId('today-burned')).toHaveTextContent(/≈/));
+    await fireEvent.press(screen.getByTestId(`today-workout-${id}-check`));
+    expect(getDayStatus(today).doneIds).toEqual([]);
+    await waitFor(() => expect(screen.queryByTestId('today-burned')).toBeNull());
+  });
+
+  it('starts, then resumes, the planned workout', async () => {
+    const id = planToday();
+    await renderRouter(routes, { initialUrl: '/' });
+    await fireEvent.press(screen.getByTestId(`today-workout-${id}-start`));
+    const [session] = getSessionsOn(today);
+    await waitFor(() => expect(screen).toHavePathname(`/session/${session.id}`));
+    await act(() => router.back());
+    await fireEvent.press(screen.getByTestId(`today-workout-${id}-start`));
+    expect(getSessionsOn(today)).toHaveLength(1);
+  });
+
+  it('lists an off-plan session', async () => {
+    planToday();
+    const off = startSession(today, null);
+    await renderRouter(routes, { initialUrl: '/' });
+    await fireEvent.press(screen.getByTestId(`today-session-${off}`));
+    await waitFor(() => expect(screen).toHavePathname(`/session/${off}`));
+  });
+
+  // Review Focus 1: no body profile means no calorie numbers at all, not "≈ 0 kcal".
+  it('shows no calories without a body profile', async () => {
+    const id = planToday();
+    await renderRouter(routes, { initialUrl: '/' });
+    expect(screen.getByTestId(`today-workout-${id}`)).not.toHaveTextContent(/≈/);
+    await fireEvent.press(screen.getByTestId(`today-workout-${id}-check`));
+    expect(getDayStatus(today).doneIds).toEqual([id]);
+    expect(screen.queryByTestId('today-burned')).toBeNull();
+  });
+
+  it('shows nothing on a rest day', async () => {
+    makeMealWithFood({ time: '23:59' });
+    await renderRouter(routes, { initialUrl: '/' });
+    expect(screen.queryByTestId('today-training')).toBeNull();
   });
 });

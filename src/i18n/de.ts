@@ -534,4 +534,12 @@ export const de: Dictionary = {
   'session.restSkip': 'Pause überspringen',
   'session.restPlus': '+15 s',
   'session.doneBadge': 'Beendet',
+
+  // Training on Today
+  'today.training': 'Training',
+  'today.burned': 'Verbrannt ≈ {energy}',
+  'train.kcalEstimate': '≈ {energy}',
+  'train.resume': 'Fortsetzen',
+  'train.offPlan': 'Außerplanmäßig',
+  'train.inProgress': 'Läuft',
 };

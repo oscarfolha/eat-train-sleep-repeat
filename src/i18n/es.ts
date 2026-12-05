@@ -528,4 +528,12 @@ export const es: Dictionary = {
   'session.restSkip': 'Saltar descanso',
   'session.restPlus': '+15 s',
   'session.doneBadge': 'Terminado',
+
+  // Training on Today
+  'today.training': 'Entrenamiento',
+  'today.burned': 'Quemadas ≈ {energy}',
+  'train.kcalEstimate': '≈ {energy}',
+  'train.resume': 'Continuar',
+  'train.offPlan': 'Fuera del plan',
+  'train.inProgress': 'En curso',
 };

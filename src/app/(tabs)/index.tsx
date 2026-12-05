@@ -6,6 +6,7 @@ import { ExtrasSection } from '@/components/ExtrasSection';
 import { MacroSummary } from '@/components/MacroSummary';
 import { NutrientsCard } from '@/components/NutrientsCard';
 import { TodayMealCard } from '@/components/TodayMealCard';
+import { TodayTraining } from '@/components/train/TodayTraining';
 import { Button, Chip, EmptyState, Screen, Text } from '@/components/ui';
 import { clearMealLog, logMeal } from '@/data/logs';
 import { dayNutrients } from '@/domain/nutrients';
@@ -15,6 +16,7 @@ import { mealStates } from '@/domain/today';
 import { useFormat } from '@/hooks/useFormat';
 import { useNow } from '@/hooks/useNow';
 import { useDayPlan } from '@/hooks/usePlanData';
+import { burnedKcal, useBurnBody, useDayTraining } from '@/hooks/useTraining';
 import { useT } from '@/i18n';
 import { BRAND } from '@/i18n/brand';
 import { useSettings } from '@/stores/settings';
@@ -44,6 +46,9 @@ export default function TodayScreen() {
   const nutrientEnergy = totals.planned.kcal > 0 ? totals.planned.kcal : totals.eaten.kcal;
   const states = mealStates(meals, logs, now, now);
   const allDone = meals.length > 0 && meals.every((m) => logs.has(m.id));
+  const training = useDayTraining(dateKey);
+  const burned = burnedKcal(training, useBurnBody());
+  const trainingSection = <TodayTraining date={dateKey} status={training} />;
 
   return (
     <Screen title={title} overline={f.longDate(now)}>
@@ -60,6 +65,7 @@ export default function TodayScreen() {
           <MacroSummary
             eaten={totals.eaten}
             planned={totals.planned}
+            burnedKcal={burned}
             footer={
               allDone
                 ? t('today.allDone')
@@ -98,6 +104,7 @@ export default function TodayScreen() {
               ))
             )}
           </View>
+          {trainingSection}
           <ExtrasSection date={dateKey} logs={extras} />
           <NutrientsCard nutrients={nutrients} energyKcal={nutrientEnergy} />
         </Animated.View>
@@ -130,8 +137,9 @@ export default function TodayScreen() {
               />
             }
           />
+          {trainingSection}
           {extras.length > 0 ? (
-            <MacroSummary eaten={totals.eaten} planned={totals.planned} />
+            <MacroSummary eaten={totals.eaten} planned={totals.planned} burnedKcal={burned} />
           ) : null}
           <ExtrasSection date={dateKey} logs={extras} />
           <NutrientsCard nutrients={nutrients} energyKcal={nutrientEnergy} />

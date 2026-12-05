@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { ExerciseImage } from '@/components/train/ExerciseImage';
-import { workoutMinutes } from '@/components/train/WorkoutCard';
+import { plannedItems, workoutMinutes } from '@/components/train/WorkoutCard';
 import {
   Button,
   Card,
@@ -91,13 +91,7 @@ function WorkoutEditor({ workout }: { workout: WorkoutWithItems }) {
       },
     ]);
 
-  const planned = workout.items.map((i) => ({
-    tracking: i.exercise.tracking,
-    met: i.exercise.met,
-    sets: i.sets,
-    restSec: i.restSec,
-    durationSec: i.durationSec,
-  }));
+  const planned = plannedItems(workout);
 
   return (
     <>
