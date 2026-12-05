@@ -64,10 +64,15 @@ tags: [train, smoke]
     id: week-day-0-workouts
 # Live session: start today's workout, tick two sets, swap one exercise, finish.
 - tapOn: Train
+# Undo the one-tap done (deletes that session) so Start shows again.
+- tapOn:
+    id: train-today-.*-done
 - tapOn:
     id: train-today-.*-start
+# Finish sits below the exercises; the first set's check is on screen.
 - assertVisible:
-    id: session-finish
+    id: session-set-.*-check
+    index: 0
 - tapOn:
     id: session-set-.*-check
     index: 0

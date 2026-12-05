@@ -134,8 +134,10 @@ tags: [user-guide]
 # A live session: tick a set, the rest timer starts.
 - tapOn:
     id: train-today-.*-start
+# Finish sits below the exercises; the first set's check is on screen.
 - assertVisible:
-    id: session-finish
+    id: session-set-.*-check
+    index: 0
 - tapOn:
     id: session-set-.*-check
     index: 0

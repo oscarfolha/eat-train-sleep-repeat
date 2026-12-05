@@ -5,8 +5,9 @@ tags: [train]
 ---
 - runFlow: subflows/onboard.yaml
 - tapOn: Train
-- assertVisible:
-    id: train-history
+- scrollUntilVisible:
+    element:
+      id: train-history
 - tapOn:
     id: train-history
 - assertVisible:
