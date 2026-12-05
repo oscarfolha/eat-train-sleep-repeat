@@ -71,4 +71,8 @@ CI runs flows on an Android API 34 emulator with a release build (`.github/workf
 
 Reports and screenshots of failures are uploaded as the `maestro` artifact.
 
+## User guide screenshots
+
+The screenshots in [`user-guide.md`](user-guide.md) come from the flows in `.maestro/user-guide/`, not from the regular E2E run. They share state (onboarding, then a demo plan, then each feature) and take screenshots in dark mode and English. A feature that changes what users see adds or updates steps there, and updates the guide in the same PR (Definition of done in `context.md`). How to run them: "Updating this guide" at the end of the guide.
+
 The CI emulator is slow. Wait for elements with `extendedWaitUntil` after a launch, and use `scrollUntilVisible` for anything that may be below the fold or under the keyboard.

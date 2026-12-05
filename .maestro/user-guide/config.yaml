@@ -4,9 +4,20 @@
 # (`adb shell cmd uimode night yes`), or in CI: Actions > E2E (Maestro, Android)
 # > Run workflow with flows `.maestro/user-guide` and dark mode on.
 # The flows share state and run in order: each one continues where the last ended.
-# Screenshots land in screenshots/; `python scripts/user-guide-images.py screenshots`
-# resizes them into docs/user-guide/images/.
+# Maestro saves screenshots under ~/.maestro/tests/<run>/<flow>/takeScreenshot/
+# (in CI: the `maestro` artifact). `python scripts/user-guide-images.py <folder>`
+# finds them there and resizes them into docs/user-guide/images/.
 flows:
   - '*.yaml'
+# The flows share state, so the order matters (a glob alone runs them in any order).
 executionOrder:
   continueOnFailure: true
+  flowsOrder:
+    - 01-onboarding
+    - 02-plans
+    - 03-today
+    - 04-foods
+    - 05-week
+    - 06-body
+    - 07-settings
+    - 08-reminders

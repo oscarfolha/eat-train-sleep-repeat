@@ -1,11 +1,13 @@
 """Copy user guide screenshots into docs/user-guide/images/, resized and compressed.
 
-Usage: python scripts/user-guide-images.py <folder with Maestro screenshots>
-(the `screenshots/` folder of the CI `maestro` artifact, or your local one).
+Usage: python scripts/user-guide-images.py <folder>
+The folder is the unzipped CI `maestro` artifact, or ~/.maestro/tests locally.
+Maestro saves `takeScreenshot` images under <run>/<flow>/takeScreenshot/; the
+script picks those (not the step screenshots of failures). The newest run wins.
 Needs Pillow (`pip install pillow`).
 
 Screenshots are 1080 px wide on the CI emulator; the guide uses 540 px wide,
-256-colour PNGs (about 60-120 KB each). Every PNG in the folder is converted.
+256-colour PNGs (about 60-120 KB each).
 """
 
 import sys
@@ -22,7 +24,11 @@ def main() -> None:
         sys.exit(__doc__)
     src = Path(sys.argv[1])
     OUT.mkdir(parents=True, exist_ok=True)
-    for path in sorted(src.glob("*.png")):
+    shots = {}
+    for path in sorted(src.rglob("*.png")):  # run folders are dated: newest last
+        if "takeScreenshot" in path.parts:
+            shots[path.name] = path
+    for path in shots.values():
         im = Image.open(path).convert("RGB")
         height = round(im.height * WIDTH / im.width)
         im = im.resize((WIDTH, height), Image.LANCZOS)

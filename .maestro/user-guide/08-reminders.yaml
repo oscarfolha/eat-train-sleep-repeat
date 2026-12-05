@@ -10,17 +10,25 @@ tags: [user-guide]
     element:
       text: Send a test reminder
 - tapOn: Send a test reminder
-- swipe:
-    start: 50%, 1%
-    end: 50%, 70%
+# The app confirms with a dialog; the reminder arrives 5 s later as a heads-up.
+- tapOn:
+    text: OK
+    optional: true
 - extendedWaitUntil:
     visible: Reminders are working
     timeout: 30000
 - takeScreenshot: screenshots/reminders-1-test
+- swipe:
+    start: 50%, 1%
+    end: 50%, 80%
 - tapOn:
     text: Clear all
     optional: true
-- back
+- runFlow:
+    when:
+      notVisible: Today
+    commands:
+      - back
 # A real reminder: a meal due in about 3 minutes.
 - tapOn: Today
 - tapOn:
@@ -52,10 +60,15 @@ tags: [user-guide]
     id: meal-new-create
 - back
 - back
-- swipe:
-    start: 50%, 1%
-    end: 50%, 70%
+# Wait for the heads-up, then open the shade to show the reminder with its actions.
 - extendedWaitUntil:
     visible: Time to eat.*
     timeout: 480000
+- swipe:
+    start: 50%, 1%
+    end: 50%, 80%
+- extendedWaitUntil:
+    visible: Snooze 10 min
+    timeout: 10000
+    optional: true
 - takeScreenshot: screenshots/reminders-2-meal

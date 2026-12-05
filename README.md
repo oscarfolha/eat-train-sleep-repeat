@@ -2,6 +2,8 @@
 
 Mobile app (iOS + Android) for following a nutritionist's meal plan: build day templates once, assign them to weekdays, get reminded at meal times, tick meals off and see calories and macros for the day.
 
+**[User guide](docs/user-guide.md)**: every feature, step by step, with screenshots.
+
 Built with Expo SDK 58, Expo Router, SQLite (Drizzle ORM), Zustand, Reanimated and expo-notifications. All data stays on the device. Available in English, Spanish, French, Portuguese and German.
 
 ## Getting started
@@ -24,6 +26,7 @@ Notification actions (Snooze / Mark as eaten) need a development build. Expo Go 
 | `npm run mobile` | Dev server for Expo Go on your phone (same Wi-Fi; scan the QR code) |
 | `npm test` | Jest unit and screen tests |
 | `npm run e2e` | Maestro end-to-end flows (emulator with the app installed) |
+| `npm run e2e:guide` | Capture the user guide screenshots (emulator in dark mode) |
 | `npm run coverage:ratchet` | Raise coverage floors after adding tests |
 | `npm run db:generate` | Generate a SQL migration after changing `src/db/schema.ts` |
 | `npm run format` | Prettier |
@@ -33,7 +36,7 @@ Notification actions (Snooze / Mark as eaten) need a development build. Expo Go 
 - Generic foods: values derived from USDA FoodData Central (public domain).
 - Products: [Open Food Facts](https://world.openfoodfacts.org) (ODbL), searched online and saved locally when picked.
 
-See `PLAN.md` for scope and roadmap, `context.md` for how the code is organised and the Definition of done, and `docs/testing.md` for how to test.
+See [`docs/user-guide.md`](docs/user-guide.md) for what the app does, `PLAN.md` for scope and roadmap, `context.md` for how the code is organised and the Definition of done, and `docs/testing.md` for how to test.
 
 Git hooks (husky, installed by `npm install`): pre-commit formats, lints and runs the tests related to staged files; pre-push typechecks.
 
