@@ -1,5 +1,5 @@
 /** Reads for the training history: day records, logged sets and month totals. */
-import { and, asc, between, eq, isNotNull, like } from 'drizzle-orm';
+import { and, asc, between, desc, eq, isNotNull, like, sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { sessionExercises, sessionSets, workoutSessions } from '@/db/schema';
@@ -69,4 +69,16 @@ export function getMonthTotals(month: string): { sessions: number; kcal: number;
     kcal: done.reduce((sum, s) => sum + (s.kcal ?? 0), 0),
     volume,
   };
+}
+
+/** Months (`YYYY-MM`) with at least one finished session, newest first. */
+export function getTrainingMonths(): string[] {
+  const month = sql<string>`substr(${workoutSessions.date}, 1, 7)`;
+  return db
+    .selectDistinct({ month })
+    .from(workoutSessions)
+    .where(eq(workoutSessions.status, 'done'))
+    .orderBy(desc(month))
+    .all()
+    .map((r) => r.month);
 }

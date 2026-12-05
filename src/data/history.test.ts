@@ -1,7 +1,7 @@
 import { resetTestDb } from '@/test/db';
 import { makeExercise, makeWorkout } from '@/test/factories';
 
-import { getCompletedSets, getDayRecords, getMonthTotals } from './history';
+import { getCompletedSets, getDayRecords, getMonthTotals, getTrainingMonths } from './history';
 import {
   finishSession,
   getSession,
@@ -131,5 +131,16 @@ describe('getMonthTotals', () => {
     const { workoutId } = bench();
     doSession('2026-11-10', workoutId);
     expect(getMonthTotals('%')).toEqual({ sessions: 0, kcal: 0, volume: 0 });
+  });
+});
+
+describe('getTrainingMonths', () => {
+  it('lists months with a finished session, newest first', () => {
+    const { workoutId } = bench();
+    doSession('2026-10-02', workoutId);
+    doSession('2026-12-01', workoutId);
+    doSession('2026-12-03', workoutId);
+    startSession('2026-09-01', workoutId); // never finished
+    expect(getTrainingMonths()).toEqual(['2026-12', '2026-10']);
   });
 });

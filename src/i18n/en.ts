@@ -543,6 +543,29 @@ export const en = {
   'train.resume': 'Resume',
   'train.offPlan': 'Off-plan',
   'train.inProgress': 'In progress',
+
+  // Training history
+  'history.title': 'History & progress',
+  'history.streakCurrent': 'Current streak',
+  'history.streakBest': 'Best streak',
+  'history.doneThisMonth': 'This month',
+  'history.days_one': '{count} day',
+  'history.days_other': '{count} days',
+  'history.sessions_one': '{count} workout',
+  'history.sessions_other': '{count} workouts',
+  'history.compare': 'Compare months',
+  'history.pickA': 'Change the first month, now {month}',
+  'history.pickB': 'Change the second month, now {month}',
+  'history.weight': 'Body weight (monthly average)',
+  'history.noWeight': 'No weigh-ins in one of these months.',
+  'history.training': 'Training',
+  'history.burned': '≈ {energy} burned',
+  'history.volume': '{weight} lifted',
+  'history.strength': 'Strength (best estimated 1RM)',
+  'history.noCommon': 'These months have no exercises in common.',
+  'history.emptyTitle': 'No history yet',
+  'history.emptyBody': 'Finish a workout or log your weight, and your progress shows up here.',
+  'history.chartLabel': '{name}: best estimated 1RM by month, from {from} to {to}',
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -542,4 +542,28 @@ export const de: Dictionary = {
   'train.resume': 'Fortsetzen',
   'train.offPlan': 'Außerplanmäßig',
   'train.inProgress': 'Läuft',
+
+  // Training history
+  'history.title': 'Verlauf & Fortschritt',
+  'history.streakCurrent': 'Aktuelle Serie',
+  'history.streakBest': 'Beste Serie',
+  'history.doneThisMonth': 'Diesen Monat',
+  'history.days_one': '{count} Tag',
+  'history.days_other': '{count} Tage',
+  'history.sessions_one': '{count} Training',
+  'history.sessions_other': '{count} Trainings',
+  'history.compare': 'Monate vergleichen',
+  'history.pickA': 'Ersten Monat ändern, jetzt {month}',
+  'history.pickB': 'Zweiten Monat ändern, jetzt {month}',
+  'history.weight': 'Körpergewicht (Monatsschnitt)',
+  'history.noWeight': 'In einem dieser Monate gibt es keine Wiegung.',
+  'history.training': 'Training',
+  'history.burned': '≈ {energy} verbrannt',
+  'history.volume': '{weight} gehoben',
+  'history.strength': 'Kraft (bestes geschätztes 1RM)',
+  'history.noCommon': 'Diese Monate haben keine gemeinsamen Übungen.',
+  'history.emptyTitle': 'Noch kein Verlauf',
+  'history.emptyBody':
+    'Schließ ein Training ab oder trag dein Gewicht ein, dann siehst du hier deinen Fortschritt.',
+  'history.chartLabel': '{name}: bestes geschätztes 1RM pro Monat, von {from} bis {to}',
 };

@@ -1,0 +1,51 @@
+# Feature: training history. Finish an empty workout with one exercise, then
+# open History: the streak tiles and this month's comparison show.
+appId: com.eattrainsleeprepeat.app
+tags: [train]
+---
+- runFlow: subflows/onboard.yaml
+- tapOn: Train
+- assertVisible:
+    id: train-history
+- tapOn:
+    id: train-history
+- assertVisible:
+    id: history-streak-current
+- assertVisible:
+    id: history-empty
+- back
+# Log one off-plan session.
+- scrollUntilVisible:
+    element:
+      id: train-start-empty
+- tapOn:
+    id: train-start-empty
+- tapOn:
+    id: session-add-exercise
+- tapOn:
+    id: exercise-picker-search
+- inputText: bench press
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- tapOn:
+    id: session-set-.*-check
+    index: 0
+- tapOn:
+    id: session-rest-skip
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: session-finish
+- tapOn:
+    id: session-finish
+- scrollUntilVisible:
+    element:
+      id: train-history
+- tapOn:
+    id: train-history
+- assertVisible:
+    id: history-month-b
+- assertVisible:
+    id: history-training
+- assertVisible: .*1 workout.*
