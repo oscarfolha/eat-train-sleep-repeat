@@ -2,6 +2,7 @@ import { desc, eq, max } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { foodLogs, foods, type FoodLogRow, type FoodRow } from '@/db/schema';
+import { itemNutrients } from '@/domain/nutrients';
 import { itemMacros } from '@/domain/nutrition';
 import type { QuickAdd } from '@/domain/validation';
 
@@ -24,6 +25,7 @@ export function addFoodLog(date: string, foodId: number, quantity: number): numb
     const food = tx.select().from(foods).where(eq(foods.id, foodId)).get();
     if (!food) throw new Error(`Food ${foodId} not found`);
     const m = itemMacros(food, quantity);
+    const d = itemNutrients(food, quantity);
     return tx
       .insert(foodLogs)
       .values({
@@ -33,6 +35,10 @@ export function addFoodLog(date: string, foodId: number, quantity: number): numb
         unit: food.unit,
         name: food.brand ? `${food.name} · ${food.brand}` : food.name,
         ...m,
+        fiber: d.fiber,
+        sugar: d.sugar,
+        satFat: d.satFat,
+        sodium: d.sodium,
       })
       .returning({ id: foodLogs.id })
       .get().id;

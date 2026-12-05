@@ -6,6 +6,7 @@ import { normalizeForSearch } from '@/domain/validation';
 import { db } from './client';
 import { foods } from './schema';
 import { SEED_FOODS, SEED_VERSION } from './seedFoods';
+import { SEED_NUTRIENTS } from './seedNutrients';
 
 /** Insert or refresh the builtin foods when the bundled seed is newer. Idempotent. */
 export function seedIfNeeded(): void {
@@ -14,6 +15,7 @@ export function seedIfNeeded(): void {
   db.transaction((tx) => {
     for (const [key, unit, kcal, protein, carbs, fat, en, es, fr, pt, de] of SEED_FOODS) {
       const names = { en, es, fr, pt, de };
+      const [fiber, sugar, satFat, sodium] = SEED_NUTRIENTS[key] ?? [null, null, null, null];
       const values = {
         name: en,
         names,
@@ -24,6 +26,10 @@ export function seedIfNeeded(): void {
         proteinPer100: protein,
         carbsPer100: carbs,
         fatPer100: fat,
+        fiberPer100: fiber,
+        sugarPer100: sugar,
+        satFatPer100: satFat,
+        sodiumPer100: sodium,
       };
       tx.insert(foods)
         .values({ ...values, source: 'builtin', externalId: key })

@@ -20,6 +20,7 @@ import { getFoodByBarcode, saveOffFood, searchFoods } from '@/data/foods';
 import { addItem } from '@/data/plans';
 import { useLiveQuery } from '@/db/live';
 import type { FoodRow } from '@/db/schema';
+import { itemNutrients, NUTRIENT_KEYS } from '@/domain/nutrients';
 import { itemMacros } from '@/domain/nutrition';
 import type { OffFood } from '@/domain/openFoodFacts';
 import type { FoodNutrition, FoodUnit } from '@/domain/types';
@@ -433,6 +434,11 @@ function QuantityPanel({
   const [raw, setRaw] = useState(String(serving ?? DEFAULT_QTY[food.unit]));
   const qty = validateQuantity(raw);
   const m = itemMacros(food, qty ?? 0);
+  const details = itemNutrients(food, qty ?? 0);
+  const detailLine = NUTRIENT_KEYS.flatMap((k) => {
+    const v = details[k];
+    return v == null ? [] : [`${t(`nutrients.${k}`)} ${f.nutrient(k, v)}`];
+  }).join(' · ');
 
   return (
     <Animated.View
@@ -514,6 +520,11 @@ function QuantityPanel({
         </Text>{' '}
         {f.grams(m.fat)}
       </Text>
+      {detailLine ? (
+        <Text variant="caption" tone="faint" testID="picker-nutrients">
+          {detailLine}
+        </Text>
+      ) : null}
       <Button
         label={t('common.add')}
         icon="check"

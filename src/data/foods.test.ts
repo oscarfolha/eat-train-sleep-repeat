@@ -36,8 +36,12 @@ describe('user foods', () => {
     const id = createUserFood(foodDraft({ name: 'Oats', brand: 'Quaker' }));
     expect(getFood(id)).toMatchObject({ name: 'Oats', source: 'user', searchName: 'oats quaker' });
 
-    updateUserFood(id, foodDraft({ name: 'Rolled oats', brand: null }));
-    expect(getFood(id)).toMatchObject({ name: 'Rolled oats', searchName: 'rolled oats' });
+    updateUserFood(id, foodDraft({ name: 'Rolled oats', brand: null, fiberPer100: 10 }));
+    expect(getFood(id)).toMatchObject({
+      name: 'Rolled oats',
+      searchName: 'rolled oats',
+      fiberPer100: 10,
+    });
   });
 
   it('deletes unused foods and refuses foods used in a meal', () => {
@@ -103,5 +107,10 @@ describe('saveOffFood', () => {
       servingLabel: '1 pot (125 g)',
     });
     expect(getFoodByBarcode('0000000000000')).toBeUndefined();
+  });
+
+  it('stores detail nutrients when the product has them', () => {
+    const id = saveOffFood(offFood({ sugarPer100: 4, sodiumPer100: 40 }));
+    expect(getFood(id)).toMatchObject({ sugarPer100: 4, sodiumPer100: 40, fiberPer100: null });
   });
 });

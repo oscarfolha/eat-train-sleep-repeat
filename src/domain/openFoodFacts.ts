@@ -1,3 +1,4 @@
+import { sodiumMgFromSaltG } from './nutrients';
 import { KJ_PER_KCAL } from './nutrition';
 import { cleanText, LIMITS, type FoodDraft } from './validation';
 
@@ -93,6 +94,15 @@ export function mapOffHit(hit: OffHit, locale?: string): OffFood | null {
     servingQuantity !== null && typeof hit.serving_size === 'string'
       ? cleanText(hit.serving_size, LIMITS.labelMax) || null
       : null;
+  // Detail nutrients are optional: a bad value drops that nutrient, not the product.
+  const part = (key: string, macro: number) => {
+    const v = finite(n[key]);
+    return v !== null && v >= 0 && v <= macro + 0.5 ? round1(v) : null;
+  };
+  const sodiumG = finite(n['sodium_100g']);
+  const saltG = finite(n['salt_100g']);
+  const sodiumMg =
+    sodiumG !== null ? sodiumG * 1000 : saltG !== null ? sodiumMgFromSaltG(saltG) : null;
   return {
     externalId: hit.code,
     name,
@@ -103,6 +113,13 @@ export function mapOffHit(hit: OffHit, locale?: string): OffFood | null {
     proteinPer100: round1(protein),
     carbsPer100: round1(carbs),
     fatPer100: round1(fat),
+    fiberPer100: part('fiber_100g', 100),
+    sugarPer100: part('sugars_100g', carbs),
+    satFatPer100: part('saturated-fat_100g', fat),
+    sodiumPer100:
+      sodiumMg !== null && sodiumMg >= 0 && sodiumMg <= LIMITS.sodiumMax
+        ? Math.round(sodiumMg)
+        : null,
     packageQuantity: pkg,
     servingQuantity,
     servingLabel,

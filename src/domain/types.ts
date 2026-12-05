@@ -20,6 +20,11 @@ export interface FoodNutrition {
   proteinPer100: number;
   carbsPer100: number;
   fatPer100: number;
+  /** Detail nutrients, same basis; null or missing = unknown. Sodium in mg. */
+  fiberPer100?: number | null;
+  sugarPer100?: number | null;
+  satFatPer100?: number | null;
+  sodiumPer100?: number | null;
 }
 
 export interface PlanItem {

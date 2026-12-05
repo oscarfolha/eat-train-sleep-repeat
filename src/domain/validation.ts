@@ -12,6 +12,9 @@ export const LIMITS = {
   kcalPerUnitMax: 5000,
   macroPerUnitMax: 500,
   quantityMax: 5000,
+  /** Sodium, mg per 100 g (pure salt is ~39 300) and per piece. */
+  sodiumMax: 40000,
+  sodiumPerUnitMax: 20000,
 } as const;
 
 const CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩]/g;
@@ -34,6 +37,9 @@ export function parseDecimal(value: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Salt is sodium chloride: 1 g of salt holds 400 mg of sodium. */
+export const SODIUM_MG_PER_SALT_G = 400;
+
 export interface FoodDraft {
   name: string;
   brand: string | null;
@@ -42,10 +48,16 @@ export interface FoodDraft {
   proteinPer100: number;
   carbsPer100: number;
   fatPer100: number;
+  /** Optional detail nutrients (null = unknown). Sodium in mg. */
+  fiberPer100?: number | null;
+  sugarPer100?: number | null;
+  satFatPer100?: number | null;
+  sodiumPer100?: number | null;
 }
 
 /** Error codes; the UI translates them. */
-export type ValidationCode = 'nameTooShort' | 'outOfRange' | 'macrosExceed';
+export type ValidationCode =
+  'nameTooShort' | 'outOfRange' | 'macrosExceed' | 'sugarExceedsCarbs' | 'satFatExceedsFat';
 
 export type FieldErrors<T> = Partial<Record<keyof T, ValidationCode>>;
 
@@ -59,6 +71,13 @@ export interface FoodFormInput {
   protein: string;
   carbs: string;
   fat: string;
+  /** Optional; empty = unknown. Sodium in mg. */
+  fiber?: string;
+  sugar?: string;
+  satFat?: string;
+  sodium?: string;
+  /** Salt in g (EU labels); used instead of `sodium` when filled. */
+  salt?: string;
 }
 
 export function validateFoodForm(input: FoodFormInput): Validation<FoodDraft> {
@@ -89,10 +108,42 @@ export function validateFoodForm(input: FoodFormInput): Validation<FoodDraft> {
     errors.fatPer100 = 'macrosExceed';
   }
 
+  // Detail nutrients are optional: empty means unknown, not zero.
+  const optional = (raw: string | undefined, field: keyof FoodDraft, max: number) =>
+    raw === undefined || raw.trim() === '' ? null : num(raw, field, max);
+  const fiberPer100 = optional(input.fiber, 'fiberPer100', macroMax);
+  const sugarPer100 = optional(input.sugar, 'sugarPer100', macroMax);
+  const satFatPer100 = optional(input.satFat, 'satFatPer100', macroMax);
+  const sodiumMax = perUnit ? LIMITS.sodiumPerUnitMax : LIMITS.sodiumMax;
+  const salt = optional(input.salt, 'sodiumPer100', sodiumMax / SODIUM_MG_PER_SALT_G);
+  const sodiumPer100 =
+    salt !== null
+      ? Math.round(salt * SODIUM_MG_PER_SALT_G)
+      : optional(input.sodium, 'sodiumPer100', sodiumMax);
+  // Sugars are part of the carbs and saturated fat part of the fat.
+  if (!errors.sugarPer100 && sugarPer100 !== null && sugarPer100 > carbsPer100 + 0.5) {
+    errors.sugarPer100 = 'sugarExceedsCarbs';
+  }
+  if (!errors.satFatPer100 && satFatPer100 !== null && satFatPer100 > fatPer100 + 0.5) {
+    errors.satFatPer100 = 'satFatExceedsFat';
+  }
+
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
-    value: { name, brand, unit: input.unit, kcalPer100, proteinPer100, carbsPer100, fatPer100 },
+    value: {
+      name,
+      brand,
+      unit: input.unit,
+      kcalPer100,
+      proteinPer100,
+      carbsPer100,
+      fatPer100,
+      fiberPer100,
+      sugarPer100,
+      satFatPer100,
+      sodiumPer100,
+    },
   };
 }
 

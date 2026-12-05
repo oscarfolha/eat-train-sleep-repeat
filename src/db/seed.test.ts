@@ -7,6 +7,9 @@ import { db } from '@/db/client';
 import * as seed from '@/db/seed';
 import { seedIfNeeded } from '@/db/seed';
 import { SEED_FOODS, SEED_VERSION } from '@/db/seedFoods';
+import { SEED_NUTRIENTS } from '@/db/seedNutrients';
+import { foods } from '@/db/schema';
+import { and, eq, isNull } from 'drizzle-orm';
 import { useSettings } from '@/stores/settings';
 import { countRows, resetTestDb } from '@/test/db';
 import { makeMealWithFood } from '@/test/factories';
@@ -52,6 +55,33 @@ describe('seedIfNeeded', () => {
     writeSettings({ seedVersion: 0 });
     seedIfNeeded();
     expect(countRows('foods')).toBe(SEED_FOODS.length);
+  });
+
+  it('has a nutrients entry for every seed key and none extra', () => {
+    const keys = SEED_FOODS.map(([key]) => key).sort();
+    expect(Object.keys(SEED_NUTRIENTS).sort()).toEqual(keys);
+  });
+
+  it('stores fiber, sugar, saturated fat and sodium when known', () => {
+    seedIfNeeded();
+    const oats = db.select().from(foods).where(eq(foods.externalId, 'oats')).get();
+    expect(oats).toMatchObject({ fiberPer100: 10.1, sugarPer100: 1, sodiumPer100: 6 });
+    const bar = db.select().from(foods).where(eq(foods.externalId, 'protein-bar')).get();
+    expect(bar).toMatchObject({ fiberPer100: null, sodiumPer100: null });
+  });
+
+  it('fills the new nutrients into rows seeded by an older version', () => {
+    seedIfNeeded();
+    // Simulate a v1 database: same rows, no detail nutrients.
+    db.update(foods).set({ fiberPer100: null }).where(eq(foods.source, 'builtin')).run();
+    writeSettings({ seedVersion: 1 });
+    seedIfNeeded();
+    const missing = db
+      .select()
+      .from(foods)
+      .where(and(eq(foods.externalId, 'oats'), isNull(foods.fiberPer100)))
+      .all();
+    expect(missing).toHaveLength(0);
   });
 
   it('indexes every language for search', () => {
