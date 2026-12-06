@@ -34,7 +34,8 @@ export function Text({ variant = 'body', tone = 'default', color, align, style, 
   }[tone];
   return (
     <RNText
-      maxFontSizeMultiplier={1.6}
+      // Big numbers and titles already fill their row: let them grow less with the system font size.
+      maxFontSizeMultiplier={LARGE.has(variant) ? 1.25 : 1.6}
       style={[
         variants[variant],
         { color: color ?? toneColor },
@@ -45,6 +46,8 @@ export function Text({ variant = 'body', tone = 'default', color, align, style, 
     />
   );
 }
+
+const LARGE = new Set<string>(['display', 'title', 'numberLarge']);
 
 const variants = StyleSheet.create({
   display: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38, letterSpacing: -0.8 },

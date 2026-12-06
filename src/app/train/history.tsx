@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { HistoryMealsSleep } from '@/components/HistoryMealsSleep';
 import { MonthCompare } from '@/components/train/MonthCompare';
 import { StrengthChart } from '@/components/train/StrengthChart';
 import { Card, EmptyState, Icon, Screen, SectionHeader, Text } from '@/components/ui';
@@ -88,6 +89,8 @@ export default function HistoryScreen() {
           testID="history-this-month"
         />
       </View>
+
+      <HistoryMealsSleep today={today} />
 
       {!a || !b || !totals ? (
         <View testID="history-empty">

@@ -20,6 +20,7 @@ import { addDays, toISODate } from '@/domain/time';
 import { parseWeightInput } from '@/domain/weight';
 import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
+import { writeWeight } from '@/services/health';
 import { useSettings } from '@/stores/settings';
 import { showToast } from '@/stores/toast';
 import { space } from '@/theme';
@@ -60,6 +61,7 @@ export default function WeightSheet() {
     }
     logWeighIn(date, kg);
     syncProfile();
+    if (useSettings.getState().healthSync) writeWeight(date, kg);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.back();
   };

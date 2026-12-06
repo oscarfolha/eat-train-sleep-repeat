@@ -102,7 +102,10 @@ export function ProgressBar({
   const fill = useAnimatedStyle(() => ({ width: `${value.value * 100}%` }));
 
   return (
-    <View style={[styles.track, { height, borderRadius: height, backgroundColor: c.track }]}>
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamp01(progress) * 100) }}
+      style={[styles.track, { height, borderRadius: height, backgroundColor: c.track }]}>
       <Animated.View style={[{ height, borderRadius: height, backgroundColor: color }, fill]} />
     </View>
   );

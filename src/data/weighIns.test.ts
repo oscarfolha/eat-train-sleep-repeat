@@ -5,6 +5,7 @@ import {
   deleteWeighIn,
   eatenKcalByDay,
   getWeighIns,
+  importWeighIns,
   latestWeighIn,
   logWeighIn,
 } from '@/data/weighIns';
@@ -62,3 +63,21 @@ function addOption(mealId: number, groupId: number, foodId: number, quantity: nu
   addItem({ kind: 'newOption', groupId }, foodId, quantity);
   return getMealPlan(mealId)!.groups[0].options.at(-1)!.id;
 }
+
+describe('importWeighIns', () => {
+  it('adds valid weigh-ins and keeps a day that already has one', () => {
+    logWeighIn('2026-03-09', 80);
+    expect(
+      importWeighIns([
+        { date: '2026-03-09', kg: 79 },
+        { date: '2026-03-10', kg: 79.46 },
+        { date: 'yesterday', kg: 79 },
+        { date: '2026-03-11', kg: 5000 },
+      ]),
+    ).toBe(1);
+    expect(getWeighIns().map((w) => [w.date, w.weightKg])).toEqual([
+      ['2026-03-09', 80],
+      ['2026-03-10', 79.5],
+    ]);
+  });
+});

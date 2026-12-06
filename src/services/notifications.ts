@@ -15,6 +15,7 @@ import {
   REMINDER_WINDOW_DAYS,
   type ReminderMeal,
 } from '@/domain/schedule';
+import { BEDTIME_ID_PREFIX, buildBedtimeSchedule } from '@/domain/sleep';
 import { addDays, formatTime, toISODate } from '@/domain/time';
 import { WEEKEND, type Weekday } from '@/domain/types';
 import { INTL_TAGS, translate } from '@/i18n';
@@ -139,7 +140,9 @@ async function syncReminders(): Promise<void> {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   const ours = scheduled.filter(
     (n) =>
-      n.identifier.startsWith(REMINDER_ID_PREFIX) || n.identifier.startsWith(CHECKIN_ID_PREFIX),
+      n.identifier.startsWith(REMINDER_ID_PREFIX) ||
+      n.identifier.startsWith(CHECKIN_ID_PREFIX) ||
+      n.identifier.startsWith(BEDTIME_ID_PREFIX),
   );
 
   if (!settings.remindersEnabled || !(await hasNotificationPermission())) {
@@ -181,14 +184,15 @@ async function syncReminders(): Promise<void> {
     hasProfile: settings.bodyProfile !== null,
     enabled: settings.checkInReminder,
   });
-  // Check-ins take their slots first, so the total stays under the OS limit.
+  const bedtimes = buildBedtimeSchedule({ now, settings: settings.sleep });
+  // Check-ins and bedtimes take their slots first, so the total stays under the OS limit.
   const desired = buildReminderSchedule({
     now,
     weekPlan,
     mealsByTemplate,
     loggedKeys,
     disabledWeekdays: settings.weekendEnabled ? undefined : new Set<Weekday>(WEEKEND),
-    max: MAX_SCHEDULED_REMINDERS - checkIns.length,
+    max: MAX_SCHEDULED_REMINDERS - checkIns.length - bedtimes.length,
   });
 
   const mealTimes = new Map<number, string>();
@@ -198,6 +202,7 @@ async function syncReminders(): Promise<void> {
   const signatures = new Map([
     ...desired.map((r) => [r.identifier, `${r.fireAt.getTime()}|${r.mealName}|${settings.locale}`]),
     ...checkIns.map((r) => [r.identifier, `${r.fireAt.getTime()}|checkin|${settings.locale}`]),
+    ...bedtimes.map((r) => [r.identifier, `${r.fireAt.getTime()}|bedtime|${settings.locale}`]),
   ] as [string, string][]);
   const existing = new Map(ours.map((n) => [n.identifier, sigOf(n.content.data)]));
 
@@ -242,6 +247,26 @@ async function syncReminders(): Promise<void> {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: r.fireAt,
         channelId: TRAINING_CHANNEL_ID,
+      },
+    });
+  }
+  for (const r of bedtimes) {
+    const sig = signatures.get(r.identifier)!;
+    if (existing.get(r.identifier) === sig) continue;
+    await Notifications.scheduleNotificationAsync({
+      identifier: r.identifier,
+      content: {
+        title: translate(settings.locale, 'notif.bedtimeTitle'),
+        body: translate(settings.locale, 'notif.bedtimeBody', {
+          time: formatTime(settings.sleep.bedtime, INTL_TAGS[settings.locale]),
+        }),
+        sound: 'default',
+        data: { kind: 'bedtime', date: r.date, sig },
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: r.fireAt,
+        channelId: CHANNEL_ID,
       },
     });
   }
@@ -310,7 +335,7 @@ function parseRestData(data: unknown): number | null {
 }
 
 export type ResponseOutcome =
-  'open-today' | 'open-weight' | 'handled' | 'ignored' | { openSession: number };
+  'open-today' | 'open-weight' | 'open-sleep' | 'handled' | 'ignored' | { openSession: number };
 
 /** Handle a tap or action button on one of our reminders. */
 export async function handleNotificationResponse(
@@ -321,6 +346,7 @@ export async function handleNotificationResponse(
   if (restSession !== null) return { openSession: restSession };
   const raw = notification.request.content.data as Record<string, unknown> | null | undefined;
   if (raw?.kind === 'checkin') return 'open-weight';
+  if (raw?.kind === 'bedtime') return 'open-sleep';
   const data = parseData(notification.request.content.data);
   if (!data) return 'ignored';
 

@@ -11,7 +11,9 @@ export default function TabsLayout() {
       backgroundColor={c.bgElevated}
       tintColor={c.accentText}
       indicatorColor={c.accentSoft}
-      labelStyle={{ fontFamily: fonts.bodyBold }}>
+      labelStyle={{ fontFamily: fonts.bodyBold }}
+      // Every tab shows its name (Android hides inactive labels by default; Week and Plans look alike).
+      labelVisibilityMode="labeled">
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{t('tab.today')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="sun.max.fill" md="today" />

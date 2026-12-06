@@ -121,3 +121,12 @@ export function getLoggedDates(fromDate: string, toDate: string): Set<string> {
     .all();
   return new Set([...meals, ...extras].map((r) => r.date));
 }
+
+/** Change when an eaten meal was eaten (the time the user picked). */
+export function setEatenAt(date: string, mealId: number, eatenAt: Date): void {
+  if (Number.isNaN(eatenAt.getTime())) return;
+  db.update(mealLogs)
+    .set({ completedAt: eatenAt })
+    .where(and(eq(mealLogs.date, date), eq(mealLogs.mealId, mealId), eq(mealLogs.status, 'done')))
+    .run();
+}

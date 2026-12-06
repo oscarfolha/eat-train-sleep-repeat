@@ -35,6 +35,7 @@ export function SetRow({
   tracking,
   units,
   record = false,
+  loaded = true,
   onToggled,
 }: {
   set: SessionSetRow;
@@ -43,6 +44,8 @@ export function SetRow({
   units: UnitSystem;
   /** This set is a new personal record (best estimated 1RM so far). */
   record?: boolean;
+  /** The exercise takes a weight; false shows an empty weight as "Bodyweight". */
+  loaded?: boolean;
   /** Called after the check is tapped, with the set's new state. */
   onToggled: (completed: boolean) => void;
 }) {
@@ -134,7 +137,9 @@ export function SetRow({
           <>
             {value(
               'weight',
-              set.weightKg === null ? t('session.noWeight') : f.bodyWeight(set.weightKg),
+              set.weightKg === null || (!loaded && set.weightKg === 0)
+                ? t(loaded ? 'session.addWeight' : 'session.bodyweight')
+                : f.bodyWeight(set.weightKg),
             )}
             {value('reps', t('session.reps', { count: set.reps ?? 0 }))}
           </>

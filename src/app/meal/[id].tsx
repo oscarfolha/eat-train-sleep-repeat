@@ -145,22 +145,26 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
               </Text>
             </View>
           </View>
-          <Text variant="caption" tone="muted">
-            <Text variant="caption" color={c.protein}>
-              ●
-            </Text>{' '}
-            {f.grams(totals.protein)}
-            {'   '}
-            <Text variant="caption" color={c.carbs}>
-              ●
-            </Text>{' '}
-            {f.grams(totals.carbs)}
-            {'   '}
-            <Text variant="caption" color={c.fat}>
-              ●
-            </Text>{' '}
-            {f.grams(totals.fat)}
-          </Text>
+          <View
+            style={s.macroLine}
+            accessible
+            testID="meal-macros"
+            accessibilityLabel={`${t('common.protein')} ${f.grams(totals.protein)}, ${t('common.carbs')} ${f.grams(totals.carbs)}, ${t('common.fat')} ${f.grams(totals.fat)}`}>
+            {(
+              [
+                ['macro.p', c.protein, totals.protein],
+                ['macro.c', c.carbs, totals.carbs],
+                ['macro.f', c.fat, totals.fat],
+              ] as const
+            ).map(([key, color, grams]) => (
+              <Text key={key} variant="caption" tone="muted">
+                <Text variant="caption" color={color} style={s.macroLetter}>
+                  {t(key)}
+                </Text>{' '}
+                {f.grams(grams)}
+              </Text>
+            ))}
+          </View>
           <Card>
             <Row
               icon={meal.reminderEnabled ? 'bell' : 'bellOff'}
@@ -534,6 +538,8 @@ function ItemRow({ item }: { item: PlanItem }) {
 const useStyles = makeStyles((c) =>
   StyleSheet.create({
     stack: { gap: space.lg },
+    macroLine: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
+    macroLetter: { fontFamily: 'Manrope_800ExtraBold' },
     timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     totals: { alignItems: 'flex-end' },
     kcal: { fontSize: 36, lineHeight: 40 },

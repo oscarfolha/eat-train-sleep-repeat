@@ -19,9 +19,13 @@ export function MacroSummary({
   planned,
   footer,
   burnedKcal,
+  planKcal,
 }: {
   eaten: Macros;
+  /** The day's goal: the plan, or the user's targets where set. */
   planned: Macros;
+  /** The plan's own energy when an energy target replaces it as the goal. */
+  planKcal?: number | null;
   footer?: string;
   /** Calories burned by today's training; hidden when null or absent. */
   burnedKcal?: number | null;
@@ -96,9 +100,16 @@ export function MacroSummary({
               {t('today.eatenAmount', { energy: f.energy(eaten.kcal) })}
             </Text>
           ) : null}
-          <Text variant="caption" tone="muted">
-            {t('today.planned', { planned: f.energy(planned.kcal) })}
+          <Text variant="caption" tone="muted" testID="today-goal">
+            {planKcal != null
+              ? t('today.target', { target: f.energy(planned.kcal) })
+              : t('today.planned', { planned: f.energy(planned.kcal) })}
           </Text>
+          {planKcal != null ? (
+            <Text variant="caption" tone="faint" testID="today-plan-kcal">
+              {t('today.planLine', { plan: f.energy(planKcal) })}
+            </Text>
+          ) : null}
           {footer ? (
             <Text variant="bodyStrong" tone="accent">
               {footer}

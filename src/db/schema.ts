@@ -412,6 +412,47 @@ export const waterLogs = sqliteTable(
   (t) => [check('water_logs_glasses_chk', sql`${t.glasses} between 0 and 30`)],
 );
 
+/**
+ * A night's sleep, keyed by the date you woke up (local YYYY-MM-DD). Bed and
+ * wake times are local HH:MM; `minutes` is stored so a bedtime before midnight
+ * is resolved once. Rows from Apple Health / Health Connect have source 'health'.
+ */
+export const sleepLogs = sqliteTable(
+  'sleep_logs',
+  {
+    date: text('date').primaryKey(),
+    bedHHMM: text('bed_hhmm').notNull(),
+    wakeHHMM: text('wake_hhmm').notNull(),
+    minutes: integer('minutes').notNull(),
+    /** 1 (poor) … 5 (great); null when not rated. */
+    quality: integer('quality'),
+    source: text('source', { enum: ['manual', 'health'] })
+      .notNull()
+      .default('manual'),
+  },
+  (t) => [
+    check('sleep_logs_minutes_chk', sql`${t.minutes} between 0 and 1440`),
+    check('sleep_logs_quality_chk', sql`${t.quality} is null or ${t.quality} between 1 and 5`),
+    check('sleep_logs_bed_chk', sql`${t.bedHHMM} glob '[0-2][0-9]:[0-5][0-9]'`),
+    check('sleep_logs_wake_chk', sql`${t.wakeHHMM} glob '[0-2][0-9]:[0-5][0-9]'`),
+  ],
+);
+
+/**
+ * Ticked lines of a shopping list. `list_key` names the date range the list
+ * covers (`<from>|<to>`), so a new week starts unticked.
+ */
+export const shoppingChecks = sqliteTable(
+  'shopping_checks',
+  {
+    listKey: text('list_key').notNull(),
+    foodId: integer('food_id')
+      .notNull()
+      .references(() => foods.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.listKey, t.foodId] })],
+);
+
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
@@ -482,3 +523,4 @@ export type WorkoutExerciseRow = typeof workoutExercises.$inferSelect;
 export type WorkoutSessionRow = typeof workoutSessions.$inferSelect;
 export type SessionExerciseRow = typeof sessionExercises.$inferSelect;
 export type SessionSetRow = typeof sessionSets.$inferSelect;
+export type SleepLogRow = typeof sleepLogs.$inferSelect;

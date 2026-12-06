@@ -197,17 +197,20 @@ export function Toggle({
   onChange,
   label,
   testID,
+  disabled,
 }: {
   value: boolean;
   onChange: (v: boolean) => void;
   label: string;
   testID?: string;
+  disabled?: boolean;
 }) {
   const c = useTheme();
   return (
     <Switch
       testID={testID}
       accessibilityLabel={label}
+      disabled={disabled}
       value={value}
       onValueChange={(v) => {
         Haptics.selectionAsync();

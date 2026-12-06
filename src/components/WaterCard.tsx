@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { getWater, setWater } from '@/data/water';
 import { useLiveQuery } from '@/db/live';
-import { WATER_GOAL, waterAfterTap } from '@/domain/water';
+import { goalGlasses, waterAfterTap } from '@/domain/water';
+import { useSettings } from '@/stores/settings';
 import { useT } from '@/i18n';
 import { makeStyles, radius, space, useTheme } from '@/theme';
 
@@ -14,9 +15,18 @@ export function WaterCard({ date }: { date: string }) {
   const c = useTheme();
   const s = useStyles();
   const t = useT();
+  const water = useSettings((st) => st.water);
+  const goal = goalGlasses(water);
   const glasses = useLiveQuery(() => getWater(date), ['water_logs'], [date]);
   // Show every glass logged, even past the goal.
-  const shown = Math.max(WATER_GOAL, glasses);
+  const shown = Math.max(goal, glasses);
+  const count =
+    water.unit === 'ml'
+      ? t('water.countMl', {
+          amount: (glasses * water.glassMl).toLocaleString(),
+          goal: water.goalMl.toLocaleString(),
+        })
+      : t('water.count', { count: glasses, goal });
 
   return (
     <View style={s.root}>
@@ -25,9 +35,9 @@ export function WaterCard({ date }: { date: string }) {
         action={
           <Text
             variant="caption"
-            tone={glasses >= WATER_GOAL ? 'accent' : 'muted'}
+            tone={glasses >= goal ? 'accent' : 'muted'}
             testID="today-water-count">
-            {t('water.count', { count: glasses, goal: WATER_GOAL })}
+            {count}
           </Text>
         }
       />
@@ -58,7 +68,7 @@ export function WaterCard({ date }: { date: string }) {
           })}
         </View>
         <Text variant="caption" tone="faint">
-          {t('water.hint')}
+          {t('water.hintMl', { ml: water.glassMl })}
         </Text>
       </View>
     </View>

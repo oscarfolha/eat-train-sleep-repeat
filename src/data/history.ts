@@ -82,3 +82,13 @@ export function getTrainingMonths(): string[] {
     .all()
     .map((r) => r.month);
 }
+
+/** Weight lifted (Σ kg × reps) per day with strength training, in the range. */
+export function volumeByDay(from: string, to: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const s of getCompletedSets(from, to)) {
+    const v = (s.weightKg ?? 0) * (s.reps ?? 0);
+    if (v > 0) out.set(s.date, (out.get(s.date) ?? 0) + v);
+  }
+  return out;
+}

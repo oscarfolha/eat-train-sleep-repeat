@@ -2,7 +2,10 @@ import { db } from '@/db/client';
 import { settings } from '@/db/schema';
 import { isLocale, type Locale } from '@/i18n/locales';
 import { parseBodyProfile, type BodyProfile, type UnitSystem } from '@/domain/body';
+import { parseSleepSettings, DEFAULT_SLEEP, type SleepSettings } from '@/domain/sleep';
+import { NO_TARGETS, parseTargets, type Targets } from '@/domain/targets';
 import { cleanText } from '@/domain/validation';
+import { DEFAULT_WATER, parseWaterSettings, type WaterSettings } from '@/domain/water';
 
 export type Appearance = 'system' | 'dark' | 'light';
 export type EnergyUnit = 'kcal' | 'kj';
@@ -24,6 +27,16 @@ export interface AppSettings {
   bodyProfile: BodyProfile | null;
   /** Remind to log a weigh-in after 14 days without one. */
   checkInReminder: boolean;
+  /** Daily energy and macro targets (each optional). */
+  targets: Targets;
+  /** Water goal, glass size and how amounts are shown. */
+  water: WaterSettings;
+  /** Sleep goal, bedtime and the wind-down reminder. */
+  sleep: SleepSettings;
+  /** Read sleep and weight from, and write workouts and weight to, Apple Health / Health Connect. */
+  healthSync: boolean;
+  /** The first-run checklist on Today was finished or closed. */
+  setupDismissed: boolean;
 }
 
 export const USER_NAME_MAX = 30;
@@ -41,6 +54,11 @@ export const DEFAULT_SETTINGS: AppSettings = {
   unitSystem: 'metric',
   bodyProfile: null,
   checkInReminder: true,
+  targets: NO_TARGETS,
+  water: DEFAULT_WATER,
+  sleep: DEFAULT_SLEEP,
+  healthSync: false,
+  setupDismissed: false,
 };
 
 /** Parse a stored value, falling back to the default if it is malformed. */
@@ -69,6 +87,12 @@ function parse<K extends keyof AppSettings>(key: K, raw: string): AppSettings[K]
       return (value === 'metric' || value === 'imperial' ? value : fallback) as AppSettings[K];
     case 'bodyProfile':
       return parseBodyProfile(value, new Date()) as AppSettings[K];
+    case 'targets':
+      return parseTargets(value) as AppSettings[K];
+    case 'water':
+      return parseWaterSettings(value) as AppSettings[K];
+    case 'sleep':
+      return parseSleepSettings(value) as AppSettings[K];
     case 'seedVersion':
     case 'exerciseSeedVersion':
       return (Number.isInteger(value) ? value : fallback) as AppSettings[K];

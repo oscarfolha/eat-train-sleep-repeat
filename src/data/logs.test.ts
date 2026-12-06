@@ -1,5 +1,5 @@
 import { addItem, deleteMeal, getMealPlan } from '@/data/plans';
-import { clearMealLog, getDayLogs, getLoggedKeys, logMeal } from '@/data/logs';
+import { clearMealLog, getDayLogs, getLoggedKeys, logMeal, setEatenAt } from '@/data/logs';
 import { logKey } from '@/domain/schedule';
 import { countRows, resetTestDb } from '@/test/db';
 import { makeFood, makeMealWithFood } from '@/test/factories';
@@ -53,5 +53,20 @@ describe('meal logs', () => {
     logMeal(DAY, mealId, 'done');
     deleteMeal(mealId);
     expect(countRows('meal_logs')).toBe(0);
+  });
+});
+
+describe('setEatenAt', () => {
+  it('changes when a done meal was eaten, and nothing else', () => {
+    const { mealId } = makeMealWithFood();
+    const other = makeMealWithFood().mealId;
+    logMeal(DAY, mealId, 'done');
+    logMeal(DAY, other, 'skipped');
+    const at = new Date(`${DAY}T09:15:00`);
+    setEatenAt(DAY, mealId, at);
+    setEatenAt(DAY, other, at);
+    setEatenAt(DAY, mealId, new Date('nope'));
+    expect(getDayLogs(DAY).get(mealId)?.completedAt).toEqual(at);
+    expect(getDayLogs(DAY).get(other)?.completedAt).toBeNull();
   });
 });

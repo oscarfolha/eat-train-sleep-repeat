@@ -2,11 +2,12 @@ import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { AppState, Text } from 'react-native';
 
-import { getSession, startSession, updateSet } from '@/data/sessions';
+import { finishSession, getSession, startSession, toggleSet, updateSet } from '@/data/sessions';
 import { addWorkoutExercise, updateWorkoutExercise } from '@/data/workouts';
 import { useSettings } from '@/stores/settings';
 import { resetTestDb } from '@/test/db';
 import { makeExercise, makeWorkout } from '@/test/factories';
+import { writeWorkout } from '@/services/health';
 import { cancelRestOver, scheduleRestOver } from '@/services/notifications';
 
 import SessionScreen from '@/app/session/[id]';
@@ -15,6 +16,7 @@ jest.mock('@/services/notifications', () => ({
   scheduleRestOver: jest.fn(async () => undefined),
   cancelRestOver: jest.fn(async () => undefined),
 }));
+jest.mock('@/services/health', () => ({ writeWorkout: jest.fn(async () => undefined) }));
 jest.spyOn(console, 'warn').mockImplementation(() => undefined);
 
 beforeEach(async () => {
@@ -206,6 +208,57 @@ describe('Session', () => {
     await fireEvent.press(screen.getByTestId('session-finish'));
     expect(getSession(id)!.status).toBe('done');
     await waitFor(() => expect(screen).toHavePathname('/'));
+  });
+
+  it('shows last time and suggests one step heavier when every set was done', async () => {
+    const workoutId = makeWorkout('Push');
+    const bench = addWorkoutExercise(workoutId, makeExercise({ name: 'Bench press' }));
+    updateWorkoutExercise(bench, {
+      sets: 2,
+      reps: 5,
+      durationSec: null,
+      targetWeightKg: 100,
+      restSec: 90,
+      note: null,
+    });
+    const before = getSession(startSession('2026-12-01', workoutId))!;
+    for (const set of before.exercises[0].sets) toggleSet(set.id);
+    finishSession(before.id, null);
+
+    const id = startSession(TODAY, workoutId);
+    const ex = getSession(id)!.exercises[0];
+    await openSession(id);
+    expect(screen.getByTestId(`session-ex-${ex.id}-last`)).toHaveTextContent(
+      'Last time: 100 kg × 5, 5',
+    );
+    expect(screen.getByTestId(`session-ex-${ex.id}-overload`)).toHaveTextContent(/Try 102.5 kg/);
+    await fireEvent.press(screen.getByTestId(`session-ex-${ex.id}-overload-apply`));
+    expect(getSession(id)!.exercises[0].sets.map((x) => x.weightKg)).toEqual([102.5, 102.5]);
+    await waitFor(() => expect(screen.queryByTestId(`session-ex-${ex.id}-overload`)).toBeNull());
+  });
+
+  it('shows time and sets done, finishes from the top and saves to Health', async () => {
+    useSettings.getState().update({ healthSync: true });
+    const { id, bench } = pushSession();
+    await openSession(id);
+    expect(screen.getByTestId('session-progress')).toHaveTextContent('0/3');
+    await fireEvent.press(screen.getByTestId(`session-set-${bench.sets[0].id}-check`));
+    await waitFor(() => expect(screen.getByTestId('session-progress')).toHaveTextContent('1/3'));
+    await act(() => jest.advanceTimersByTime(65_000));
+    expect(screen.getByTestId('session-elapsed')).toHaveTextContent(/1:0\d/);
+    await fireEvent.press(screen.getByTestId('session-finish-top'));
+    expect(getSession(id)!.status).toBe('done');
+    expect(writeWorkout).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Push', strength: true }),
+    );
+  });
+
+  it('calls an empty weight Bodyweight without equipment, else asks for one', async () => {
+    const workoutId = makeWorkout('Core');
+    addWorkoutExercise(workoutId, makeExercise({ name: 'Push-up' }));
+    const id = startSession(TODAY, workoutId);
+    await openSession(id);
+    expect(screen.getAllByText('Bodyweight').length).toBeGreaterThan(0);
   });
 
   it('shows nothing for an unknown session', async () => {

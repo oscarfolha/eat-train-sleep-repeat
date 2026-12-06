@@ -8,12 +8,14 @@ import { makeExercise, makeWorkout } from '@/test/factories';
 import {
   addSessionExercise,
   addSet,
+  applyWeightToOpenSets,
   finishSession,
   getDayStatus,
   getSession,
   getSessionsOn,
   lastSetsFor,
   quickDone,
+  sessionHints,
   setExerciseSkipped,
   skipWorkout,
   startSession,
@@ -83,6 +85,37 @@ describe('sessions', () => {
 
     const next = getSession(startSession(TODAY, workoutId))!;
     expect(next.exercises[0].sets.map((x) => x.weightKg)).toEqual([102.5, 102.5]);
+  });
+
+  it('gives each exercise last time and the rep target, ignoring this session', () => {
+    const { workoutId, bench } = pushWorkout();
+    const first = getSession(startSession(YESTERDAY, workoutId))!;
+    for (const set of first.exercises[0].sets) toggleSet(set.id);
+    finishSession(first.id, body);
+
+    const now = getSession(startSession(TODAY, workoutId))!;
+    toggleSet(now.exercises[0].sets[0].id);
+    const added = addSessionExercise(now.id, makeExercise());
+    const hints = sessionHints(now.id);
+    expect(hints.get(now.exercises[0].id)).toEqual({
+      last: [expect.objectContaining({ reps: 5 }), expect.objectContaining({ reps: 5 })],
+      targetReps: 5,
+    });
+    expect(hints.get(added)).toEqual({ last: [], targetReps: null });
+    expect(lastSetsFor(bench, first.id)).toEqual([]);
+  });
+
+  it('applies a suggested weight to the sets not ticked yet', () => {
+    const { workoutId } = pushWorkout();
+    const s = getSession(startSession(TODAY, workoutId))!;
+    const [done, open] = s.exercises[0].sets;
+    toggleSet(done.id);
+    applyWeightToOpenSets(s.exercises[0].id, 102.5);
+    applyWeightToOpenSets(s.exercises[0].id, -1);
+    applyWeightToOpenSets(s.exercises[0].id, Number.NaN);
+    const after = getSession(s.id)!.exercises[0].sets;
+    expect(after.find((x) => x.id === done.id)?.weightKg).toBe(100);
+    expect(after.find((x) => x.id === open.id)?.weightKg).toBe(102.5);
   });
 
   it('swaps, adds and skips without touching the saved workout', () => {

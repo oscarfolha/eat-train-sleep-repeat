@@ -1,7 +1,13 @@
 import { resetTestDb } from '@/test/db';
 import { makeExercise, makeWorkout } from '@/test/factories';
 
-import { getCompletedSets, getDayRecords, getMonthTotals, getTrainingMonths } from './history';
+import {
+  getCompletedSets,
+  getDayRecords,
+  getMonthTotals,
+  getTrainingMonths,
+  volumeByDay,
+} from './history';
 import {
   finishSession,
   getSession,
@@ -142,5 +148,15 @@ describe('getTrainingMonths', () => {
     doSession('2026-12-03', workoutId);
     startSession('2026-09-01', workoutId); // never finished
     expect(getTrainingMonths()).toEqual(['2026-12', '2026-10']);
+  });
+});
+
+describe('volumeByDay', () => {
+  it('sums kg × reps per day with training', () => {
+    const { workoutId } = bench();
+    doSession('2026-11-10', workoutId);
+    doSession('2026-11-12', workoutId);
+    expect(volumeByDay('2026-11-01', '2026-11-11')).toEqual(new Map([['2026-11-10', 1000]]));
+    expect(volumeByDay('2026-12-01', '2026-12-31').size).toBe(0);
   });
 });

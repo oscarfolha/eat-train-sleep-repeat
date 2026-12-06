@@ -39,6 +39,11 @@ describe('settings', () => {
         activity: 'light',
       },
       checkInReminder: false,
+      targets: { kcal: 2200, protein: 160, carbs: null, fat: 70 },
+      water: { goalMl: 2500, glassMl: 330, unit: 'ml' },
+      sleep: { goalMin: 450, bedtime: '22:30', windDownMin: 45, reminder: true },
+      healthSync: true,
+      setupDismissed: true,
     } as const;
     writeSettings(patch);
     expect(readSettings()).toEqual(patch);
@@ -58,6 +63,11 @@ describe('settings', () => {
     ['seedVersion', '1.5'],
     ['onboarded', '"yes"'],
     ['remindersEnabled', 'not json'],
+    ['targets', '{"kcal":"lots"}'],
+    ['water', '{"goalMl":-1}'],
+    ['sleep', '{"bedtime":"25:99"}'],
+    ['healthSync', '"on"'],
+    ['setupDismissed', '1'],
   ])('falls back to the default for a malformed %s', (key, raw) => {
     writeRaw(key, raw);
     writeRaw('unknownKey', '1');

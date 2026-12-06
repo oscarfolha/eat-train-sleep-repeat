@@ -46,6 +46,27 @@ export function restoreWeighIn(row: WeighInRow): void {
 }
 
 /**
+ * Add weigh-ins read from Apple Health / Health Connect. A day that already
+ * has a weigh-in keeps it. Returns how many were added.
+ */
+export function importWeighIns(list: readonly { date: string; kg: number }[]): number {
+  return db.transaction((tx) => {
+    let n = 0;
+    for (const { date, kg } of list) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isValidWeightKg(kg)) continue;
+      const row = tx
+        .insert(weighIns)
+        .values({ date, weightKg: Math.round(kg * 10) / 10 })
+        .onConflictDoNothing()
+        .returning({ id: weighIns.id })
+        .get();
+      if (row) n += 1;
+    }
+    return n;
+  });
+}
+
+/**
  * Energy eaten per day in the inclusive range: meals logged as done (with
  * the chosen options) plus off-plan food. Days with nothing logged are
  * missing from the map: unknown, not zero.

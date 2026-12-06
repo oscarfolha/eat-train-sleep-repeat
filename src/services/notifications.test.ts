@@ -245,6 +245,37 @@ describe('check-in reminder', () => {
   });
 });
 
+describe('bedtime reminder', () => {
+  const sleep = { goalMin: 480, bedtime: '23:00', windDownMin: 30, reminder: true };
+
+  it('schedules a wind-down reminder each evening and reserves the slots', async () => {
+    useSettings.setState({ sleep });
+    const { templateId } = makeMealWithFood({ time: '23:50' });
+    for (let i = 1; i < 10; i++) makeMealWithFood({ templateId, time: `23:5${i}` });
+    await sync();
+    const bedtimes = ids().filter((id) => id.startsWith('bedtime-'));
+    expect(bedtimes.length).toBeGreaterThanOrEqual(6);
+    expect(ids().filter((id) => id.startsWith('meal-'))).toHaveLength(56 - bedtimes.length);
+    const content = mockOs.scheduled.get(bedtimes[0])!.content as {
+      title: string;
+      data: { kind: string };
+    };
+    expect(content.data.kind).toBe('bedtime');
+    expect(content.title).toBe('Time to wind down');
+  });
+
+  it('is idempotent and cancelled when turned off', async () => {
+    useSettings.setState({ sleep });
+    await sync();
+    Notifications.scheduleNotificationAsync.mockClear();
+    await sync();
+    expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    useSettings.setState({ sleep: { ...sleep, reminder: false } });
+    await sync();
+    expect(ids().some((id) => id.startsWith('bedtime-'))).toBe(false);
+  });
+});
+
 describe('notification responses', () => {
   const response = (actionIdentifier: string, data: unknown) =>
     ({
@@ -286,6 +317,14 @@ describe('notification responses', () => {
         response('default', { kind: 'checkin', date: '2026-12-05' }),
       ),
     ).toBe('open-weight');
+  });
+
+  it('a bedtime reminder opens the sleep sheet', async () => {
+    expect(
+      await handleNotificationResponse(
+        response('default', { kind: 'bedtime', date: '2026-12-05' }),
+      ),
+    ).toBe('open-sleep');
   });
 
   it('a plain tap opens Today', async () => {

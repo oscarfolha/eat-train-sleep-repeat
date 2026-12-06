@@ -13,10 +13,16 @@ export function TimeField({
   value,
   onChange,
   label,
+  testID,
+  compact = false,
 }: {
   value: string;
   onChange: (hhmm: string) => void;
   label: string;
+  /** `<id>` on the pill, `<id>-picker` on the iOS spinner. */
+  testID?: string;
+  /** Smaller pill, for use inside a card. */
+  compact?: boolean;
 }) {
   const c = useTheme();
   const s = useStyles();
@@ -46,15 +52,22 @@ export function TimeField({
   return (
     <View style={s.wrap}>
       <Pressable
+        testID={testID}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${f.time(value)}`}
         onPress={press}
-        style={({ pressed }) => [s.pill, open && s.pillOpen, pressed && { opacity: 0.8 }]}>
-        <Icon name="clock" size={18} color={c.accentText} />
-        <Text variant="title">{f.time(value)}</Text>
+        style={({ pressed }) => [
+          s.pill,
+          compact && s.pillCompact,
+          open && s.pillOpen,
+          pressed && { opacity: 0.8 },
+        ]}>
+        <Icon name="clock" size={compact ? 14 : 18} color={c.accentText} />
+        <Text variant={compact ? 'bodyStrong' : 'title'}>{f.time(value)}</Text>
       </Pressable>
       {open && Platform.OS === 'ios' ? (
         <DateTimePicker
+          testID={testID ? `${testID}-picker` : undefined}
           value={date}
           mode="time"
           display="spinner"
@@ -80,6 +93,12 @@ const useStyles = makeStyles((c) =>
       height: 56,
       borderRadius: radius.lg,
       backgroundColor: c.cardHigh,
+    },
+    pillCompact: {
+      height: 36,
+      paddingHorizontal: space.md,
+      gap: space.sm,
+      borderRadius: radius.md,
     },
     pillOpen: { borderWidth: 1, borderColor: c.accent },
   }),

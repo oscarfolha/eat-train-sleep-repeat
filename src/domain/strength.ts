@@ -71,3 +71,90 @@ export function personalRecordSets(
   }
   return out;
 }
+
+/** Weight steps for the overload suggestion: 2.5 kg, or 5 lb in imperial. */
+export const OVERLOAD_STEP_KG = 2.5;
+export const OVERLOAD_STEP_LB = 5;
+const KG_PER_LB = 1 / 2.20462262;
+
+export interface OverloadSuggestion {
+  /** Weight to try this time, kg. */
+  weightKg: number;
+  /** Last time's working weight, kg. */
+  fromKg: number;
+}
+
+/**
+ * Progressive overload: when every set last time reached the target reps at
+ * the same weight (or more), suggest one step heavier. No suggestion without
+ * a weight, without a rep target, or when a set fell short.
+ */
+export function overloadSuggestion(
+  lastSets: readonly { reps: number | null; weightKg: number | null }[],
+  targetReps: number | null,
+  units: 'metric' | 'imperial',
+): OverloadSuggestion | null {
+  if (lastSets.length === 0 || targetReps === null || targetReps < 1) return null;
+  const weights = lastSets.map((s) => s.weightKg ?? 0);
+  const fromKg = Math.min(...weights);
+  if (!(fromKg > 0)) return null;
+  if (lastSets.some((s) => (s.reps ?? 0) < targetReps)) return null;
+  const step = units === 'metric' ? OVERLOAD_STEP_KG : OVERLOAD_STEP_LB * KG_PER_LB;
+  return { weightKg: Math.round((fromKg + step) * 100) / 100, fromKg };
+}
+
+/** Sets ticked and sets planned in a session, skipped exercises left out. */
+export function sessionProgress(
+  exercises: readonly { skipped: boolean; sets: readonly { completed: boolean }[] }[],
+): { done: number; total: number } {
+  let done = 0;
+  let total = 0;
+  for (const e of exercises) {
+    if (e.skipped) continue;
+    total += e.sets.length;
+    done += e.sets.filter((s) => s.completed).length;
+  }
+  return { done, total };
+}
+
+/** "12:05" or "1:02:05" for an elapsed time in seconds. */
+export function formatElapsed(totalSec: number): string {
+  const sec = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const mm = h > 0 ? String(m).padStart(2, '0') : String(m);
+  return `${h > 0 ? `${h}:` : ''}${mm}:${String(s).padStart(2, '0')}`;
+}
+
+/** "60 kg × 8" style summary of last time's sets, compressed: "60 kg × 8, 8, 7". */
+export function lastTimeSummary(
+  sets: readonly { reps: number | null; weightKg: number | null; durationSec: number | null }[],
+  weight: (kg: number) => string,
+  minutes: (n: number) => string,
+): string | null {
+  if (sets.length === 0) return null;
+  if (sets.every((s) => s.reps === null && s.durationSec !== null)) {
+    return sets.map((s) => minutes(Math.round((s.durationSec ?? 0) / 60))).join(', ');
+  }
+  const parts: string[] = [];
+  let i = 0;
+  while (i < sets.length) {
+    const w = sets[i].weightKg;
+    const reps: string[] = [];
+    while (i < sets.length && sets[i].weightKg === w) {
+      reps.push(String(sets[i].reps ?? 0));
+      i++;
+    }
+    parts.push(w ? `${weight(w)} × ${reps.join(', ')}` : `× ${reps.join(', ')}`);
+  }
+  return parts.join(' · ');
+}
+
+/** Equipment that takes a weight; without any, an empty weight means bodyweight. */
+const LOADED_EQUIPMENT = new Set(['barbell', 'dumbbell', 'cable', 'ez_bar', 'kettlebell']);
+
+/** The exercise is usually done with an added weight (so "no weight yet" asks for one). */
+export function usesWeight(equipment: readonly string[]): boolean {
+  return equipment.some((e) => LOADED_EQUIPMENT.has(e));
+}
