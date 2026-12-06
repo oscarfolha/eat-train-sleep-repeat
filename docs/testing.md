@@ -44,8 +44,9 @@ Flows drive the real app on an emulator: real native tabs, keyboard, notificatio
   subflows/                # reusable steps (fresh launch, onboarding, create a plan)
   01-onboarding.yaml       # one file per feature, tagged
   ...
-  12-train-workout.yaml    # Train: workout, week, live session, Today (smoke)
+  12-train-workout.yaml    # Train: library filters, workout, week, live session (typed weight), Today (smoke)
   13-train-history.yaml    # Train: an off-plan session and History
+  14-train-burned.yaml     # Train: done row on Today matches the day's Burned total
   user-guide-train/        # Train user guide screenshots (not in the regular run)
 ```
 

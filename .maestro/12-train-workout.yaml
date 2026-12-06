@@ -1,5 +1,6 @@
-# Feature: Train tab. Create a workout, add 2 exercises, plan it for every day
-# (so today included) and check it shows on Train and Week.
+# Feature: Train tab. Create a workout (library filters), add 2 exercises, plan it
+# for every day (so today included), check Train and Week, then a live session
+# with a typed weight that fills the later sets.
 appId: com.eattrainsleeprepeat.app
 tags: [train, smoke]
 ---
@@ -13,9 +14,17 @@ tags: [train, smoke]
 # Two exercises from the library.
 - tapOn:
     id: workout-add-exercise
+# Muscle and equipment filters narrow the library (chest + barbell).
+- tapOn:
+    id: exercise-picker-muscle-chest
+- tapOn:
+    id: exercise-picker-equipment-barbell
 - tapOn:
     id: exercise-picker-search
 - inputText: bench press
+- assertVisible:
+    id: exercise-picker-row-.*
+    index: 0
 - tapOn:
     id: exercise-picker-row-.*
     index: 0
@@ -73,6 +82,20 @@ tags: [train, smoke]
 - assertVisible:
     id: session-set-.*-check
     index: 0
+# A typed weight carries to the later sets not done yet.
+- tapOn:
+    id: session-set-.*-weight
+    index: 0
+- tapOn:
+    id: session-set-.*-input
+- eraseText
+- inputText: '62.5'
+# Enter saves and closes the keyboard (no hideKeyboard: on Android it would press
+# Back and leave the session).
+- pressKey: Enter
+- assertVisible:
+    text: 62.5 kg
+    index: 1
 - tapOn:
     id: session-set-.*-check
     index: 0
