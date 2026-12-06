@@ -37,6 +37,10 @@ const ICONS = {
   cloud: { ios: 'icloud', android: 'cloud' },
   info: { ios: 'info.circle', android: 'info' },
   barcode: { ios: 'barcode', android: 'barcode' },
+  copy: { ios: 'doc.on.doc', android: 'content_copy' },
+  water: { ios: 'drop.fill', android: 'water_drop' },
+  waterOutline: { ios: 'drop', android: 'water_drop' },
+  trophy: { ios: 'trophy.fill', android: 'emoji_events' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

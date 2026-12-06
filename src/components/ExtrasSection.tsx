@@ -2,15 +2,23 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
-import { deleteFoodLog } from '@/data/foodLogs';
+import { deleteFoodLog, recentExtras, repeatFoodLog, restoreFoodLog } from '@/data/foodLogs';
+import { useLiveQuery } from '@/db/live';
 import type { FoodLogRow } from '@/db/schema';
 import { sumMacros } from '@/domain/nutrition';
 import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { openPicker } from '@/navigation';
+import { showToast } from '@/stores/toast';
 import { makeStyles, radius, space } from '@/theme';
 
-import { Button, Divider, IconButton, SectionHeader, Text } from './ui';
+import { Button, Chip, Divider, IconButton, SectionHeader, Text } from './ui';
+
+/** Delete an extra, with an Undo toast that puts it back as it was. */
+function removeWithUndo(log: FoodLogRow, message: string) {
+  deleteFoodLog(log.id);
+  showToast(message, () => restoreFoodLog(log));
+}
 
 /** Today: food eaten outside the plan, plus buttons to add more. */
 export function ExtrasSection({ date, logs }: { date: string; logs: readonly FoodLogRow[] }) {
@@ -18,6 +26,7 @@ export function ExtrasSection({ date, logs }: { date: string; logs: readonly Foo
   const t = useT();
   const f = useFormat();
   const total = sumMacros(logs).kcal;
+  const recent = useLiveQuery(() => recentExtras(date), ['food_logs'], [date]);
 
   return (
     <View style={s.root}>
@@ -59,13 +68,35 @@ export function ExtrasSection({ date, logs }: { date: string; logs: readonly Foo
                   icon="close"
                   size={28}
                   label={t('today.removeExtra')}
-                  onPress={() => deleteFoodLog(log.id)}
+                  onPress={() => removeWithUndo(log, t('toast.extraRemoved', { name: log.name }))}
                   testID={`today-extra-${i}-remove`}
                 />
               </View>
             </Animated.View>
           ))
         )}
+        {recent.length > 0 ? (
+          <View style={s.repeat} testID="today-repeat">
+            <Text variant="overline" tone="faint">
+              {t('today.repeatTitle')}
+            </Text>
+            <View style={s.chips}>
+              {recent.map((r, i) => (
+                <Chip
+                  key={r.id}
+                  icon="add"
+                  label={`${r.name} · ${f.energyNumber(r.kcal)}`}
+                  accessibilityLabel={t('today.repeatLabel', {
+                    name: r.name,
+                    energy: f.energy(r.kcal),
+                  })}
+                  onPress={() => repeatFoodLog(r.id, date)}
+                  testID={`today-repeat-${i}`}
+                />
+              ))}
+            </View>
+          </View>
+        ) : null}
         <View style={s.actions}>
           <Button
             label={t('today.addExtra')}
@@ -103,5 +134,7 @@ const useStyles = makeStyles((c) =>
     row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 2 },
     text: { flex: 1, gap: 2 },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+    repeat: { gap: space.sm },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   }),
 );

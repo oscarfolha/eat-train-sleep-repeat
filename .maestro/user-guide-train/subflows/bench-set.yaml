@@ -1,0 +1,30 @@
+# An empty session with incline bench press, one set at ${WEIGHT} kg ticked.
+# Ends in the session with the rest timer skipped.
+appId: com.eattrainsleeprepeat.app
+---
+- scrollUntilVisible:
+    element:
+      id: train-start-empty
+- tapOn:
+    id: train-start-empty
+- tapOn:
+    id: session-add-exercise
+- tapOn:
+    id: exercise-picker-search
+- inputText: incline bench press
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- tapOn:
+    id: session-set-.*-weight
+    index: 0
+- tapOn:
+    id: session-set-.*-input
+- eraseText
+- inputText: ${WEIGHT}
+- pressKey: Enter
+- tapOn:
+    id: session-set-.*-check
+    index: 0
+- tapOn:
+    id: session-rest-skip

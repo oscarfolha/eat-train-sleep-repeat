@@ -47,6 +47,8 @@ Flows drive the real app on an emulator: real native tabs, keyboard, notificatio
   12-train-workout.yaml    # Train: library filters, workout, week, live session (typed weight), Today (smoke)
   13-train-history.yaml    # Train: an off-plan session and History
   14-train-burned.yaml     # Train: done row on Today matches the day's Burned total
+  15-today-quick-wins.yaml # Today: energy left, water, earlier day + Ate as planned + Undo, log again (smoke)
+  16-plans-train-quick-wins.yaml # Copy a meal, duplicate template/workout, free limit, PR badge, session note
   user-guide-train/        # Train user guide screenshots (not in the regular run)
 ```
 

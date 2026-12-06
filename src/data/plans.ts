@@ -154,6 +154,120 @@ export function updateTemplate(id: number, patch: { name?: string; color?: strin
   db.update(dayTemplates).set(set).where(eq(dayTemplates.id, id)).run();
 }
 
+/** Copy a meal's groups, options and items into another meal, in order. */
+function copyMealTree(tx: Tx, fromMealId: number, toMealId: number): void {
+  const groups = tx
+    .select()
+    .from(mealGroups)
+    .where(eq(mealGroups.mealId, fromMealId))
+    .orderBy(asc(mealGroups.sortOrder), asc(mealGroups.id))
+    .all();
+  for (const g of groups) {
+    const groupId = tx
+      .insert(mealGroups)
+      .values({ mealId: toMealId, label: g.label, sortOrder: g.sortOrder })
+      .returning({ id: mealGroups.id })
+      .get().id;
+    const options = tx
+      .select()
+      .from(mealOptions)
+      .where(eq(mealOptions.mealGroupId, g.id))
+      .orderBy(asc(mealOptions.sortOrder), asc(mealOptions.id))
+      .all();
+    for (const o of options) {
+      const optionId = tx
+        .insert(mealOptions)
+        .values({
+          mealGroupId: groupId,
+          label: o.label,
+          sortOrder: o.sortOrder,
+          isDefault: o.isDefault,
+        })
+        .returning({ id: mealOptions.id })
+        .get().id;
+      const items = tx
+        .select({
+          foodId: mealOptionItems.foodId,
+          quantity: mealOptionItems.quantity,
+          sortOrder: mealOptionItems.sortOrder,
+        })
+        .from(mealOptionItems)
+        .where(eq(mealOptionItems.mealOptionId, o.id))
+        .orderBy(asc(mealOptionItems.sortOrder), asc(mealOptionItems.id))
+        .all();
+      if (items.length > 0) {
+        tx.insert(mealOptionItems)
+          .values(items.map((it) => ({ ...it, mealOptionId: optionId })))
+          .run();
+      }
+    }
+  }
+}
+
+/** Copy a whole meal (times, reminder, versions, foods) into `tx`'s template. */
+function copyMeal(tx: Tx, mealId: number, dayTemplateId: number): number {
+  const meal = tx.select().from(meals).where(eq(meals.id, mealId)).get();
+  if (!meal) throw new Error(`Meal ${mealId} not found`);
+  const id = tx
+    .insert(meals)
+    .values({
+      dayTemplateId,
+      name: meal.name,
+      timeHHMM: meal.timeHHMM,
+      reminderEnabled: meal.reminderEnabled,
+      sortOrder: meal.sortOrder,
+      versioned: meal.versioned,
+    })
+    .returning({ id: meals.id })
+    .get().id;
+  copyMealTree(tx, mealId, id);
+  return id;
+}
+
+/** Copy a meal into a template (the same one or another). Returns the new meal id. */
+export function copyMealToTemplate(mealId: number, dayTemplateId: number): number {
+  return db.transaction((tx) => copyMeal(tx, mealId, dayTemplateId));
+}
+
+/**
+ * New template with a copy of every meal of `id`, named "<name> (copy)".
+ * Counts against the free limit like `createTemplate`; not assigned to any day.
+ */
+export function duplicateTemplate(id: number, copySuffix = 'copy'): number {
+  return db.transaction((tx) => {
+    const source = tx.select().from(dayTemplates).where(eq(dayTemplates.id, id)).get();
+    if (!source) throw new Error(`Template ${id} not found`);
+    // count() always returns one row.
+    const existing = tx.select({ n: count() }).from(dayTemplates).get()!.n;
+    if (existing >= FREE_TEMPLATE_LIMIT)
+      throw new LimitReachedError(FREE_TEMPLATE_LIMIT, 'templates');
+    const name = copyName(source.name, copySuffix, LIMITS.templateNameMax);
+    const newId = tx
+      .insert(dayTemplates)
+      .values({
+        name,
+        color: TEMPLATE_COLORS[existing % TEMPLATE_COLORS.length],
+        sortOrder: existing,
+      })
+      .returning({ id: dayTemplates.id })
+      .get().id;
+    const mealIds = tx
+      .select({ id: meals.id })
+      .from(meals)
+      .where(eq(meals.dayTemplateId, id))
+      .orderBy(asc(meals.timeHHMM), asc(meals.sortOrder), asc(meals.id))
+      .all();
+    for (const m of mealIds) copyMeal(tx, m.id, newId);
+    return newId;
+  });
+}
+
+/** "Push day (copy)", shortened so it fits `max` characters. */
+export function copyName(name: string, suffix: string, max: number): string {
+  const tail = ` (${suffix})`;
+  return `${name.slice(0, Math.max(1, max - tail.length)).trimEnd()}${tail}`;
+}
+
 export function deleteTemplate(id: number): void {
   db.delete(dayTemplates).where(eq(dayTemplates.id, id)).run();
 }

@@ -62,7 +62,11 @@ The template shows every meal with its time and calories, and the **Day total** 
   <img src="user-guide/images/plans-2-template.png" width="260" alt="Template with four meals and the day total">
 </p>
 
-The Plans tab lists your templates with the weekdays that use them, and the [Details](#body-details-and-plan-verdict) card. The free version holds 2 templates. To delete a template, open it and tap **Delete template** at the bottom; days that used it go back to "No plan".
+The Plans tab lists your templates with the weekdays that use them, and the [Details](#body-details-and-plan-verdict) card. The free version holds 2 templates.
+
+**Duplicate a template.** Your rest day is often your training day minus a snack. Open a template and tap **Duplicate template** at the bottom: you get a copy named "… (copy)" with every meal, version, alternative and food, ready to edit. The copy isn't assigned to any day. It counts toward the free limit of 2 templates.
+
+To delete a template, open it and tap **Delete template** at the bottom; days that used it go back to "No plan".
 
 ## The meal editor
 
@@ -93,8 +97,11 @@ When your plan offers two different versions of a whole meal, tap **Add a versio
 **Other options**
 
 - **Reminder**: turn off the reminder for this one meal.
+- **Copy this meal to**: tap a template to copy the meal there, with its time, versions and foods (tap the same template to copy it within the day). Handy when breakfast is the same every day. **Undo** in the message at the top removes the copy.
 - **Delete meal** at the bottom removes the meal from the template.
 - To edit a meal later, open the template in **Plans** and tap the meal.
+
+<img src="user-guide/images/plans-6-copy-meal.png" width="260" alt="Copy this meal to Training day or Rest day">
 
 ## Adding foods
 
@@ -155,9 +162,13 @@ The **Week** tab shows which template each weekday follows. Your first template 
 
 If you don't follow the plan at weekends, turn off **Include weekend** in [Settings](#settings).
 
+While a single template fills your whole week, the Week tab suggests making a second one (such as a Rest day), with a button that takes you to **Plans**.
+
 ## Today
 
-**Today** shows the meals of today's template in time order, with your progress at the top: calories eaten against planned, the number of meals done, and protein, carbs and fat. Tap the template name to open it.
+**Today** shows the meals of today's template in time order, with your progress at the top. The ring shows the calories **left** to eat from your plan (or how much you're **over**, in orange), next to what you've eaten, the number of meals done, and protein, carbs and fat. Tap the template name to open it.
+
+Next to the template name, a flame shows your **streak**: the days in a row you've logged food (a meal ticked or something under **Also eaten today**). Today only adds to it once you've logged something, so it doesn't drop to zero at breakfast.
 
 <img src="user-guide/images/today-1-overview.png" width="260" alt="Today with two meals eaten">
 
@@ -174,6 +185,20 @@ When a meal has versions or alternatives, choose what you ate before you mark it
   <img src="user-guide/images/today-3-alternatives.png" width="260" alt="Choosing rice or sweet potato at lunch">
 </p>
 
+**Ate as planned.** When the day went to plan, tap **Ate as planned**: every meal whose time has passed and isn't logged yet is marked eaten, with its planned version and foods. Meals later in the day are left alone. Tap **Undo** in the message at the top if you didn't mean it.
+
+When the last meal of the day is logged, the phone gives a short buzz and a **Day complete** card appears.
+
+**Earlier days.** Forgot to tick yesterday's dinner? Tap the **‹** arrow at the top to go back a day, up to 7 days. The title shows "Yesterday" or the date, and a line reminds you that you're editing an earlier day. Meals you didn't log show **Not logged**; mark them eaten (they count as eaten at their planned time), use **Ate as planned**, or add extras and water for that day. Tap **›** or **Back to today** to return.
+
+<p>
+  <img src="user-guide/images/today-5-earlier-day.png" width="260" alt="Yesterday, logged with Ate as planned, with the Day complete card">
+</p>
+
+**Water.** Below the extras, tap a glass to log water: tapping the fifth glass fills five. Tap the last full glass again to take one back. The goal shows 8 glasses (about 2 litres); you can log more.
+
+<img src="user-guide/images/today-6-water.png" width="260" alt="Water card with five of eight glasses">
+
 ## Food outside your plan
 
 Ate something that isn't in your plan? Add it under **Also eaten today** so your totals stay right.
@@ -181,11 +206,17 @@ Ate something that isn't in your plan? Add it under **Also eaten today** so your
 - **Add food** opens the food picker (with your recent foods, online search and barcode).
 - **Quick add** is for when you only know the calories, such as a restaurant meal. A name, protein, carbs and fat are optional.
 
-Each extra shows its calories. Tap the remove button next to it to delete it.
+Each extra shows its calories. Tap the remove button next to it to delete it; **Undo** in the message at the top puts it back.
+
+**Log again.** Under the extras, **Log again** lists food you added on earlier days (one per name, newest first), such as your usual coffee or protein bar. Tap one to add it again with the same amount.
 
 <p>
   <img src="user-guide/images/extras-1-quick-add.png" width="260" alt="Quick add form">
   <img src="user-guide/images/extras-2-today.png" width="260" alt="Two extras in Also eaten today">
+</p>
+<p>
+  <img src="user-guide/images/extras-3-again.png" width="260" alt="Log again with yesterday's protein shake">
+  <img src="user-guide/images/extras-4-undo.png" width="260" alt="Removed message with Undo">
 </p>
 
 ## Nutrients
@@ -236,7 +267,7 @@ Logging your weight shows your trend, and over time it measures your real mainte
 2. It logs for today. For a morning you missed, tap the arrows to go back up to 30 days.
 3. Enter your weight and tap **Save**.
 
-Weigh yourself in the morning, before breakfast. The **trend** line smooths out day-to-day water swings; the card shows your last weigh-in, the trend and the change over the last 7 days. To delete a weigh-in, open **Log weight** and remove it from **Recent weigh-ins**.
+Weigh yourself in the morning, before breakfast. The **trend** line smooths out day-to-day water swings; the card shows your last weigh-in, the trend and the change over the last 7 days. To delete a weigh-in, open **Log weight** and remove it from **Recent weigh-ins**; **Undo** puts it back.
 
 <p>
   <img src="user-guide/images/weigh-ins-1-sheet.png" width="260" alt="Logging a weight for yesterday">

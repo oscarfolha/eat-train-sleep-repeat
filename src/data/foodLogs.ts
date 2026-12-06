@@ -1,4 +1,4 @@
-import { desc, eq, max } from 'drizzle-orm';
+import { and, desc, eq, lt, max, ne } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { foodLogs, foods, type FoodLogRow, type FoodRow } from '@/db/schema';
@@ -70,4 +70,60 @@ export function recentFoods(limit = 8): FoodRow[] {
     .limit(limit)
     .all()
     .map((r) => r.food);
+}
+
+/** Put back a deleted log exactly as it was (Undo). */
+export function restoreFoodLog(row: FoodLogRow): void {
+  db.insert(foodLogs).values(row).onConflictDoNothing().run();
+}
+
+/**
+ * Extras from earlier days worth one tap: the newest log per name, newest
+ * first, leaving out names already logged on `date`.
+ */
+export function recentExtras(date: string, limit = 4): FoodLogRow[] {
+  const today = new Set(getFoodLogs(date).map((r) => r.name));
+  const rows = db
+    .select()
+    .from(foodLogs)
+    .where(and(lt(foodLogs.date, date), ne(foodLogs.name, '')))
+    .orderBy(desc(foodLogs.date), desc(foodLogs.createdAt), desc(foodLogs.id))
+    .limit(100)
+    .all();
+  const seen = new Set<string>();
+  const out: FoodLogRow[] = [];
+  for (const r of rows) {
+    if (seen.has(r.name) || today.has(r.name)) continue;
+    seen.add(r.name);
+    out.push(r);
+    if (out.length === limit) break;
+  }
+  return out;
+}
+
+/** Log an earlier extra again on `date`, with the same amounts (a snapshot copy). */
+export function repeatFoodLog(id: number, date: string): number | null {
+  const row = db.select().from(foodLogs).where(eq(foodLogs.id, id)).get();
+  if (!row) return null;
+  const { foodId, quantity, unit, name, kcal, protein, carbs, fat, fiber, sugar, satFat, sodium } =
+    row;
+  return db
+    .insert(foodLogs)
+    .values({
+      date,
+      foodId,
+      quantity,
+      unit,
+      name,
+      kcal,
+      protein,
+      carbs,
+      fat,
+      fiber,
+      sugar,
+      satFat,
+      sodium,
+    })
+    .returning({ id: foodLogs.id })
+    .get().id;
 }

@@ -345,6 +345,8 @@ export const workoutSessions = sqliteTable(
     kcal: real('kcal'),
     /** Marked done in one tap from the plan (no sets logged by hand). Undo deletes it. */
     quickDone: integer('quick_done', { mode: 'boolean' }).notNull().default(false),
+    /** Free text the user wrote about this session ("left shoulder tight"). */
+    note: text('note'),
   },
   (t) => [
     index('workout_sessions_date_idx').on(t.date),
@@ -397,6 +399,17 @@ export const sessionSets = sqliteTable(
       sql`(${t.weightKg} is null or (${t.weightKg} >= 0 and ${t.weightKg} <= 500)) and (${t.reps} is null or (${t.reps} >= 1 and ${t.reps} <= 100))`,
     ),
   ],
+);
+
+/** Glasses of water drunk on a date (one row per day). */
+export const waterLogs = sqliteTable(
+  'water_logs',
+  {
+    /** Local calendar date, YYYY-MM-DD. */
+    date: text('date').primaryKey(),
+    glasses: integer('glasses').notNull(),
+  },
+  (t) => [check('water_logs_glasses_chk', sql`${t.glasses} between 0 and 30`)],
 );
 
 export const settings = sqliteTable('settings', {

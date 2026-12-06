@@ -17,7 +17,7 @@ import { DEFAULT_REST_SEC } from '@/domain/training';
 import { WEEKDAYS, WEEKEND, type Weekday } from '@/domain/types';
 import { cleanText, LIMITS } from '@/domain/validation';
 
-import { TEMPLATE_COLORS } from './plans';
+import { copyName, TEMPLATE_COLORS } from './plans';
 
 export type WorkoutItem = WorkoutExerciseRow & { exercise: ExerciseRow };
 export type WorkoutWithItems = WorkoutRow & { items: WorkoutItem[] };
@@ -40,6 +40,53 @@ export function createWorkout(rawName: string): number {
       .values({ name, color, sortOrder: existing })
       .returning({ id: workouts.id })
       .get().id;
+  });
+}
+
+/**
+ * New workout with the same exercises, sets and targets, named "<name> (copy)".
+ * Not assigned to any day. Counts against the free limit.
+ */
+export function duplicateWorkout(id: number, copySuffix = 'copy'): number {
+  return db.transaction((tx) => {
+    const source = tx.select().from(workouts).where(eq(workouts.id, id)).get();
+    if (!source) throw new Error(`Workout ${id} not found`);
+    // count() always returns one row.
+    const existing = tx.select({ n: count() }).from(workouts).get()!.n;
+    if (existing >= FREE_WORKOUT_LIMIT) throw new LimitReachedError(FREE_WORKOUT_LIMIT, 'workouts');
+    const newId = tx
+      .insert(workouts)
+      .values({
+        name: copyName(source.name, copySuffix, LIMITS.workoutNameMax),
+        color: source.color,
+        sortOrder: existing,
+      })
+      .returning({ id: workouts.id })
+      .get().id;
+    const items = tx
+      .select()
+      .from(workoutExercises)
+      .where(eq(workoutExercises.workoutId, id))
+      .orderBy(asc(workoutExercises.sortOrder), asc(workoutExercises.id))
+      .all();
+    if (items.length > 0) {
+      tx.insert(workoutExercises)
+        .values(
+          items.map((it, i) => ({
+            workoutId: newId,
+            exerciseId: it.exerciseId,
+            sortOrder: i,
+            sets: it.sets,
+            reps: it.reps,
+            durationSec: it.durationSec,
+            targetWeightKg: it.targetWeightKg,
+            restSec: it.restSec,
+            note: it.note,
+          })),
+        )
+        .run();
+    }
+    return newId;
   });
 }
 

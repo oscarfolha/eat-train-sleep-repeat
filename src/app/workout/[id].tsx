@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { colorNameKey } from '@/components/colorName';
 import { ExerciseImage } from '@/components/train/ExerciseImage';
 import { plannedItems, workoutMinutes } from '@/components/train/WorkoutCard';
 import {
@@ -17,6 +18,7 @@ import {
 import { TEMPLATE_COLORS } from '@/data/plans';
 import {
   deleteWorkout,
+  duplicateWorkout,
   getCurrentWeekWorkouts,
   getWorkout,
   moveWorkoutExercise,
@@ -30,6 +32,7 @@ import {
 } from '@/data/workouts';
 import { useLiveQuery } from '@/db/live';
 import { kgToLb } from '@/domain/body';
+import { FREE_WORKOUT_LIMIT, LimitReachedError } from '@/domain/limits';
 import { workoutKcal, validateWorkoutExercise } from '@/domain/training';
 import { toISODate } from '@/domain/time';
 import { WEEKDAYS, WEEKEND, type Weekday } from '@/domain/types';
@@ -60,6 +63,10 @@ function WorkoutEditor({ workout }: { workout: WorkoutWithItems }) {
   const s = useStyles();
   const t = useT();
   const f = useFormat();
+  const colorLabel = (color: string) => {
+    const key = colorNameKey(color);
+    return key ? t(key) : color;
+  };
   const today = toISODate(useNow());
   const body = useBurnBody();
   const weekendEnabled = useSettings((st) => st.weekendEnabled);
@@ -93,6 +100,19 @@ function WorkoutEditor({ workout }: { workout: WorkoutWithItems }) {
 
   const planned = plannedItems(workout);
 
+  const duplicate = () => {
+    try {
+      const id = duplicateWorkout(workout.id, t('common.copySuffix'));
+      router.replace(`/workout/${id}`);
+    } catch (e) {
+      Alert.alert(
+        e instanceof LimitReachedError
+          ? t('train.limitReached', { count: FREE_WORKOUT_LIMIT })
+          : t('common.error'),
+      );
+    }
+  };
+
   return (
     <>
       <Stack.Screen options={{ title: workout.name }} />
@@ -116,7 +136,7 @@ function WorkoutEditor({ workout }: { workout: WorkoutWithItems }) {
                 key={color}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: color === workout.color }}
-                accessibilityLabel={color}
+                accessibilityLabel={colorLabel(color)}
                 onPress={() => setWorkoutColor(workout.id, color)}
                 style={[
                   s.swatch,
@@ -192,12 +212,19 @@ function WorkoutEditor({ workout }: { workout: WorkoutWithItems }) {
           </Text>
 
           <Button
+            label={t('workout.duplicate')}
+            icon="copy"
+            variant="secondary"
+            onPress={duplicate}
+            testID="workout-duplicate"
+            style={s.delete}
+          />
+          <Button
             label={t('workout.delete')}
             variant="danger"
             icon="trash"
             onPress={confirmDelete}
             testID="workout-delete"
-            style={s.delete}
           />
         </View>
       </Screen>

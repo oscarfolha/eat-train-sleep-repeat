@@ -4,6 +4,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { TimeField } from '@/components/TimeField';
+import { UndoToast } from '@/components/UndoToast';
 import {
   Button,
   KEYBOARD_DONE_ID,
@@ -22,6 +23,7 @@ import {
 } from '@/components/ui';
 import {
   addMealVersion,
+  copyMealToTemplate,
   deleteMeal,
   getMealPlan,
   removeItem,
@@ -36,9 +38,10 @@ import { itemMacros, mealMacros, optionMacros } from '@/domain/nutrition';
 import type { PlanItem, PlanMeal, PlanOption } from '@/domain/types';
 import { cleanText, LIMITS, validateQuantity } from '@/domain/validation';
 import { useFormat } from '@/hooks/useFormat';
-import { PLAN_TABLES } from '@/hooks/usePlanData';
+import { PLAN_TABLES, useTemplates } from '@/hooks/usePlanData';
 import { openPicker } from '@/navigation';
 import { localizedFoodName, useT } from '@/i18n';
+import { showToast } from '@/stores/toast';
 import { fonts, makeStyles, radius, space, useTheme } from '@/theme';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
@@ -72,6 +75,12 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
     !meal.versioned && meal.groups.length > 0 && meal.groups.every((g) => g.options.length === 1);
 
   const addVersion = () => setActiveVersionId(addMealVersion(meal.id, activeVersion?.id));
+  const templates = useTemplates();
+
+  const copyTo = (templateId: number, templateName: string) => {
+    const copyId = copyMealToTemplate(meal.id, templateId);
+    showToast(t('meal.copied', { name: templateName }), () => deleteMeal(copyId));
+  };
 
   const saveName = () => {
     const clean = cleanText(name, LIMITS.mealNameMax);
@@ -93,122 +102,146 @@ function MealEditor({ meal }: { meal: PlanMeal }) {
     ]);
 
   return (
-    <Screen
-      nativeHeader
-      footer={
-        <Button
-          label={t('meal.addFood')}
-          icon="add"
-          size="lg"
-          onPress={() =>
-            openPicker(
-              activeVersion
-                ? { kind: 'option', optionId: activeVersion.id }
-                : { kind: 'newGroup', mealId: meal.id },
-            )
-          }
-          testID="meal-add-food"
-        />
-      }>
-      <View style={s.stack}>
-        <TextField
-          label={t('meal.name')}
-          testID="meal-name"
-          value={name}
-          onChangeText={setName}
-          onBlur={saveName}
-          maxLength={LIMITS.mealNameMax}
-          returnKeyType="done"
-        />
-        <View style={s.timeRow}>
-          <TimeField
-            value={meal.timeHHMM}
-            onChange={(timeHHMM) => updateMeal(meal.id, { timeHHMM })}
-            label={t('meal.time')}
+    <View style={s.root}>
+      <Screen
+        nativeHeader
+        footer={
+          <Button
+            label={t('meal.addFood')}
+            icon="add"
+            size="lg"
+            onPress={() =>
+              openPicker(
+                activeVersion
+                  ? { kind: 'option', optionId: activeVersion.id }
+                  : { kind: 'newGroup', mealId: meal.id },
+              )
+            }
+            testID="meal-add-food"
           />
-          <View style={s.totals}>
-            <Text variant="numberLarge" style={s.kcal}>
-              {f.energyNumber(totals.kcal)}
-            </Text>
-            <Text variant="caption" tone="muted">
-              {f.energyLabel}
+        }>
+        <View style={s.stack}>
+          <TextField
+            label={t('meal.name')}
+            testID="meal-name"
+            value={name}
+            onChangeText={setName}
+            onBlur={saveName}
+            maxLength={LIMITS.mealNameMax}
+            returnKeyType="done"
+          />
+          <View style={s.timeRow}>
+            <TimeField
+              value={meal.timeHHMM}
+              onChange={(timeHHMM) => updateMeal(meal.id, { timeHHMM })}
+              label={t('meal.time')}
+            />
+            <View style={s.totals}>
+              <Text variant="numberLarge" style={s.kcal}>
+                {f.energyNumber(totals.kcal)}
+              </Text>
+              <Text variant="caption" tone="muted">
+                {f.energyLabel}
+              </Text>
+            </View>
+          </View>
+          <Text variant="caption" tone="muted">
+            <Text variant="caption" color={c.protein}>
+              ●
+            </Text>{' '}
+            {f.grams(totals.protein)}
+            {'   '}
+            <Text variant="caption" color={c.carbs}>
+              ●
+            </Text>{' '}
+            {f.grams(totals.carbs)}
+            {'   '}
+            <Text variant="caption" color={c.fat}>
+              ●
+            </Text>{' '}
+            {f.grams(totals.fat)}
+          </Text>
+          <Card>
+            <Row
+              icon={meal.reminderEnabled ? 'bell' : 'bellOff'}
+              title={t('meal.reminder')}
+              subtitle={t('meal.reminderHint')}
+              right={
+                <Toggle
+                  label={t('meal.reminder')}
+                  testID="meal-reminder"
+                  value={meal.reminderEnabled}
+                  onChange={(reminderEnabled) => updateMeal(meal.id, { reminderEnabled })}
+                />
+              }
+            />
+          </Card>
+        </View>
+
+        {activeVersion ? (
+          <VersionsEditor
+            groupId={meal.groups[0].id}
+            versions={versions}
+            active={activeVersion}
+            onSelect={setActiveVersionId}
+            onAdd={addVersion}
+          />
+        ) : (
+          <>
+            <SectionHeader title={t('meal.foods')} />
+            <FoodGroups meal={meal} />
+            {canAddVersion ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={addVersion}
+                testID="meal-add-version"
+                style={s.addVersion}>
+                <Icon name="swap" size={16} color={c.accentText} />
+                <View style={s.addVersionText}>
+                  <Text variant="bodyStrong" tone="accent">
+                    {t('meal.addVersion')}
+                  </Text>
+                  <Text variant="caption" tone="muted">
+                    {t('meal.addVersionHint')}
+                  </Text>
+                </View>
+              </Pressable>
+            ) : null}
+          </>
+        )}
+
+        {templates.length > 0 ? (
+          <View style={s.copy}>
+            <SectionHeader title={t('meal.copyTo')} />
+            <View style={s.copyChips}>
+              {templates.map((tp, i) => (
+                <Chip
+                  key={tp.id}
+                  icon="copy"
+                  color={tp.color}
+                  label={tp.name}
+                  onPress={() => copyTo(tp.id, tp.name)}
+                  testID={`meal-copy-${i}`}
+                />
+              ))}
+            </View>
+            <Text variant="caption" tone="faint">
+              {t('meal.copyToHint')}
             </Text>
           </View>
-        </View>
-        <Text variant="caption" tone="muted">
-          <Text variant="caption" color={c.protein}>
-            ●
-          </Text>{' '}
-          {f.grams(totals.protein)}
-          {'   '}
-          <Text variant="caption" color={c.carbs}>
-            ●
-          </Text>{' '}
-          {f.grams(totals.carbs)}
-          {'   '}
-          <Text variant="caption" color={c.fat}>
-            ●
-          </Text>{' '}
-          {f.grams(totals.fat)}
-        </Text>
-        <Card>
-          <Row
-            icon={meal.reminderEnabled ? 'bell' : 'bellOff'}
-            title={t('meal.reminder')}
-            subtitle={t('meal.reminderHint')}
-            right={
-              <Toggle
-                label={t('meal.reminder')}
-                testID="meal-reminder"
-                value={meal.reminderEnabled}
-                onChange={(reminderEnabled) => updateMeal(meal.id, { reminderEnabled })}
-              />
-            }
-          />
-        </Card>
-      </View>
+        ) : null}
 
-      {activeVersion ? (
-        <VersionsEditor
-          groupId={meal.groups[0].id}
-          versions={versions}
-          active={activeVersion}
-          onSelect={setActiveVersionId}
-          onAdd={addVersion}
+        <Button
+          label={t('meal.delete')}
+          icon="trash"
+          variant="danger"
+          onPress={confirmDelete}
+          style={s.delete}
+          testID="meal-delete"
         />
-      ) : (
-        <>
-          <SectionHeader title={t('meal.foods')} />
-          <FoodGroups meal={meal} />
-          {canAddVersion ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={addVersion}
-              testID="meal-add-version"
-              style={s.addVersion}>
-              <Icon name="swap" size={16} color={c.accentText} />
-              <View style={s.addVersionText}>
-                <Text variant="bodyStrong" tone="accent">
-                  {t('meal.addVersion')}
-                </Text>
-                <Text variant="caption" tone="muted">
-                  {t('meal.addVersionHint')}
-                </Text>
-              </View>
-            </Pressable>
-          ) : null}
-        </>
-      )}
-
-      <Button
-        label={t('meal.delete')}
-        icon="trash"
-        variant="danger"
-        onPress={confirmDelete}
-        style={s.delete}
-        testID="meal-delete"
-      />
-    </Screen>
+      </Screen>
+      <UndoToast inset={false} />
+    </View>
   );
 }
 
@@ -533,6 +566,9 @@ const useStyles = makeStyles((c) =>
       color: c.text,
       paddingVertical: 0,
     },
+    root: { flex: 1 },
+    copy: { gap: space.sm },
+    copyChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
     delete: { marginTop: space.xxxl },
     versions: { gap: space.md },
     tabs: { gap: space.sm, paddingVertical: 2 },

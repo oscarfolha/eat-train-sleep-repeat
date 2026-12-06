@@ -62,6 +62,7 @@ export function Chip({
   onPress,
   color,
   icon,
+  accessibilityLabel,
   testID,
 }: {
   label: string;
@@ -69,6 +70,8 @@ export function Chip({
   onPress?: () => void;
   color?: string;
   icon?: IconName;
+  /** Spoken instead of `label` when the label alone is unclear. */
+  accessibilityLabel?: string;
   testID?: string;
 }) {
   const c = useTheme();
@@ -77,6 +80,7 @@ export function Chip({
     <Pressable
       testID={testID}
       accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: !!selected }}
       disabled={!onPress}
       onPress={() => {

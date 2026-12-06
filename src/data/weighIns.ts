@@ -40,6 +40,11 @@ export function deleteWeighIn(id: number): void {
   db.delete(weighIns).where(eq(weighIns.id, id)).run();
 }
 
+/** Put back a deleted weigh-in (Undo). A newer weigh-in of the same day wins. */
+export function restoreWeighIn(row: WeighInRow): void {
+  db.insert(weighIns).values(row).onConflictDoNothing().run();
+}
+
 /**
  * Energy eaten per day in the inclusive range: meals logged as done (with
  * the chosen options) plus off-plan food. Days with nothing logged are
