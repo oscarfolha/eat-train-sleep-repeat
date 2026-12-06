@@ -12,6 +12,7 @@ Meal-plan and training app (Expo SDK 58, React Native 0.88, TypeScript strict). 
 - `npm run db:generate`: after editing `src/db/schema.ts`, creates a migration in `drizzle/`
 - `npm run exercises:build`: rebuilds the exercise library from wger (by hand, never at runtime; see `scripts/build-exercises.mjs`). Only CC0 / CC-BY / CC-BY-SA records; every photo keeps author and licence for the credits screen. Bump the exercise seed version when the output changes.
 - Node 24 (`.nvmrc`). Add native packages with `npx expo install`.
+- `overrides` in `package.json` pin patched `minimatch`, `glob`, `test-exclude` and drizzle-kit's nested `esbuild` (npm audit advisories in dev tooling). Drop each one once its parent package (jest, jest-expo, drizzle-kit, expo) ships the fix, and re-run `npm audit`.
 
 ## Layout (`src/`)
 - `app/`: Expo Router routes only (never tests: every file there is a route; screen tests go in `src/__tests__/`). `(tabs)/` = Today, Week, Plans, Train, Settings (NativeTabs). Stack screens: `template/[id]`, `meal/[id]`, `meal/new` (sheet), `week/[weekday]` (sheet), `food/picker` and `food/edit` (modals), `onboarding`, `workout/[id]`, `session/[id]`, `exercise/[id]`, `exercise/picker` and `exercise/edit` (modals), `exercise/credits`, `train/history`. `_layout.tsx` runs migrations, boots the store, and uses `Stack.Protected` to gate on `onboarded`.
