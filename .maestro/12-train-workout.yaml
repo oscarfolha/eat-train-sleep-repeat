@@ -1,0 +1,111 @@
+# Feature: Train tab. Create a workout, add 2 exercises, plan it for every day
+# (so today included) and check it shows on Train and Week.
+appId: com.eattrainsleeprepeat.app
+tags: [train, smoke]
+---
+- runFlow: subflows/onboard.yaml
+- tapOn: Train
+- assertVisible: No workouts yet
+- tapOn:
+    id: train-add-workout
+- assertVisible:
+    id: workout-name
+# Two exercises from the library.
+- tapOn:
+    id: workout-add-exercise
+- tapOn:
+    id: exercise-picker-search
+- inputText: bench press
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- tapOn:
+    id: workout-add-exercise
+# Cardio is the last category chip: swipe the row to bring it on screen.
+- swipe:
+    from:
+      id: exercise-picker-filter-shoulders
+    direction: LEFT
+- tapOn:
+    id: exercise-picker-filter-cardio
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- assertVisible: .*Sets.*
+- assertVisible: .*Minutes.*
+# Every day, so today is planned whatever day the test runs.
+- scrollUntilVisible:
+    element:
+      id: workout-day-6
+- tapOn:
+    id: workout-day-0
+- tapOn:
+    id: workout-day-1
+- tapOn:
+    id: workout-day-2
+- tapOn:
+    id: workout-day-3
+- tapOn:
+    id: workout-day-4
+- tapOn:
+    id: workout-day-5
+- tapOn:
+    id: workout-day-6
+- back
+- assertVisible:
+    id: train-today-.*-done
+- assertVisible: .*of 3 workouts on the free plan.*
+# Mark today's workout done.
+- tapOn:
+    id: train-today-.*-done
+- assertVisible: Done
+- tapOn: Week
+- assertVisible:
+    id: week-day-0-workouts
+# Live session: start today's workout, tick two sets, swap one exercise, finish.
+- tapOn: Train
+# Undo the one-tap done (deletes that session) so Start shows again.
+- tapOn:
+    id: train-today-.*-done
+- tapOn:
+    id: train-today-.*-start
+# Finish sits below the exercises; the first set's check is on screen.
+- assertVisible:
+    id: session-set-.*-check
+    index: 0
+- tapOn:
+    id: session-set-.*-check
+    index: 0
+- assertVisible:
+    id: session-rest
+- tapOn:
+    id: session-rest-skip
+- tapOn:
+    id: session-set-.*-check
+    index: 1
+- tapOn:
+    id: session-rest-skip
+- tapOn:
+    id: session-ex-.*-swap
+    index: 0
+- tapOn:
+    id: exercise-picker-search
+- inputText: squat
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- assertVisible: Swapped today
+- scrollUntilVisible:
+    element:
+      id: session-finish
+- tapOn:
+    id: session-finish
+- assertVisible:
+    id: train-add-workout
+# Today lists the training under the meals.
+- tapOn: Today
+- scrollUntilVisible:
+    element:
+      id: today-training
+- assertVisible:
+    id: today-workout-.*-check

@@ -47,6 +47,7 @@
     "jest-expo": "^58.0.16",
     "lint-staged": "^17.6.3",
     "prettier": "^3.10.2",
+    "sharp": "^0.35.6",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -67,14 +68,15 @@
     "e2e": "maestro test .maestro",
     "e2e:smoke": "maestro test .maestro --include-tags smoke",
     "e2e:guide": "maestro test .maestro/user-guide",
-    "check:tests-touched": "node scripts/check-tests-touched.mjs"
+    "check:tests-touched": "node scripts/check-tests-touched.mjs",
+    "exercises:build": "node scripts/build-exercises.mjs"
   },
   "private": true,
   "license": "UNLICENSED",
   "lint-staged": {
     "*.{ts,tsx}": [
       "prettier --write",
-      "eslint --fix --max-warnings=0",
+      "eslint --fix --max-warnings=0 --no-warn-ignored",
       "jest --findRelatedTests --passWithNoTests --bail"
     ],
     "*.{js,mjs,cjs,json,md,yml,yaml}": "prettier --write"

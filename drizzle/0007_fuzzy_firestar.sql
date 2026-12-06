@@ -1,0 +1,1 @@
+ALTER TABLE `workout_sessions` ADD `quick_done` integer DEFAULT false NOT NULL;

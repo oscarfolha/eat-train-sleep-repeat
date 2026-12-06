@@ -28,9 +28,10 @@ npm run test:ci                   # with coverage + thresholds (what CI runs)
 
 - **Real SQLite.** `expo-sqlite` is mapped to `src/test/fakeExpoSqlite.ts`, which runs the same SQL on Node's built-in `node:sqlite`. Constraints, foreign keys, cascades, transactions and change events behave like on the device. It also copies one SQLite quirk: a bare `DELETE FROM t` (no `WHERE`) fires no change event.
 - **Fresh database per test.** Call `beforeEach(resetTestDb)` (from `@/test/db`). It drops every table and runs all migrations.
-- **Build data with factories** from `@/test/factories` (`makeFood`, `makeTemplate`, `makeMeal`, `makeMealWithFood`). They go through the real repositories.
+- **Build data with factories** from `@/test/factories` (`makeFood`, `makeTemplate`, `makeMeal`, `makeMealWithFood`, `makeExercise`, `makeWorkout`). They go through the real repositories.
 - **Screens**: `renderRouter({ 'meal/[id]': MealScreen, ... }, { initialUrl })` from `expo-router/testing-library` renders real screens with real navigation. See `src/__tests__/screens.plan.test.tsx`.
 - **Mocks**: only for native modules with no JS behavior (notifications, haptics, share sheet) and the network (`fetch`). Never mock `src/data` or `src/domain` in a test of their callers.
+- **Fake timers and live queries**: `renderRouter` turns on fake timers. `src/test/setupAfterEnv.ts` flushes pending timers before each render and after each test, so live queries keep updating across tests. Screens with intervals (the rest timer) are tested with `jest.advanceTimersByTime`.
 - Reanimated is replaced by `src/test/reanimatedMock.tsx` (animations render as plain views). If the app starts using a new Reanimated API, add it there.
 
 ## End-to-end flows (Maestro)
@@ -43,6 +44,9 @@ Flows drive the real app on an emulator: real native tabs, keyboard, notificatio
   subflows/                # reusable steps (fresh launch, onboarding, create a plan)
   01-onboarding.yaml       # one file per feature, tagged
   ...
+  12-train-workout.yaml    # Train: workout, week, live session, Today (smoke)
+  13-train-history.yaml    # Train: an off-plan session and History
+  user-guide-train/        # Train user guide screenshots (not in the regular run)
 ```
 
 Run locally (needs the [Maestro CLI](https://docs.maestro.dev) and an Android emulator or iOS simulator with a build of the app installed):
@@ -76,3 +80,7 @@ Reports and screenshots of failures are uploaded as the `maestro` artifact.
 The screenshots in [`user-guide.md`](user-guide.md) come from the flows in `.maestro/user-guide/`, not from the regular E2E run. They share state (onboarding, then a demo plan, then each feature) and take screenshots in dark mode and English. A feature that changes what users see adds or updates steps there, and updates the guide in the same PR (Definition of done in `context.md`). How to run them: "Updating this guide" at the end of the guide.
 
 The CI emulator is slow. Wait for elements with `extendedWaitUntil` after a launch, and use `scrollUntilVisible` for anything that may be below the fold or under the keyboard.
+
+## Train user guide screenshots
+
+The screenshots in [`user-guide/train.md`](user-guide/train.md) come from `.maestro/user-guide-train/`, a self-contained flow (fresh install as Alex, body profile, a workout, a session, Today, History, credits). Run it in dark mode: Actions > E2E (Maestro, Android) > Run workflow with flows `.maestro/user-guide-train` and dark mode on, or locally `adb shell cmd uimode night yes` and `maestro test .maestro/user-guide-train`. Then `python scripts/user-guide-images.py <artifact folder>`.

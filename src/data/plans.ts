@@ -115,7 +115,8 @@ export function createTemplate(rawName: string): number {
   const name = cleanText(rawName, LIMITS.templateNameMax) || 'My day';
   return db.transaction((tx) => {
     const existing = tx.select({ n: count() }).from(dayTemplates).get()?.n ?? 0;
-    if (existing >= FREE_TEMPLATE_LIMIT) throw new LimitReachedError(FREE_TEMPLATE_LIMIT);
+    if (existing >= FREE_TEMPLATE_LIMIT)
+      throw new LimitReachedError(FREE_TEMPLATE_LIMIT, 'templates');
     const color = TEMPLATE_COLORS[existing % TEMPLATE_COLORS.length];
     const { id } = tx
       .insert(dayTemplates)

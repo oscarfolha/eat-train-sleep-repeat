@@ -48,6 +48,14 @@ describe('Settings', () => {
     await fireEvent(screen.getByTestId('settings-weekend'), 'valueChange', false);
     expect(readSettings()).toMatchObject({ userName: 'Rui', weekendEnabled: false });
   });
+
+  it('turns the weigh-in reminder off, and hides it with reminders off', async () => {
+    await renderRouter({ index: SettingsScreen }, { initialUrl: '/' });
+    await fireEvent(screen.getByTestId('settings-checkin'), 'valueChange', false);
+    expect(readSettings().checkInReminder).toBe(false);
+    await fireEvent(screen.getByTestId('settings-reminders'), 'valueChange', false);
+    await waitFor(() => expect(screen.queryByTestId('settings-checkin')).toBeNull());
+  });
 });
 
 describe('Meal editor and food picker', () => {

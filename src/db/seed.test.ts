@@ -8,9 +8,12 @@ import * as seed from '@/db/seed';
 import { seedIfNeeded } from '@/db/seed';
 import { SEED_FOODS, SEED_VERSION } from '@/db/seedFoods';
 import { SEED_NUTRIENTS } from '@/db/seedNutrients';
-import { foods } from '@/db/schema';
+import { foods, exercises } from '@/db/schema';
 import { and, eq, isNull } from 'drizzle-orm';
 import { useSettings } from '@/stores/settings';
+import { exerciseImage, searchExercises } from '@/data/exercises';
+import { EXERCISE_SEED_VERSION, SEED_EXERCISES } from '@/db/seedExercises';
+
 import { countRows, resetTestDb } from '@/test/db';
 import { makeMealWithFood } from '@/test/factories';
 
@@ -88,6 +91,39 @@ describe('seedIfNeeded', () => {
     seedIfNeeded();
     const [, , , , , , en, es] = SEED_FOODS[0];
     expect(searchFoods(es).map((f) => f.name)).toContain(en);
+  });
+});
+
+describe('built-in exercises', () => {
+  it('seeds every exercise once and records the version', () => {
+    seedIfNeeded();
+    seedIfNeeded();
+    expect(countRows('exercises')).toBe(SEED_EXERCISES.length);
+    expect(readSettings().exerciseSeedVersion).toBe(EXERCISE_SEED_VERSION);
+  });
+
+  it('refreshes names when the stored version is older', () => {
+    seedIfNeeded();
+    const first = SEED_EXERCISES[0];
+    db.update(exercises).set({ name: 'stale' }).where(eq(exercises.externalId, first.key)).run();
+    writeSettings({ exerciseSeedVersion: 0 });
+    seedIfNeeded();
+    expect(db.select().from(exercises).where(eq(exercises.externalId, first.key)).get()?.name).toBe(
+      first.names.en,
+    );
+    expect(countRows('exercises')).toBe(SEED_EXERCISES.length);
+  });
+
+  it('finds an exercise by its name in another language', () => {
+    seedIfNeeded();
+    const bench = SEED_EXERCISES.find((x) => x.names.pt === 'Supino inclinado com barra')!;
+    expect(searchExercises('supino inclinado').map((x) => x.externalId)).toContain(bench.key);
+  });
+
+  it('resolves bundled photos by key and nothing else', () => {
+    const withPhoto = SEED_EXERCISES.find((x) => x.images.length > 0)!;
+    expect(exerciseImage(withPhoto.images[0])).toEqual(expect.anything());
+    expect(exerciseImage('nope/0')).toBeNull();
   });
 });
 

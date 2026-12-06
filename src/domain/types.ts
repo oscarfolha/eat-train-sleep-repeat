@@ -76,3 +76,62 @@ export interface MealLogView {
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 export const WEEKEND: readonly Weekday[] = [5, 6];
+
+/** Exercise grouping, as in the wger library (body area, plus cardio). */
+export type ExerciseCategory =
+  'abs' | 'arms' | 'back' | 'calves' | 'cardio' | 'chest' | 'legs' | 'shoulders';
+
+export const EXERCISE_CATEGORIES: readonly ExerciseCategory[] = [
+  'chest',
+  'back',
+  'shoulders',
+  'arms',
+  'legs',
+  'calves',
+  'abs',
+  'cardio',
+];
+
+export type Muscle =
+  | 'abdominals'
+  | 'biceps'
+  | 'calves'
+  | 'chest'
+  | 'forearms'
+  | 'glutes'
+  | 'hamstrings'
+  | 'lats'
+  | 'lower_back'
+  | 'middle_back'
+  | 'neck'
+  | 'quadriceps'
+  | 'shoulders'
+  | 'traps'
+  | 'triceps'
+  | 'obliques'
+  | 'serratus';
+
+export const MUSCLES: readonly Muscle[] = [
+  'chest',
+  'shoulders',
+  'biceps',
+  'triceps',
+  'forearms',
+  'lats',
+  'middle_back',
+  'lower_back',
+  'traps',
+  'neck',
+  'abdominals',
+  'obliques',
+  'serratus',
+  'glutes',
+  'quadriceps',
+  'hamstrings',
+  'calves',
+];
+
+/** How an exercise's sets are logged: sets × reps, or minutes. */
+export type Tracking = 'reps' | 'time';
+export type SessionStatus = 'in_progress' | 'done' | 'skipped';
+export type SessionExerciseOrigin = 'planned' | 'added' | 'swapped';

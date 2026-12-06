@@ -6,6 +6,7 @@ import { useTheme } from '@/theme';
 /** App icon names mapped to SF Symbols (iOS) and Material Symbols (Android). */
 const ICONS = {
   add: { ios: 'plus', android: 'add' },
+  minus: { ios: 'minus', android: 'remove' },
   check: { ios: 'checkmark', android: 'check' },
   close: { ios: 'xmark', android: 'close' },
   bell: { ios: 'bell.fill', android: 'notifications' },
@@ -15,6 +16,7 @@ const ICONS = {
   chevronLeft: { ios: 'chevron.left', android: 'chevron_left' },
   chevronRight: { ios: 'chevron.right', android: 'chevron_right' },
   chevronDown: { ios: 'chevron.down', android: 'expand_more' },
+  chevronUp: { ios: 'chevron.up', android: 'expand_less' },
   fork: { ios: 'fork.knife', android: 'restaurant' },
   calendar: { ios: 'calendar', android: 'calendar_month' },
   sun: { ios: 'sun.max.fill', android: 'light_mode' },

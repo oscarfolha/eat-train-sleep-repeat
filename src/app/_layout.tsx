@@ -146,6 +146,27 @@ function App() {
                 contentStyle: { backgroundColor: c.bgElevated },
               }}
             />
+            <Stack.Screen
+              name="exercise/picker"
+              options={{
+                presentation: 'modal',
+                headerShown: false,
+                contentStyle: { backgroundColor: c.bgElevated },
+              }}
+            />
+            <Stack.Screen
+              name="exercise/edit"
+              options={{
+                presentation: 'modal',
+                headerShown: false,
+                contentStyle: { backgroundColor: c.bgElevated },
+              }}
+            />
+            <Stack.Screen name="exercise/[id]" options={{ title: '' }} />
+            <Stack.Screen name="workout/[id]" options={{ title: '' }} />
+            <Stack.Screen name="session/[id]" options={{ title: '', gestureEnabled: false }} />
+            <Stack.Screen name="exercise/credits" options={{ title: t('credits.title') }} />
+            <Stack.Screen name="train/history" options={{ title: t('history.title') }} />
           </Stack.Protected>
           <Stack.Protected guard={!onboarded}>
             <Stack.Screen

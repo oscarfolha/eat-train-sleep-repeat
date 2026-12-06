@@ -20,6 +20,8 @@ export function NotificationBridge() {
   const locale = useSettings((s) => s.locale);
   const remindersEnabled = useSettings((s) => s.remindersEnabled);
   const weekendEnabled = useSettings((s) => s.weekendEnabled);
+  const checkInReminder = useSettings((s) => s.checkInReminder);
+  const hasProfile = useSettings((s) => s.bodyProfile !== null);
 
   // Channel/category titles are localized: re-register on language change.
   useEffect(() => {
@@ -30,12 +32,13 @@ export function NotificationBridge() {
 
   useEffect(() => {
     requestReminderSync();
-  }, [remindersEnabled, weekendEnabled]);
+  }, [remindersEnabled, weekendEnabled, checkInReminder, hasProfile]);
 
-  // Plan edits, check-offs and foreground (also covers day rollover).
+  // Plan edits, check-offs, weigh-ins and foreground (also covers day rollover).
   useEffect(() => {
-    const unsubscribe = subscribeToTables([...PLAN_TABLES, 'week_plan', 'meal_logs'], () =>
-      requestReminderSync(),
+    const unsubscribe = subscribeToTables(
+      [...PLAN_TABLES, 'week_plan', 'meal_logs', 'weigh_ins'],
+      () => requestReminderSync(),
     );
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') requestReminderSync(0);
@@ -50,7 +53,10 @@ export function NotificationBridge() {
     let mounted = true;
     const onResponse = async (response: Notifications.NotificationResponse) => {
       const outcome = await handleNotificationResponse(response).catch(() => 'ignored' as const);
-      if (mounted && outcome === 'open-today') router.navigate('/');
+      if (!mounted) return;
+      if (outcome === 'open-today') router.navigate('/');
+      else if (outcome === 'open-weight') router.navigate('/log/weight');
+      else if (typeof outcome === 'object') router.navigate(`/session/${outcome.openSession}`);
     };
 
     // Response that launched the app from a killed state.

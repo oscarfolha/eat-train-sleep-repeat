@@ -15,6 +15,13 @@ tags: [settings]
     direction: DOWN
 - tapOn:
     id: settings-weekend
+# Weigh-in reminder toggle sits with the reminders.
+- scrollUntilVisible:
+    element:
+      id: settings-checkin
+    direction: UP
+- tapOn:
+    id: settings-checkin
 - scrollUntilVisible:
     element:
       text: No errors recorded.

@@ -70,6 +70,9 @@ export function useFormat() {
           day: 'numeric',
           month: 'short',
         }),
+      /** "Nov 2026" from a YYYY-MM month. */
+      month: (ym: string) =>
+        fromISODate(`${ym}-01`).toLocaleDateString(tag, { month: 'short', year: 'numeric' }),
       longDate: (d: Date) =>
         d.toLocaleDateString(tag, { weekday: 'long', day: 'numeric', month: 'long' }),
     };

@@ -1,0 +1,13 @@
+# User guide screenshots for Train (docs/user-guide/train.md). Not part of the
+# regular E2E run: `.maestro/config.yaml` only picks top-level flows.
+# Self-contained: starts from a fresh install as "Alex".
+# Run in dark mode: `adb shell cmd uimode night yes`, then
+# `maestro test .maestro/user-guide-train`; or in CI: Actions > E2E (Maestro,
+# Android) > Run workflow with flows `.maestro/user-guide-train` and dark mode on.
+# Then `python scripts/user-guide-images.py <folder>`.
+flows:
+  - '*.yaml'
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 01-train

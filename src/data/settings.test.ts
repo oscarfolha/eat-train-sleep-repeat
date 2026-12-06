@@ -29,6 +29,7 @@ describe('settings', () => {
       energyUnit: 'kj',
       appearance: 'light',
       seedVersion: 3,
+      exerciseSeedVersion: 2,
       unitSystem: 'imperial',
       bodyProfile: {
         heightCm: 170,
@@ -37,6 +38,7 @@ describe('settings', () => {
         sex: 'female',
         activity: 'light',
       },
+      checkInReminder: false,
     } as const;
     writeSettings(patch);
     expect(readSettings()).toEqual(patch);

@@ -18,7 +18,16 @@ const UI_PATTERNS = [
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', 'drizzle/*', '.expo/*', 'android/*', 'ios/*', 'coverage/*'],
+    ignores: [
+      'dist/*',
+      'drizzle/*',
+      '.expo/*',
+      'android/*',
+      'ios/*',
+      'coverage/*',
+      'src/db/exerciseCredits.ts',
+      'src/db/exerciseImages.ts',
+    ],
   },
   {
     // TypeScript already verifies imports; this rule misreads re-exported enums.

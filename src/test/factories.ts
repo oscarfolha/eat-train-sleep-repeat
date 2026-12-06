@@ -2,9 +2,11 @@
  * Test data builders. They write through the real repositories, so a test
  * reads like the user flow it covers. Override only what the test cares about.
  */
+import { createUserExercise } from '@/data/exercises';
 import { createUserFood } from '@/data/foods';
 import { addItem, createMeal, createTemplate, getMealPlan } from '@/data/plans';
-import type { FoodDraft } from '@/domain/validation';
+import { createWorkout } from '@/data/workouts';
+import type { ExerciseDraft, FoodDraft } from '@/domain/validation';
 
 let seq = 0;
 const next = () => ++seq;
@@ -49,4 +51,18 @@ export function makeMealWithFood(
   const meal = getMealPlan(mealId)!;
   const group = meal.groups[0];
   return { templateId, mealId, foodId, groupId: group.id, optionId: group.options[0].id };
+}
+
+export function makeExercise(overrides: Partial<ExerciseDraft> = {}): number {
+  return createUserExercise({
+    name: `Exercise ${next()}`,
+    category: 'chest',
+    tracking: 'reps',
+    primaryMuscles: ['chest'],
+    ...overrides,
+  });
+}
+
+export function makeWorkout(name = `Workout ${next()}`): number {
+  return createWorkout(name);
 }

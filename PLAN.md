@@ -11,7 +11,8 @@ They miss meal times and have to keep re-opening the file to check what to eat.
 
 A mobile app (iOS + Android) where you build your weekly meal plan once, get reminded
 at each meal time, tick meals off as you eat them, and see calories/macros for the day.
-Training plans come later.
+Workouts sit alongside the meals: plan them on weekdays, log each set, and see calories
+burned next to calories eaten.
 
 ## 3. Core concepts
 
@@ -24,6 +25,9 @@ Training plans come later.
 | **Day template** | An ordered list of meals (e.g. "Training day", "Rest day"). |
 | **Week plan** | Maps each weekday (Mon–Sun, weekend optional) to a day template. |
 | **Meal log** | For a given date and meal: done/skipped, which option was chosen, timestamp. Drives the daily calorie total. |
+| **Exercise** | From the built-in library (gym and cardio, with photos) or created by the user. Tracked by reps and weight, or by time. Has a MET value for calorie estimates. |
+| **Workout** | An ordered list of exercises with sets, reps (or minutes), target weight and rest. Assigned to weekdays, dated so past days keep their old plan. |
+| **Session** | One time a workout was trained, on a date. A snapshot: swapping, adding or skipping exercises changes the session only, never the saved workout. Can be off-plan. |
 
 ## 4. MVP scope (v1)
 
@@ -37,14 +41,22 @@ Training plans come later.
 8. **Free tier limit** — max 2 day templates (enforced in code, but no payments yet).
 
 ### Out of scope for MVP
-Drag-and-drop between days, real alarms, accounts/sync, payments, training, imports, barcode scanning.
+Drag-and-drop between days, real alarms, accounts/sync, payments, imports.
+
+### Training (current scope)
+9. **Train tab** — workouts (free tier: 3, `FREE_WORKOUT_LIMIT`), a week strip with done dots, today's workouts with a one-tap done check.
+10. **Exercise library** — about 1,000 gym and cardio exercises from wger (CC-BY-SA), with photos where wger has them and a muscle map otherwise. Custom exercises. Photo credits in Settings.
+11. **Sessions** — log weight and reps (or minutes) per set, prefilled from last time; swap, add or skip exercises without changing the workout; rest timer with a notification when the app is in the background.
+12. **Calories burned** — MET × resting burn from the body profile (weight, height, age, sex) and the latest weigh-in. Shown on Today next to calories eaten.
+13. **History** — streaks, and a month-to-month comparison of body weight, training totals and best estimated 1RM per exercise.
+14. **Weigh-in reminder** — after 14 days without a weigh-in, at 09:00 (Settings toggle).
 
 ## 5. Future phases
 
 ### Phase 2
 - **Real alarms** (optional per meal): iOS AlarmKit (iOS 26+), Android exact alarms + full-screen intent.
 - **Drag-and-drop** a day's plan onto other days.
-- **History & streaks** — adherence per day/week.
+- **History & streaks** — meal adherence per day/week (training streaks shipped).
 - **Import plan** from Excel/CSV or a photo of the nutritionist's plan (AI-assisted parsing).
 - **AI calorie estimate** from free text ("a plate of rice with chicken") or a photo.
 - **Barcode scanning** via Open Food Facts.
@@ -52,7 +64,7 @@ Drag-and-drop between days, real alarms, accounts/sync, payments, training, impo
 
 ### Phase 3
 - Accounts + cloud sync (multi-device, backup).
-- **Training** plans and workout check-off alongside meals.
+- Exercise library from a backend (stable exercise keys and the image resolver are ready for it).
 - Share plan / progress with the nutritionist.
 - Apple Health / Health Connect integration.
 - Home screen widgets ("next meal").
@@ -71,6 +83,9 @@ Drag-and-drop between days, real alarms, accounts/sync, payments, training, impo
 | Backend | None in MVP. Supabase (or similar) considered for Phase 3. | |
 | i18n | English source strings, structured for translation (Portuguese later). | |
 | Testing | Jest + React Native Testing Library for logic and key screens. | Calorie calculation and scheduling logic fully unit-tested. |
+| Exercise data | **wger** (CC-BY-SA 4.0), bundled at build time | Stable `key` per exercise; photos resolved by key, so a backend can serve them later. Every bundled photo keeps its author and licence for the credits screen. |
+| Workouts | Week assignments dated by `effective_from`; sessions are snapshots | Past days and history never change when the plan or a workout is edited or deleted. |
+| Calories burned | MET × BMR/1440 × minutes | Strength minutes = sets × (40 s + rest). Shown as estimates (≈), hidden without a body profile. |
 
 ## 7. Draft data model (SQLite)
 
@@ -85,6 +100,13 @@ week_plan(weekday 0-6, day_template_id NULL)            -- NULL = no plan that d
 meal_logs(id, date, meal_id, status, completed_at)
 meal_log_choices(meal_log_id, meal_group_id, meal_option_id)
 settings(key, value)
+exercises(id, key, name, names, search_name, category, tracking, equipment, primary/secondary muscles, met, source)
+workouts(id, name, color, sort_order)
+workout_exercises(id, workout_id, exercise_id, sort_order, sets, reps, duration_sec, target_weight_kg, rest_sec, note)
+week_workouts(id, weekday, workout_id, effective_from)
+workout_sessions(id, date, workout_id NULL, workout_name, status, started_at, completed_at, kcal)
+session_exercises(id, session_id, exercise_id, workout_exercise_id NULL, exercise_name, sort_order, origin, skipped)
+session_sets(id, session_exercise_id, set_index, reps, weight_kg, duration_sec, completed_at)
 ```
 
 ## 8. MVP screens
@@ -94,6 +116,7 @@ settings(key, value)
 3. **Templates** — list (limit 2 on free) → template editor → meal editor (foods, quantities, alternatives).
 4. **Food picker / food editor** — search database, create custom food.
 5. **Settings** — reminders, weekend on/off, units.
+6. **Train** — week strip, today, workouts → workout editor → exercise picker / detail; session; history.
 
 ## 9. Milestones
 
