@@ -45,7 +45,7 @@
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
     "sharp": "^0.35.6",
     "typescript": "~6.0.3"
@@ -80,5 +80,13 @@
       "jest --findRelatedTests --passWithNoTests --bail"
     ],
     "*.{js,mjs,cjs,json,md,yml,yaml}": "prettier --write"
+  },
+  "overrides": {
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.10",
+    "glob": "^15.0.0",
+    "test-exclude": "^8.0.0",
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    }
   }
 }
