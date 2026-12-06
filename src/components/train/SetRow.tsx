@@ -34,12 +34,15 @@ export function SetRow({
   index,
   tracking,
   units,
+  record = false,
   onToggled,
 }: {
   set: SessionSetRow;
   index: number;
   tracking: Tracking;
   units: UnitSystem;
+  /** This set is a new personal record (best estimated 1RM so far). */
+  record?: boolean;
   /** Called after the check is tapped, with the set's new state. */
   onToggled: (completed: boolean) => void;
 }) {
@@ -109,6 +112,7 @@ export function SetRow({
     <Pressable
       testID={`${id}-${field}`}
       accessibilityRole="button"
+      accessibilityLabel={`${t(`session.input.${field}`)}: ${label}`}
       accessibilityState={{ expanded: editing === field }}
       onPress={() => open(field)}
       style={[s.value, editing === field && s.valueActive]}>
@@ -135,6 +139,18 @@ export function SetRow({
             {value('reps', t('session.reps', { count: set.reps ?? 0 }))}
           </>
         )}
+        {record ? (
+          <View
+            style={s.pr}
+            testID={`${id}-pr`}
+            accessible
+            accessibilityLabel={t('session.prLabel')}>
+            <Icon name="trophy" size={12} color={c.accentInk} />
+            <Text variant="caption" color={c.accentInk} style={s.prText}>
+              {t('session.pr')}
+            </Text>
+          </View>
+        ) : null}
         <Pressable
           testID={`${id}-check`}
           accessibilityRole="checkbox"
@@ -218,6 +234,16 @@ const useStyles = makeStyles((c) =>
       justifyContent: 'center',
     },
     checkDone: { backgroundColor: c.accent, borderColor: c.accent },
+    pr: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
+      paddingHorizontal: 6,
+      paddingVertical: 3,
+      borderRadius: radius.pill,
+      backgroundColor: c.accent,
+    },
+    prText: { fontFamily: 'Manrope_800ExtraBold' },
     input: { width: 140 },
     stepper: {
       flexDirection: 'row',

@@ -4,8 +4,16 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { UndoToast } from '@/components/UndoToast';
 import { Button, Divider, IconButton, Text, TextField } from '@/components/ui';
-import { deleteWeighIn, getWeighIns, latestWeighIn, logWeighIn } from '@/data/weighIns';
+import {
+  deleteWeighIn,
+  getWeighIns,
+  latestWeighIn,
+  logWeighIn,
+  restoreWeighIn,
+} from '@/data/weighIns';
+import type { WeighInRow } from '@/db/schema';
 import { useLiveQuery } from '@/db/live';
 import { BODY_LIMITS, kgToLb } from '@/domain/body';
 import { addDays, toISODate } from '@/domain/time';
@@ -13,6 +21,7 @@ import { parseWeightInput } from '@/domain/weight';
 import { useFormat } from '@/hooks/useFormat';
 import { useT } from '@/i18n';
 import { useSettings } from '@/stores/settings';
+import { showToast } from '@/stores/toast';
 import { space } from '@/theme';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
@@ -55,9 +64,13 @@ export default function WeightSheet() {
     router.back();
   };
 
-  const remove = (id: number) => {
-    deleteWeighIn(id);
+  const remove = (row: WeighInRow) => {
+    deleteWeighIn(row.id);
     syncProfile();
+    showToast(t('toast.weighInRemoved'), () => {
+      restoreWeighIn(row);
+      syncProfile();
+    });
   };
 
   const limits =
@@ -69,70 +82,79 @@ export default function WeightSheet() {
         };
 
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}>
-      <Text variant="title">{t('weight.sheetTitle')}</Text>
-      <Text variant="body" tone="muted">
-        {t('weight.tip')}
-      </Text>
-      <View style={styles.dateRow}>
-        <IconButton
-          icon="chevronLeft"
-          label={t('weight.earlier')}
-          onPress={() => setDaysBack((d) => Math.min(d + 1, MAX_DAYS_BACK))}
-          testID="weight-date-prev"
-        />
-        <Text variant="bodyStrong" align="center" style={styles.flex} testID="weight-date">
-          {daysBack === 0 ? t('weight.today') : f.shortDate(date)}
+    <View style={styles.flex}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}>
+        <Text variant="title">{t('weight.sheetTitle')}</Text>
+        <Text variant="body" tone="muted">
+          {t('weight.tip')}
         </Text>
-        <IconButton
-          icon="chevronRight"
-          label={t('weight.later')}
-          onPress={() => setDaysBack((d) => Math.max(d - 1, 0))}
-          testID="weight-date-next"
-        />
-      </View>
-      <TextField
-        large
-        label={units === 'metric' ? t('weight.inputKg') : t('weight.inputLb')}
-        value={raw}
-        onChangeText={(v) => {
-          setRaw(v);
-          setInvalid(false);
-        }}
-        keyboardType="decimal-pad"
-        maxLength={6}
-        error={invalid ? t('weight.invalid', limits) : undefined}
-        testID="weight-input"
-      />
-      <Button label={t('common.save')} icon="check" size="lg" onPress={save} testID="weight-save" />
-
-      {recent.length > 0 ? (
-        <View style={styles.list}>
-          <Text variant="overline" tone="muted">
-            {t('weight.recent')}
+        <View style={styles.dateRow}>
+          <IconButton
+            icon="chevronLeft"
+            label={t('weight.earlier')}
+            onPress={() => setDaysBack((d) => Math.min(d + 1, MAX_DAYS_BACK))}
+            testID="weight-date-prev"
+          />
+          <Text variant="bodyStrong" align="center" style={styles.flex} testID="weight-date">
+            {daysBack === 0 ? t('weight.today') : f.shortDate(date)}
           </Text>
-          {recent.map((w, i) => (
-            <View key={w.id}>
-              {i > 0 ? <Divider /> : null}
-              <View style={styles.entry} testID={`weight-entry-${i}`}>
-                <Text variant="body" tone="muted" style={styles.flex}>
-                  {f.shortDate(w.date)}
-                </Text>
-                <Text variant="bodyStrong">{f.bodyWeight(w.weightKg)}</Text>
-                <IconButton
-                  icon="trash"
-                  label={t('weight.remove')}
-                  onPress={() => remove(w.id)}
-                  testID={`weight-entry-${i}-remove`}
-                />
-              </View>
-            </View>
-          ))}
+          <IconButton
+            icon="chevronRight"
+            label={t('weight.later')}
+            onPress={() => setDaysBack((d) => Math.max(d - 1, 0))}
+            testID="weight-date-next"
+          />
         </View>
-      ) : null}
-    </ScrollView>
+        <TextField
+          large
+          label={units === 'metric' ? t('weight.inputKg') : t('weight.inputLb')}
+          value={raw}
+          onChangeText={(v) => {
+            setRaw(v);
+            setInvalid(false);
+          }}
+          keyboardType="decimal-pad"
+          maxLength={6}
+          error={invalid ? t('weight.invalid', limits) : undefined}
+          testID="weight-input"
+        />
+        <Button
+          label={t('common.save')}
+          icon="check"
+          size="lg"
+          onPress={save}
+          testID="weight-save"
+        />
+
+        {recent.length > 0 ? (
+          <View style={styles.list}>
+            <Text variant="overline" tone="muted">
+              {t('weight.recent')}
+            </Text>
+            {recent.map((w, i) => (
+              <View key={w.id}>
+                {i > 0 ? <Divider /> : null}
+                <View style={styles.entry} testID={`weight-entry-${i}`}>
+                  <Text variant="body" tone="muted" style={styles.flex}>
+                    {f.shortDate(w.date)}
+                  </Text>
+                  <Text variant="bodyStrong">{f.bodyWeight(w.weightKg)}</Text>
+                  <IconButton
+                    icon="trash"
+                    label={t('weight.remove')}
+                    onPress={() => remove(w)}
+                    testID={`weight-entry-${i}-remove`}
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </ScrollView>
+      <UndoToast inset={false} />
+    </View>
   );
 }
 

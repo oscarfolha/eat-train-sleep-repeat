@@ -38,6 +38,8 @@ The free plan has up to 3 workouts. Premium will allow more (coming soon).
   <img src="images/train-2-workout.png" width="260" alt="Workout editor with two exercises and every day selected">
 </p>
 
+**Duplicate a workout.** Tap **Duplicate workout** at the bottom of a workout to copy it with its exercises, sets, reps, weights and rest, for example to make a lighter version. The copy isn't on any day yet and counts toward the free limit.
+
 To delete a workout, open it and tap **Delete workout**. Workouts you already did stay in your history.
 
 ## The exercise library
@@ -79,6 +81,12 @@ Tap **Start** on a workout (on **Train** or **Today**). Each set starts with wha
 **Changing today's workout.** **Swap** replaces an exercise for today only (for example when the machine is taken), **Skip** leaves it out, and **Add exercise** adds one. None of this changes the saved workout.
 
 **Off-plan workouts.** **Start an empty workout** on **Train** logs a workout that isn't planned, from scratch.
+
+**Personal records.** When you tick a set whose estimated one-rep max beats your best for that exercise in earlier workouts, it gets a **PR** badge, and a banner at the top counts today's records. Only the best new set of each exercise counts, and the first time you do an exercise is not a record.
+
+**Notes.** Under the exercises, write anything you want to remember about the workout ("seat at 4", "left shoulder tight"). The note is saved with the workout when you leave the field.
+
+<img src="images/train-12-record.png" width="260" alt="A set with a PR badge and a note">
 
 <img src="images/train-6-session.png" width="260" alt="Workout in progress with the rest timer">
 

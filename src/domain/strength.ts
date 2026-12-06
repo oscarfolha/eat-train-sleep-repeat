@@ -34,3 +34,40 @@ export function volume(
     0,
   );
 }
+
+/**
+ * Sets that beat the previous best estimated 1RM of their exercise. Within
+ * one exercise only the best new set counts, so three heavy sets show one
+ * record, not three. `previousBest` is per exercise id, from earlier sessions;
+ * an exercise with no earlier estimate gets no record (a first time is not a PR).
+ */
+export function personalRecordSets(
+  exercises: readonly {
+    exerciseId: number;
+    sets: readonly {
+      id: number;
+      reps: number | null;
+      weightKg: number | null;
+      completed: boolean;
+    }[];
+  }[],
+  previousBest: ReadonlyMap<number, number>,
+): Set<number> {
+  const out = new Set<number>();
+  for (const e of exercises) {
+    const before = previousBest.get(e.exerciseId);
+    if (before === undefined) continue;
+    let best = before;
+    let bestSet: number | null = null;
+    for (const s of e.sets) {
+      if (!s.completed || s.reps === null || s.weightKg === null) continue;
+      const est = e1rm(s.weightKg, s.reps);
+      if (est !== null && est > best + 1e-9) {
+        best = est;
+        bestSet = s.id;
+      }
+    }
+    if (bestSet !== null) out.add(bestSet);
+  }
+  return out;
+}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 
+import { colorNameKey } from '@/components/colorName';
 import {
   Button,
   Card,
@@ -13,8 +14,15 @@ import {
   Text,
   TextField,
 } from '@/components/ui';
-import { deleteTemplate, getTemplatePlan, TEMPLATE_COLORS, updateTemplate } from '@/data/plans';
+import {
+  deleteTemplate,
+  duplicateTemplate,
+  getTemplatePlan,
+  TEMPLATE_COLORS,
+  updateTemplate,
+} from '@/data/plans';
 import { useLiveQuery } from '@/db/live';
+import { FREE_TEMPLATE_LIMIT, LimitReachedError } from '@/domain/limits';
 import { mealMacros, sumMacros } from '@/domain/nutrition';
 import { LIMITS } from '@/domain/validation';
 import { useFormat } from '@/hooks/useFormat';
@@ -45,6 +53,10 @@ function TemplateEditor({
   const s = useStyles();
   const t = useT();
   const f = useFormat();
+  const colorLabel = (color: string) => {
+    const key = colorNameKey(color);
+    return key ? t(key) : color;
+  };
   const [name, setName] = useState(template.name);
   const totals = sumMacros(template.meals.map((m) => mealMacros(m)));
 
@@ -60,6 +72,20 @@ function TemplateEditor({
         },
       },
     ]);
+
+  const duplicate = () => {
+    try {
+      const id = duplicateTemplate(template.id, t('common.copySuffix'));
+      router.replace(`/template/${id}`);
+    } catch (e) {
+      Alert.alert(
+        e instanceof LimitReachedError
+          ? t('plans.limitReached', { limit: FREE_TEMPLATE_LIMIT })
+          : t('common.error'),
+        e instanceof LimitReachedError ? t('plans.proSoon') : undefined,
+      );
+    }
+  };
 
   return (
     <>
@@ -84,7 +110,7 @@ function TemplateEditor({
                 key={color}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: color === template.color }}
-                accessibilityLabel={color}
+                accessibilityLabel={colorLabel(color)}
                 onPress={() => updateTemplate(template.id, { color })}
                 style={[
                   s.swatch,
@@ -194,6 +220,14 @@ function TemplateEditor({
         )}
 
         <Button
+          label={t('template.duplicate')}
+          icon="copy"
+          variant="secondary"
+          onPress={duplicate}
+          style={s.duplicate}
+          testID="template-duplicate"
+        />
+        <Button
           label={t('template.delete')}
           icon="trash"
           variant="danger"
@@ -236,6 +270,7 @@ const useStyles = makeStyles((c) =>
       backgroundColor: c.accentSoft,
       alignItems: 'center',
     },
-    delete: { marginTop: space.xxxl },
+    duplicate: { marginTop: space.xxxl },
+    delete: { marginTop: space.md },
   }),
 );

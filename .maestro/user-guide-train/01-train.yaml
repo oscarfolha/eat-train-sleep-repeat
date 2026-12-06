@@ -189,3 +189,36 @@ tags: [user-guide]
 - tapOn:
     id: settings-credits
 - takeScreenshot: screenshots/train-11-credits
+# Personal records and notes: a set heavier than last time gets a PR badge.
+- back
+- tapOn: Train
+- runFlow:
+    file: subflows/bench-set.yaml
+    env: { WEIGHT: '40' }
+- scrollUntilVisible:
+    element:
+      id: session-finish
+- tapOn:
+    id: session-finish
+- runFlow:
+    file: subflows/bench-set.yaml
+    env: { WEIGHT: '45' }
+- assertVisible:
+    id: session-prs
+- scrollUntilVisible:
+    element:
+      id: session-note
+- tapOn:
+    id: session-note
+- inputText: Seat at 4, felt strong
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: session-prs
+    direction: UP
+- takeScreenshot: screenshots/train-12-record
+- scrollUntilVisible:
+    element:
+      id: session-finish
+- tapOn:
+    id: session-finish

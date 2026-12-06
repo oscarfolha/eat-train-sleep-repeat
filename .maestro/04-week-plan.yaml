@@ -7,6 +7,9 @@ tags: [week]
 - back
 - back
 - tapOn: Week
+# With one template, the Week tab suggests a second one.
+- assertVisible:
+    id: week-hint
 # The first template fills every day. Clear the weekend.
 - tapOn:
     id: week-day-5

@@ -3,7 +3,7 @@
  * editing or deleting a workout never rewrites history. Nothing here writes
  * to `workouts` or `workout_exercises`.
  */
-import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, max } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, max, ne } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import {
@@ -16,7 +16,8 @@ import {
   type SessionSetRow,
   type WorkoutSessionRow,
 } from '@/db/schema';
-import { prefillSet } from '@/domain/strength';
+import { e1rm, prefillSet } from '@/domain/strength';
+import { cleanText } from '@/domain/validation';
 import { sessionKcal, type BurnBody } from '@/domain/training';
 
 import { getAssignmentsOn, getWorkout } from './workouts';
@@ -443,4 +444,49 @@ export function getDayStatus(date: string): DayStatus {
   );
   const offPlan = sessions.filter((s) => s.workoutId === null || !assigned.includes(s.workoutId));
   return { assigned, doneIds, offPlan, sessions };
+}
+
+/** Longest session note, in characters. */
+export const SESSION_NOTE_MAX = 500;
+
+/** Save the session's note; blank clears it. */
+export function setSessionNote(sessionId: number, raw: string): void {
+  const note = cleanText(raw, SESSION_NOTE_MAX) || null;
+  db.update(workoutSessions).set({ note }).where(eq(workoutSessions.id, sessionId)).run();
+}
+
+/**
+ * Best estimated 1RM per exercise from finished sessions other than
+ * `sessionId`. Exercises never done before are missing from the map.
+ */
+export function bestE1rmBefore(
+  sessionId: number,
+  exerciseIds: readonly number[],
+): Map<number, number> {
+  const out = new Map<number, number>();
+  if (exerciseIds.length === 0) return out;
+  const rows = db
+    .select({
+      exerciseId: sessionExercises.exerciseId,
+      weightKg: sessionSets.weightKg,
+      reps: sessionSets.reps,
+    })
+    .from(sessionSets)
+    .innerJoin(sessionExercises, eq(sessionSets.sessionExerciseId, sessionExercises.id))
+    .innerJoin(workoutSessions, eq(sessionExercises.sessionId, workoutSessions.id))
+    .where(
+      and(
+        ne(workoutSessions.id, sessionId),
+        eq(workoutSessions.status, 'done'),
+        eq(sessionExercises.skipped, false),
+        inArray(sessionExercises.exerciseId, [...exerciseIds]),
+        isNotNull(sessionSets.completedAt),
+      ),
+    )
+    .all();
+  for (const r of rows) {
+    const est = r.weightKg !== null && r.reps !== null ? e1rm(r.weightKg, r.reps) : null;
+    if (est !== null && est > (out.get(r.exerciseId) ?? 0)) out.set(r.exerciseId, est);
+  }
+  return out;
 }

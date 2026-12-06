@@ -6,22 +6,26 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RestTimerBanner } from '@/components/train/RestTimerBanner';
 import { SetRow } from '@/components/train/SetRow';
-import { Button, Card, Chip, Screen, Text } from '@/components/ui';
+import { Button, Card, Chip, Icon, Screen, SectionHeader, Text, TextField } from '@/components/ui';
 import {
   addSet,
+  bestE1rmBefore,
   finishSession,
   getSession,
+  SESSION_NOTE_MAX,
   setExerciseSkipped,
+  setSessionNote,
   toggleSet,
   type SessionExerciseDetail,
 } from '@/data/sessions';
 import { useLiveQuery } from '@/db/live';
 import { extendRest, remainingSec, startRest, type RestState } from '@/domain/restTimer';
+import { personalRecordSets } from '@/domain/strength';
 import { useBurnBody, SESSION_TABLES } from '@/hooks/useTraining';
 import { localizedFoodName, useT } from '@/i18n';
 import { cancelRestOver, scheduleRestOver } from '@/services/notifications';
 import { useSettings } from '@/stores/settings';
-import { makeStyles, space } from '@/theme';
+import { makeStyles, radius, space, useTheme } from '@/theme';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
@@ -42,8 +46,31 @@ export default function SessionScreen() {
   const body = useBurnBody();
   const units = useSettings((st) => st.unitSystem);
   const rest = useRestTimer(sessionId);
+  const c = useTheme();
+  // Earlier bests only change when another session finishes, so key on the exercises.
+  const exerciseKey = session?.exercises.map((e) => e.exerciseId).join(',') ?? '';
+  const previousBest = useLiveQuery(
+    () => bestE1rmBefore(sessionId, exerciseKey ? exerciseKey.split(',').map(Number) : []),
+    ['workout_sessions', 'session_exercises'],
+    [sessionId, exerciseKey],
+  );
 
   if (!session) return null;
+
+  const records = personalRecordSets(
+    session.exercises
+      .filter((e) => !e.skipped)
+      .map((e) => ({
+        exerciseId: e.exerciseId,
+        sets: e.sets.map((x) => ({
+          id: x.id,
+          reps: x.reps,
+          weightKg: x.weightKg,
+          completed: x.completedAt !== null,
+        })),
+      })),
+    previousBest,
+  );
 
   const finish = () => {
     rest.stop();
@@ -59,12 +86,21 @@ export default function SessionScreen() {
         {session.status === 'done' ? (
           <Chip label={t('session.doneBadge')} icon="check" selected />
         ) : null}
+        {records.size > 0 ? (
+          <View style={s.prs} testID="session-prs">
+            <Icon name="trophy" size={18} color={c.accentInk} />
+            <Text variant="bodyStrong" color={c.accentInk}>
+              {t('session.prs', { count: records.size })}
+            </Text>
+          </View>
+        ) : null}
         {session.exercises.length === 0 ? <Text tone="muted">{t('session.empty')}</Text> : null}
         {session.exercises.map((e) => (
           <ExerciseBlock
             key={e.id}
             exercise={e}
             units={units}
+            records={records}
             onSetToggled={(completed) => {
               if (completed && e.restSec > 0) rest.start(e.restSec);
             }}
@@ -77,6 +113,7 @@ export default function SessionScreen() {
           onPress={() => router.push(`/exercise/picker?mode=add&sessionId=${session.id}`)}
           testID="session-add-exercise"
         />
+        <SessionNote key={session.id} sessionId={session.id} note={session.note} />
         <Button
           label={t('session.finish')}
           icon="check"
@@ -98,13 +135,37 @@ export default function SessionScreen() {
   );
 }
 
+/** Free text about the session, saved when the field loses focus. */
+function SessionNote({ sessionId, note }: { sessionId: number; note: string | null }) {
+  const t = useT();
+  const [draft, setDraft] = useState(note ?? '');
+  return (
+    <View>
+      <SectionHeader title={t('session.note')} />
+      <TextField
+        testID="session-note"
+        accessibilityLabel={t('session.note')}
+        placeholder={t('session.notePlaceholder')}
+        value={draft}
+        onChangeText={setDraft}
+        onBlur={() => setSessionNote(sessionId, draft)}
+        onSubmitEditing={() => setSessionNote(sessionId, draft)}
+        maxLength={SESSION_NOTE_MAX}
+        returnKeyType="done"
+      />
+    </View>
+  );
+}
+
 function ExerciseBlock({
   exercise: e,
   units,
+  records,
   onSetToggled,
 }: {
   exercise: SessionExerciseDetail;
   units: 'metric' | 'imperial';
+  records: ReadonlySet<number>;
   onSetToggled: (completed: boolean) => void;
 }) {
   const s = useStyles();
@@ -155,6 +216,7 @@ function ExerciseBlock({
               index={i}
               tracking={e.exercise.tracking}
               units={units}
+              record={records.has(set.id)}
               onToggled={(completed) => {
                 toggleSet(set.id);
                 onSetToggled(completed);
@@ -224,7 +286,7 @@ function useRestTimer(sessionId: number) {
   };
 }
 
-const useStyles = makeStyles(() =>
+const useStyles = makeStyles((c) =>
   StyleSheet.create({
     root: { flex: 1 },
     flex: { flex: 1 },
@@ -232,5 +294,13 @@ const useStyles = makeStyles(() =>
     skipped: { opacity: 0.6 },
     exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
     finish: { marginTop: space.lg },
+    prs: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.sm,
+      padding: space.md,
+      borderRadius: radius.lg,
+      backgroundColor: c.accent,
+    },
   }),
 );

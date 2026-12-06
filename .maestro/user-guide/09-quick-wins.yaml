@@ -1,0 +1,82 @@
+# Guide: Today shortcuts. An earlier day with "Ate as planned" and the
+# "Day complete" card, water, logging an extra again, Undo, and copying a meal.
+# Continues from 08 (Alex's plan, Today with meals and extras logged).
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- runFlow: subflows/relaunch.yaml
+- extendedWaitUntil:
+    visible:
+      id: today-meal-0
+    timeout: 20000
+# Yesterday: log the whole day in one tap.
+- tapOn:
+    id: today-prev-day
+- tapOn:
+    id: today-ate-as-planned
+- assertVisible:
+    id: today-celebrate
+- takeScreenshot: screenshots/today-5-earlier-day
+# A shake yesterday, to log again today.
+- scrollUntilVisible:
+    element:
+      id: today-quick-add
+- tapOn:
+    id: today-quick-add
+- tapOn:
+    id: quick-name
+- inputText: Protein shake
+- tapOn:
+    id: quick-kcal
+- inputText: '180'
+- tapOn:
+    id: quick-protein
+- inputText: '30'
+- hideKeyboard
+- tapOn:
+    id: quick-save
+- scrollUntilVisible:
+    element:
+      id: today-back
+    direction: UP
+- tapOn:
+    id: today-back
+# Water: five glasses.
+- scrollUntilVisible:
+    element:
+      id: today-water-7
+- tapOn:
+    id: today-water-4
+- scrollUntilVisible:
+    element:
+      id: today-repeat-0
+    direction: UP
+- takeScreenshot: screenshots/extras-3-again
+- scrollUntilVisible:
+    element:
+      id: today-water-7
+- takeScreenshot: screenshots/today-6-water
+# Undo after removing an extra.
+- scrollUntilVisible:
+    element:
+      id: today-extra-0-remove
+    direction: UP
+- tapOn:
+    id: today-extra-0-remove
+- assertVisible:
+    id: toast-undo
+- takeScreenshot: screenshots/extras-4-undo
+- tapOn:
+    id: toast-undo
+# Copy a meal to another template.
+- tapOn: Plans
+- tapOn:
+    id: plans-template-0
+- tapOn:
+    id: template-meal-0
+- scrollUntilVisible:
+    element:
+      id: meal-copy-1
+- takeScreenshot: screenshots/plans-6-copy-meal
+- back
+- back

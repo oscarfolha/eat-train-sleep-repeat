@@ -40,6 +40,9 @@ export const FadeInDown = builder();
 export const FadeInRight = builder();
 export const FadeOut = builder();
 export const FadeOutLeft = builder();
+export const FadeInUp = builder();
+export const FadeOutUp = builder();
+export const ZoomIn = builder();
 export const SlideInDown = builder();
 export const LinearTransition = builder();
 

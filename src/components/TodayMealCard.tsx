@@ -20,6 +20,8 @@ interface Props {
   day: Date;
   now: Date;
   isLast: boolean;
+  /** The card is on an earlier day: a pending meal is "not logged", not overdue. */
+  past?: boolean;
   onLog: (status: MealLogStatus, choices: Map<number, number>) => void;
   onUndo: () => void;
   /** Base id for Maestro flows: `<id>`, `<id>-eaten`, `<id>-skip`, `<id>-undo`. */
@@ -33,6 +35,7 @@ export function TodayMealCard({
   day,
   now,
   isLast,
+  past = false,
   onLog,
   onUndo,
   testID,
@@ -75,7 +78,9 @@ export function TodayMealCard({
       case 'skipped':
         return { label: t('today.skipped'), color: c.textFaint };
       case 'overdue':
-        return { label: t('today.overdue'), color: c.warning };
+        return past
+          ? { label: t('today.notLogged'), color: c.textMuted }
+          : { label: t('today.overdue'), color: c.warning };
       case 'next': {
         const r = relativeUntil(now, atTime(day, meal.timeHHMM));
         const until = r

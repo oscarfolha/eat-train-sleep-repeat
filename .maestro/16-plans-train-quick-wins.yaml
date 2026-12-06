@@ -1,0 +1,137 @@
+# Feature: plans and training quick wins. Week hint for a second template,
+# copy a meal, duplicate a template (then the free limit), duplicate a
+# workout, a personal record badge and a session note.
+appId: com.eattrainsleeprepeat.app
+tags: [plans, train]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+# Copy the meal into its own template ("Copy this meal to"), then undo.
+- scrollUntilVisible:
+    element:
+      id: meal-copy-0
+- tapOn:
+    id: meal-copy-0
+- assertVisible: Copied to .*
+- tapOn:
+    id: toast-undo
+- back
+# Duplicate the template: the copy opens.
+- scrollUntilVisible:
+    element:
+      id: template-duplicate
+- tapOn:
+    id: template-duplicate
+- assertVisible: .*\(copy\).*
+# Two templates is the free limit: a second duplicate explains it.
+- scrollUntilVisible:
+    element:
+      id: template-duplicate
+- tapOn:
+    id: template-duplicate
+- assertVisible: .*free limit.*
+- tapOn: OK
+- back
+# The week hint shows only while one template fills the week; there are two now.
+- tapOn: Week
+- assertNotVisible:
+    id: week-hint
+# A workout with one strength exercise.
+- tapOn: Train
+- tapOn:
+    id: train-add-workout
+- tapOn:
+    id: workout-add-exercise
+- tapOn:
+    id: exercise-picker-search
+- inputText: bench press
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- scrollUntilVisible:
+    element:
+      id: workout-duplicate
+- tapOn:
+    id: workout-duplicate
+- assertVisible: .*\(copy\).*
+- back
+# First session: one set at the prefilled weight, then finish.
+# Below the workout list: scroll to it.
+- scrollUntilVisible:
+    element:
+      id: train-start-empty
+- tapOn:
+    id: train-start-empty
+- tapOn:
+    id: session-add-exercise
+- tapOn:
+    id: exercise-picker-search
+- inputText: bench press
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- tapOn:
+    id: session-set-.*-weight
+    index: 0
+- tapOn:
+    id: session-set-.*-input
+- eraseText
+- inputText: '60'
+- pressKey: Enter
+- tapOn:
+    id: session-set-.*-check
+    index: 0
+- tapOn:
+    id: session-rest-skip
+- scrollUntilVisible:
+    element:
+      id: session-finish
+- tapOn:
+    id: session-finish
+# Second session: a heavier set is a personal record.
+# Below the workout list: scroll to it.
+- scrollUntilVisible:
+    element:
+      id: train-start-empty
+- tapOn:
+    id: train-start-empty
+- tapOn:
+    id: session-add-exercise
+- tapOn:
+    id: exercise-picker-search
+- inputText: bench press
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- tapOn:
+    id: session-set-.*-weight
+    index: 0
+- tapOn:
+    id: session-set-.*-input
+- eraseText
+- inputText: '70'
+- pressKey: Enter
+- tapOn:
+    id: session-set-.*-check
+    index: 0
+- tapOn:
+    id: session-rest-skip
+- assertVisible:
+    id: session-set-.*-pr
+- assertVisible:
+    id: session-prs
+# A note for the session.
+- scrollUntilVisible:
+    element:
+      id: session-note
+- tapOn:
+    id: session-note
+- inputText: Seat at 4
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: session-finish
+- tapOn:
+    id: session-finish
+- assertVisible:
+    id: train-add-workout

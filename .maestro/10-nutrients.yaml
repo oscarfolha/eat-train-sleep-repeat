@@ -19,9 +19,11 @@ tags: [today, screenshots]
     id: today-nutrient-fiber
 - takeScreenshot: screenshots/nutrients-1-today
 # Log lentils off-plan; the picker shows their nutrients for the quantity.
+# The water card sits between the extras and the nutrients: scroll back up.
 - scrollUntilVisible:
     element:
       id: today-extra-add
+    direction: UP
 - tapOn:
     id: today-extra-add
 - tapOn:
@@ -39,9 +41,11 @@ tags: [today, screenshots]
       id: today-nutrient-sodium
 - takeScreenshot: screenshots/nutrients-3-eaten
 # A custom food with fiber and salt from the label.
+# The water card sits between the extras and the nutrients: scroll back up.
 - scrollUntilVisible:
     element:
       id: today-extra-add
+    direction: UP
 - tapOn:
     id: today-extra-add
 - tapOn:

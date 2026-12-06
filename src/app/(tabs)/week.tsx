@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { Icon, Screen, Text } from '@/components/ui';
+import { Button, Card, Icon, Screen, Text } from '@/components/ui';
 import { mealMacros, sumMacros } from '@/domain/nutrition';
 import { getCurrentWeekWorkouts } from '@/data/workouts';
 import { useLiveQuery } from '@/db/live';
@@ -39,6 +39,26 @@ export default function WeekScreen() {
 
   return (
     <Screen title={t('week.title')} overline={t('week.subtitle')}>
+      {templates.length === 1 ? (
+        // One template on every day: suggest the most common next step.
+        <Card style={s.hint} testID="week-hint">
+          <View style={s.hintHead}>
+            <Icon name="sparkles" size={18} color={c.accentText} />
+            <Text variant="headline">{t('week.secondTemplateTitle')}</Text>
+          </View>
+          <Text variant="caption" tone="muted">
+            {t('week.secondTemplateBody')}
+          </Text>
+          <Button
+            label={t('week.secondTemplateCta')}
+            icon="add"
+            size="sm"
+            variant="secondary"
+            onPress={() => router.navigate('/plans')}
+            testID="week-hint-cta"
+          />
+        </Card>
+      ) : null}
       <View style={s.list}>
         {WEEKDAYS.map((day, i) => {
           const disabled = !weekendEnabled && WEEKEND.includes(day);
@@ -111,6 +131,8 @@ export default function WeekScreen() {
 const useStyles = makeStyles((c) =>
   StyleSheet.create({
     list: { gap: space.sm },
+    hint: { gap: space.sm, marginBottom: space.lg },
+    hintHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
     row: {
       flexDirection: 'row',
       alignItems: 'center',

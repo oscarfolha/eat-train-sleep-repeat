@@ -1,0 +1,91 @@
+# Feature: Today quick wins. Energy left in the ring, water, "Ate as planned"
+# on yesterday with Undo and the "Day complete" card, logging an extra again,
+# and removing an extra with Undo.
+appId: com.eattrainsleeprepeat.app
+tags: [today, smoke]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- back
+- back
+- tapOn: Today
+# The ring shows the energy left to eat.
+# (The "Left" overline is uppercased on Android: assert by id.)
+- assertVisible:
+    id: today-remaining
+# Water: tap the third glass, then tap it again to undo one.
+- scrollUntilVisible:
+    element:
+      id: today-water-2
+- tapOn:
+    id: today-water-2
+- assertVisible: 3 of 8 glasses
+- tapOn:
+    id: today-water-2
+- assertVisible: 2 of 8 glasses
+# Yesterday: every meal is due, so "Ate as planned" logs it.
+- scrollUntilVisible:
+    element:
+      id: today-prev-day
+    direction: UP
+- tapOn:
+    id: today-prev-day
+- assertVisible: Yesterday
+- assertVisible:
+    id: today-past
+- tapOn:
+    id: today-ate-as-planned
+- assertVisible: 1 meal marked as eaten
+- assertVisible:
+    id: today-celebrate
+# Undo puts the meal back; log it again for real.
+- tapOn:
+    id: toast-undo
+- assertNotVisible:
+    id: today-celebrate
+- tapOn:
+    id: today-ate-as-planned
+- assertVisible:
+    id: today-celebrate
+# A quick add yesterday...
+- scrollUntilVisible:
+    element:
+      id: today-quick-add
+- tapOn:
+    id: today-quick-add
+- tapOn:
+    id: quick-name
+- inputText: Coffee
+- tapOn:
+    id: quick-kcal
+- inputText: '30'
+- hideKeyboard
+- tapOn:
+    id: quick-save
+- assertVisible: Coffee
+# ...can be logged again today in one tap.
+- scrollUntilVisible:
+    element:
+      id: today-back
+    direction: UP
+- tapOn:
+    id: today-back
+- assertNotVisible:
+    id: today-past
+- assertVisible:
+    id: today-streak
+- scrollUntilVisible:
+    element:
+      id: today-repeat-0
+- tapOn:
+    id: today-repeat-0
+- assertVisible:
+    id: today-extra-0
+# Removing it shows Undo, which brings it back.
+- tapOn:
+    id: today-extra-0-remove
+- assertVisible: Removed Coffee
+- tapOn:
+    id: toast-undo
+- assertVisible:
+    id: today-extra-0
