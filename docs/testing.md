@@ -49,6 +49,9 @@ Flows drive the real app on an emulator: real native tabs, keyboard, notificatio
   14-train-burned.yaml     # Train: done row on Today matches the day's Burned total
   15-today-quick-wins.yaml # Today: energy left, water, earlier day + Ate as planned + Undo, log again (smoke)
   16-plans-train-quick-wins.yaml # Copy a meal, duplicate template/workout, free limit, PR badge, session note
+  17-sleep-goals.yaml      # Sleep sheet, water goal in ml, sleep goal, targets on Today (smoke)
+  18-week-shopping.yaml    # Plan followed calendar, shopping list (smoke)
+  19-import-first-run.yaml # Sample plan at onboarding, setup checklist, plan import
   user-guide-train/        # Train user guide screenshots (not in the regular run)
 ```
 
@@ -80,9 +83,11 @@ Reports and screenshots of failures are uploaded as the `maestro` artifact.
 
 ## User guide screenshots
 
-The screenshots in [`user-guide.md`](user-guide.md) come from the flows in `.maestro/user-guide/`, not from the regular E2E run. They share state (onboarding, then a demo plan, then each feature) and take screenshots in dark mode and English. A feature that changes what users see adds or updates steps there, and updates the guide in the same PR (Definition of done in `context.md`). How to run them: "Updating this guide" at the end of the guide.
+The screenshots in [`user-guide.md`](user-guide.md) come from the flows in `.maestro/user-guide/`, not from the regular E2E run. They share state (onboarding, then a demo plan, then each feature) and take screenshots in dark mode and English. `10-sleep-goals-week.yaml` covers the setup checklist, sleep, goals, targets, the adherence calendar, the shopping list, History meals and sleep, and import. A feature that changes what users see adds or updates steps there, and updates the guide in the same PR (Definition of done in `context.md`). How to run them: "Updating this guide" at the end of the guide.
 
 The CI emulator is slow. Wait for elements with `extendedWaitUntil` after a launch, and use `scrollUntilVisible` for anything that may be below the fold or under the keyboard.
+
+Apple Health, Health Connect and the widget/Live Activity are native: Jest covers the services with mocks (`src/services/health.test.ts`, `widgets.test.ts`); check them on a device build.
 
 ## Train user guide screenshots
 

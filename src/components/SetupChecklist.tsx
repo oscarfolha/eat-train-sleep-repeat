@@ -78,7 +78,7 @@ export function SetupChecklist() {
 
 const useStyles = makeStyles((c) =>
   StyleSheet.create({
-    card: { gap: space.md, marginBottom: space.xl },
+    card: { gap: space.md },
     head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
     flex: { flex: 1 },
     row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 6 },

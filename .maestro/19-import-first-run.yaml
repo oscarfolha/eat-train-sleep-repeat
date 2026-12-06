@@ -1,0 +1,66 @@
+# Feature: first run with the sample plan and the setup checklist, then a plan
+# imported from pasted rows (the example), with its preview.
+appId: com.eattrainsleeprepeat.app
+tags: [onboarding, import, smoke]
+---
+- runFlow: subflows/launch-fresh.yaml
+- tapOn:
+    id: onboarding-lang-en
+- tapOn:
+    id: onboarding-continue
+- tapOn:
+    id: onboarding-name
+- inputText: Sam
+- hideKeyboard
+- tapOn:
+    id: onboarding-sample
+- tapOn:
+    id: onboarding-start
+# Today opens on the sample plan.
+- assertVisible:
+    id: today-template
+- assertVisible:
+    id: today-meal-0
+- scrollUntilVisible:
+    element:
+      id: today-setup
+- assertVisible: 3 of 5 done
+- tapOn:
+    id: today-setup-dismiss
+- assertNotVisible:
+    id: today-setup
+# Import: both sample templates already exist, so the example would go past the
+# free limit; delete one template first.
+- tapOn: Plans
+- tapOn:
+    id: plans-import
+- tapOn:
+    id: import-example-use
+- assertVisible:
+    id: import-preview
+- assertVisible:
+    id: import-limit
+- back
+- tapOn:
+    id: plans-template-1
+- scrollUntilVisible:
+    element:
+      id: template-delete
+- tapOn:
+    id: template-delete
+- tapOn: Delete
+- tapOn:
+    id: plans-import
+- tapOn:
+    id: import-example-use
+- assertVisible:
+    id: import-template-0
+- assertNotVisible:
+    id: import-limit
+- tapOn:
+    id: import-run
+# The merged template opens; Plans lists both again.
+- assertVisible:
+    id: template-add-meal
+- back
+- assertVisible: Rest day

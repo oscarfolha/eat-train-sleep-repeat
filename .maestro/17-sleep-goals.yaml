@@ -1,0 +1,100 @@
+# Feature: sleep and goals. Log last night from Today (sheet with times and
+# quality), see it on the Today card, set the water goal in ml and the sleep
+# goal in Settings, and set energy targets that Today then measures against.
+appId: com.eattrainsleeprepeat.app
+tags: [sleep, goals, smoke]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- back
+- back
+- tapOn: Today
+# Sleep card under the water card: no night yet.
+- scrollUntilVisible:
+    element:
+      id: today-sleep
+- assertVisible: How long did you sleep?
+- tapOn:
+    id: today-sleep
+- assertVisible:
+    id: sleep-total
+- tapOn:
+    id: sleep-quality-4
+- tapOn:
+    id: sleep-save
+# Default bedtime 23:00 to 07:00 = 8 h, the default goal: streak of 1.
+- scrollUntilVisible:
+    element:
+      id: today-sleep-duration
+- assertVisible: 8 h of 8 h
+- assertVisible:
+    id: today-sleep-streak
+# Remove the night from the sheet, then Undo.
+- tapOn:
+    id: today-sleep
+- tapOn:
+    id: sleep-entry-0-remove
+- assertVisible: Night removed
+- tapOn:
+    id: toast-undo
+- assertVisible:
+    id: sleep-entry-0
+- back
+# Settings: water goal in ml, then the count on Today follows.
+- tapOn: Settings
+- scrollUntilVisible:
+    element:
+      id: settings-water-goal
+- tapOn:
+    id: settings-water-goal
+- eraseText
+- inputText: '99999'
+- pressKey: Enter
+- assertVisible:
+    id: settings-water-error
+- tapOn:
+    id: settings-water-goal
+- eraseText
+- inputText: '2500'
+- pressKey: Enter
+- assertNotVisible:
+    id: settings-water-error
+- tapOn: Glasses
+- scrollUntilVisible:
+    element:
+      id: settings-sleep-goal
+- tapOn:
+    id: settings-sleep-less
+- assertVisible: 7 h 30 min
+- tapOn:
+    id: settings-wind-down
+# Targets from Settings.
+- scrollUntilVisible:
+    element:
+      id: settings-targets
+    direction: UP
+- tapOn:
+    id: settings-targets
+- tapOn:
+    id: targets-kcal
+- inputText: '100'
+- hideKeyboard
+- tapOn:
+    id: targets-save
+- assertVisible: Enter .* to .*
+- tapOn:
+    id: targets-kcal
+- eraseText
+- inputText: '2200'
+- hideKeyboard
+- tapOn:
+    id: targets-save
+- assertVisible:
+    id: settings-targets
+- assertVisible: 2,200 kcal a day
+- tapOn: Today
+- assertVisible: Target 2,200 kcal
+- scrollUntilVisible:
+    element:
+      id: today-water-count
+- assertVisible: 0 of 10 glasses

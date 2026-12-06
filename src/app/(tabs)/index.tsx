@@ -122,6 +122,8 @@ export default function TodayScreen() {
     </View>
   );
 
+  // First days: what's left to set up, under the meals so they stay on screen.
+  const setup = past ? null : <SetupChecklist />;
   const water = (
     <>
       <WaterCard date={dateKey} />
@@ -147,7 +149,6 @@ export default function TodayScreen() {
             />
           </View>
         ) : null}
-        {!past ? <SetupChecklist /> : null}
         {template ? (
           <Animated.View entering={FadeInDown.duration(400)} style={s.stack}>
             <View style={s.templateRow}>
@@ -240,6 +241,7 @@ export default function TodayScreen() {
                 ))
               )}
             </View>
+            {setup}
             {trainingSection}
             <ExtrasSection date={dateKey} logs={extras} />
             {water}
@@ -261,6 +263,7 @@ export default function TodayScreen() {
                 />
               }
             />
+            {setup}
             {trainingSection}
           </View>
         ) : (
@@ -278,6 +281,7 @@ export default function TodayScreen() {
                 />
               }
             />
+            {setup}
             {trainingSection}
             {extras.length > 0 ? (
               <MacroSummary

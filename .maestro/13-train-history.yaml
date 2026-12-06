@@ -12,8 +12,12 @@ tags: [train]
     id: train-history
 - assertVisible:
     id: history-streak-current
+# Meals and sleep come first; the training comparison is below them.
 - assertVisible:
-    id: history-empty
+    id: history-meals
+- scrollUntilVisible:
+    element:
+      id: history-empty
 - back
 # Log one off-plan session.
 - scrollUntilVisible:
@@ -45,8 +49,31 @@ tags: [train]
       id: train-history
 - tapOn:
     id: train-history
-- assertVisible:
-    id: history-month-b
-- assertVisible:
-    id: history-training
+- scrollUntilVisible:
+    element:
+      id: history-month-b
+- scrollUntilVisible:
+    element:
+      id: history-training
 - assertVisible: .*1 workout.*
+# A second session of the same exercise shows last time's sets.
+- back
+- scrollUntilVisible:
+    element:
+      id: train-start-empty
+- tapOn:
+    id: train-start-empty
+- tapOn:
+    id: session-add-exercise
+- tapOn:
+    id: exercise-picker-search
+- inputText: bench press
+- tapOn:
+    id: exercise-picker-row-.*
+    index: 0
+- assertVisible:
+    id: session-ex-.*-last
+- assertVisible: Last time.*
+- assertVisible:
+    id: session-summary
+- assertVisible: .*0/.*

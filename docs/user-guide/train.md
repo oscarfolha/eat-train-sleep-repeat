@@ -74,9 +74,21 @@ Tap **Start** on a workout (on **Train** or **Today**). Each set starts with wha
 1. Do a set, then tick its circle. The rest timer starts.
 2. To change the weight, reps or minutes, tap the number and type the value, or use **−** and **+** (weight steps 2.5 kg or 5 lb). A new value also fills the later sets of that exercise you have not ticked yet.
 3. **Add set** adds one more set to an exercise.
-4. When you're done, tap **Finish workout**.
+4. When you're done, tap **Finish workout** (or **Finish** at the top).
 
-**Rest timer.** It counts down at the bottom of the screen. **+15 s** adds time, **Skip rest** stops it. If you leave the app, you get a notification when the rest is over.
+**At the top**, a card shows the time since you started and the sets you've ticked out of the sets planned, with a bar. The screen stays on during the workout, so you don't have to unlock the phone between sets.
+
+**Last time.** Under each exercise, **Last time** shows what you did the last time you finished it: "60 kg × 8, 8, 7".
+
+**Go heavier.** When every set last time reached the planned reps, the exercise suggests one step more: 2.5 kg (or 5 lb). Tap **Use it** to put that weight on the sets you haven't ticked yet.
+
+**Bodyweight.** A set with no weight reads **Bodyweight** for exercises without equipment (push-ups, pull-ups) and **Add weight** for barbell, dumbbell, cable, EZ bar and kettlebell exercises.
+
+<img src="images/train-13-last-time.png" width="260" alt="Workout with the time and sets at the top and last time under the exercise">
+
+**Rest timer.** It counts down at the bottom of the screen; the screen scrolls far enough that the timer never hides the last set or the buttons. **+15 s** adds time, **Skip rest** stops it. If you leave the app, you get a notification when the rest is over. On iPhone the countdown also shows on the Lock Screen and in the Dynamic Island.
+
+**Apple Health / Health Connect.** With Health turned on in Settings, each finished workout is saved there too (see the [main guide](../user-guide.md#apple-health-and-health-connect)).
 
 **Changing today's workout.** **Swap** replaces an exercise for today only (for example when the machine is taken), **Skip** leaves it out, and **Add exercise** adds one. None of this changes the saved workout.
 
@@ -105,7 +117,10 @@ When a workout is done and your body details are filled in, the summary at the t
 
 ## History and progress
 
-Tap **History & progress** at the bottom of **Train**.
+Tap **History & progress** at the bottom of **Train** (or under the calendar on **Week**).
+
+- **Meals**: the share of planned meals you ate last month and this month, the days where you ate every meal, and the average energy you ate.
+- **Sleep**: your average over the last 7 nights and 60 days, the nights in a row on goal, and how you ate and trained after short nights (see [Sleep](../user-guide.md#sleep)).
 
 - **Current streak** and **Best streak**: days in a row where you did everything planned. Days with nothing planned don't count either way. A skipped workout or a missed day ends the streak; today only counts once it's done.
 - **This month**: workouts done this month.

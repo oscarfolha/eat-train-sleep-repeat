@@ -21,8 +21,14 @@ The screenshots show the app in dark mode, in English, with a fictional user cal
 11. [Body details and plan verdict](#body-details-and-plan-verdict)
 12. [Weigh-ins and weight trend](#weigh-ins-and-weight-trend)
 13. [Meal reminders](#meal-reminders)
-14. [Settings](#settings)
-15. [Train](#train)
+14. [Targets](#targets)
+15. [Sleep](#sleep)
+16. [Shopping list](#shopping-list)
+17. [Import a plan](#import-a-plan)
+18. [Apple Health and Health Connect](#apple-health-and-health-connect)
+19. [Home screen widget](#home-screen-widget)
+20. [Settings](#settings)
+21. [Train](#train)
 
 ---
 
@@ -32,7 +38,8 @@ The first time you open the app, it asks two things.
 
 1. **Choose your language.** English, Spanish, French, Portuguese or German. The screen switches as you tap. You can change it later in Settings.
 2. **Tell it your name.** It is only used to greet you, and it stays on the phone.
-3. Tap **Get started**. The app may ask for permission to send notifications: allow it if you want meal reminders.
+3. **Start with a sample plan** (optional). Turn it on to begin with two ready-made day templates, "Training day" (Monday to Friday) and "Rest day" (weekend), built from the food library. Edit them, or delete them when you make your own.
+4. Tap **Get started**. The app may ask for permission to send notifications: allow it if you want meal reminders.
 
 <p>
   <img src="user-guide/images/onboarding-1-welcome.png" width="260" alt="Welcome screen with the language choice">
@@ -43,7 +50,13 @@ You land on **Today**. With no plan yet, it offers to create your first day temp
 
 <img src="user-guide/images/today-0-empty.png" width="260" alt="Today with no plan yet">
 
-The app has four tabs at the bottom: **Today**, **Week**, **Plans** and **Settings**.
+The app has five tabs at the bottom, each with its name under the icon: **Today**, **Week**, **Plans**, **Train** and **Settings**.
+
+**Accessibility.** Every button and control has a label for VoiceOver and TalkBack, progress bars read their value, and text grows with your phone's text size (large numbers grow a little less, so they still fit).
+
+**Get set up.** For the first days, a **Get set up** card under your meals on Today lists the steps that make the app useful: build a day template with meals, assign templates to your week, add your body details, create a workout and turn on meal reminders. Tap a step to go there; it ticks itself when done. The card hides once every step is done, or when you tap its close button.
+
+<img src="user-guide/images/setup-1-checklist.png" width="260" alt="Get set up checklist on Today">
 
 ## Day templates (Plans)
 
@@ -68,6 +81,8 @@ The Plans tab lists your templates with the weekdays that use them, and the [Det
 
 To delete a template, open it and tap **Delete template** at the bottom; days that used it go back to "No plan".
 
+Above your templates, **Targets** sets the energy and macros you aim for (see [Targets](#targets)) and **Import plan** builds templates from a pasted spreadsheet (see [Import a plan](#import-a-plan)).
+
 ## The meal editor
 
 **Add a meal**
@@ -80,7 +95,7 @@ To delete a template, open it and tap **Delete template** at the bottom; days th
 
 **Add foods to a meal**
 
-Tap **Add food**, find the food and set the amount (see [Adding foods](#adding-foods)). The meal shows each food with its amount and calories, and the meal total.
+Tap **Add food**, find the food and set the amount (see [Adding foods](#adding-foods)). The meal shows each food with its amount and calories, and the meal total with its protein (**P**), carbs (**C**) and fat (**F**) in grams.
 
 **Alternatives: "rice or sweet potato"**
 
@@ -164,6 +179,14 @@ If you don't follow the plan at weekends, turn off **Include weekend** in [Setti
 
 While a single template fills your whole week, the Week tab suggests making a second one (such as a Rest day), with a button that takes you to **Plans**.
 
+**Plan followed.** Above the days, a calendar shows the last five weeks, one square per day, coloured by how much of the plan you ate: **All** meals (lime), **Most** (at least half), **Some**, or **None** (red). Days without a plan, days before you first ticked a meal, and today until you log something stay grey. The percentage at the top is the share of planned meals you ate. With a screen reader, each square reads its date and "2 of 4 meals eaten".
+
+The calendar uses the template each weekday has now: if you change your week, earlier days are counted against the new plan.
+
+Under the calendar, **Shopping list** opens the [shopping list](#shopping-list) and **History & progress** opens your [meal, sleep and training history](user-guide/train.md#history-and-progress).
+
+<img src="user-guide/images/week-3-adherence.png" width="260" alt="Plan followed calendar on the Week tab">
+
 ## Today
 
 **Today** shows the meals of today's template in time order, with your progress at the top. The ring shows the calories **left** to eat from your plan (or how much you're **over**, in orange), next to what you've eaten, the number of meals done, and protein, carbs and fat. Tap the template name to open it.
@@ -195,9 +218,15 @@ When the last meal of the day is logged, the phone gives a short buzz and a **Da
   <img src="user-guide/images/today-5-earlier-day.png" width="260" alt="Yesterday, logged with Ate as planned, with the Day complete card">
 </p>
 
-**Water.** Below the extras, tap a glass to log water: tapping the fifth glass fills five. Tap the last full glass again to take one back. The goal shows 8 glasses (about 2 litres); you can log more.
+**Edit when you ate.** Open an eaten meal and tap the time next to **Eaten at** to change it, for example when you ticked lunch an hour after eating it.
+
+**Water.** Below the extras, tap a glass to log water: tapping the fifth glass fills five. Tap the last full glass again to take one back. The goal is 2 litres in glasses of 250 ml (8 glasses) unless you change it in [Settings](#settings), where you can also show the count in ml. You can log more than the goal.
 
 <img src="user-guide/images/today-6-water.png" width="260" alt="Water card with five of eight glasses">
+
+**Sleep.** Under the water, the sleep card shows last night against your sleep goal. Tap it to log a night (see [Sleep](#sleep)).
+
+**Targets.** If you set [targets](#targets), the ring counts down from your target instead of the plan's total. The line under it shows **Target** and, below, the plan's own total.
 
 ## Food outside your plan
 
@@ -294,20 +323,106 @@ To check that reminders work on your phone, tap **Send a test reminder** in Sett
 
 > On Android, reminders can arrive a few minutes late when the phone is in battery saving mode.
 
+## Targets
+
+Your nutritionist may give you numbers rather than (or as well as) a meal plan: "2,200 kcal and 150 g of protein a day". Enter them in **Targets** (from **Plans** or **Settings**).
+
+1. Type the energy (in kcal or kJ, as set in Settings), protein, carbs and fat you aim for each day. Leave a field empty to follow the plan for it.
+2. Tap **Save**. Out-of-range numbers are refused with the accepted range (800–8,000 kcal; 10–500 g protein; 0–1,000 g carbs; 10–400 g fat).
+
+Today then counts **Left** from your targets, and shows the plan's total below. The Targets screen compares your average planned day with the energy target: **Plan matches target** within 5 %, otherwise under or over. **Clear targets** empties every field (save to apply).
+
+<p>
+  <img src="user-guide/images/targets-1-form.png" width="260" alt="Targets form with energy and protein">
+  <img src="user-guide/images/targets-2-today.png" width="260" alt="Today counting down from the target">
+</p>
+
+## Sleep
+
+Sleep is the third part of eat, train, sleep. Log each night and see how it relates to how you eat and train.
+
+**Log a night.** Tap the sleep card on Today.
+
+1. The sheet opens on **Last night**. Use the arrows to log an earlier night, up to a week back.
+2. Set when you went to **Bed** and when you woke **Up**. The total shows under the times; a night is 1 to 16 hours.
+3. Optionally pick how you slept, from **Awful** to **Great**.
+4. Tap **Save**. Saving the same night again replaces it.
+
+**Recent nights** lists the last week; tap the bin to remove one (**Undo** brings it back). Nights read from Apple Health or Health Connect are marked "from Health".
+
+<p>
+  <img src="user-guide/images/sleep-1-sheet.png" width="260" alt="Log sleep sheet with bed and wake times">
+  <img src="user-guide/images/sleep-2-today.png" width="260" alt="Sleep card on Today with the goal and the streak">
+</p>
+
+**Goal and streak.** The card shows last night against your goal (8 hours unless you change it in Settings) and the streak of nights in a row that met it. A night you haven't logged yet this morning doesn't break the streak.
+
+**Wind-down reminder.** In Settings, set your bedtime and turn on **Wind-down reminder**: a notification arrives 30 minutes before bedtime. Tap it to open the sleep sheet.
+
+**Sleep, eating and training.** In **History & progress**, the sleep section shows your average over the last 7 nights and 60 days and your streak. Once you have logged at least 3 short nights (under 6 hours) and 3 longer ones, it compares the days after them: how much more or less you ate, and how much more or less weight you lifted. This is your own data, not a medical finding.
+
+<img src="user-guide/images/history-1-meals-sleep.png" width="260" alt="History with meals and sleep">
+
+## Shopping list
+
+**Week > Shopping list** adds up the foods your plan needs.
+
+- Choose the range: **This week** (Monday to Sunday), the next **7 days** or the next **14 days**. Days without a plan, and the weekend when it is turned off, are left out.
+- Foods are grouped by aisle (fruit and vegetables, bread and grains, meat and eggs, fish, dairy, legumes and nuts, pantry, drinks; your own and online foods go under Other). Each line shows the total amount and how many days use it.
+- Amounts count each meal's planned version and default foods, the same ones the plan's totals use.
+- Tap a food to tick it off. Ticks are kept for that range, so you can close the app in the shop. **Untick all** starts again.
+- **Share list** sends what is still to buy as text, for example to a messaging app.
+
+<img src="user-guide/images/shopping-1-list.png" width="260" alt="Shopping list grouped by aisle with a ticked item">
+
+## Import a plan
+
+Already have your plan in a spreadsheet, or got one from your nutritionist? **Plans > Import plan** builds templates from it.
+
+1. In your spreadsheet, put one food per row with five columns: **template**, **meal**, **time**, **food**, **amount** (grams, ml or pieces). A header row is fine.
+2. Copy the rows and paste them into the box (tabs from a spreadsheet, or commas or semicolons from a CSV). **Try the example** fills in a small plan to show the format.
+3. Check the preview: each template with its meals and foods, and whether it is **new** or **adds to existing** (same name). Foods are matched by name to the food library in any language; foods that aren't found are listed and skipped, so add them as [your own foods](#your-own-foods) first if you need them. Rows that can't be read are listed with their line number.
+4. Tap **Import**. The first template you import fills the week, like the first one you make by hand.
+
+The import counts toward the free limit of 2 templates; if it would go past it, the preview says so and **Import** stays off.
+
+<img src="user-guide/images/import-1-preview.png" width="260" alt="Import preview with two templates">
+
+## Apple Health and Health Connect
+
+Turn on **Settings > Health > Apple Health** (iPhone) or **Health Connect** (Android) and allow access when asked.
+
+- **Reads** your sleep and weight from the last 14 days, when you turn it on, each time you open the app and when you tap **Sync now**. Nights you typed yourself are never replaced.
+- **Writes** each weigh-in you log and each workout you finish (with its estimated calories on iPhone).
+
+If you refuse access, Settings says so; allow it later in your phone's settings. On phones without Apple Health or Health Connect the switch is off. Turning it off stops reading and writing; data already shared stays in Health.
+
+## Home screen widget
+
+Add the **Next meal** widget to your home screen (and, on iPhone, the Lock Screen): it shows the next meal with its time and calories, and the energy left today (or meals done, without a goal). It updates as you log meals.
+
+On iPhone, while the rest timer runs in a workout, the countdown also shows on the Lock Screen and the Dynamic Island.
+
 ## Settings
 
 <p>
   <img src="user-guide/images/settings-1-profile.png" width="260" alt="Settings: profile, language and appearance">
   <img src="user-guide/images/settings-2-reminders.png" width="260" alt="Settings: reminders and week">
   <img src="user-guide/images/settings-3-data.png" width="260" alt="Settings: units, data and diagnostics">
+  <img src="user-guide/images/goals-1-settings.png" width="260" alt="Settings: water and sleep goals">
 </p>
 
 - **Profile**: your name.
 - **Language**: English, Español, Français, Português or Deutsch. Food names change with it.
 - **Appearance**: System, Dark or Light.
+- **Goals**:
+  - **Targets**: energy and macro targets (see [Targets](#targets)).
+  - **Water**: the daily goal in ml (500–6,000) and the size of a glass (100–1,000 ml). With your body details saved, a button suggests a goal from your weight (about 35 ml per kg). Show the count on Today in **Glasses** or **ml**.
+  - **Sleep**: the sleep goal (5 to 11 hours, in half-hour steps), your bedtime and the **Wind-down reminder** (see [Sleep](#sleep)).
 - **Reminders**: turn meal reminders on or off, and send a test reminder.
 - **Week**: **Include weekend** plans and reminds you on Saturday and Sunday. Turn it off if you only follow the plan on weekdays.
 - **Units**: show energy in kcal or kJ.
+- **Health**: Apple Health or Health Connect (see [Apple Health and Health Connect](#apple-health-and-health-connect)).
 - **Data & privacy**: everything stays on this device. No account, no tracking. Lists the sources of the food data.
 - **Diagnostics**: if something goes wrong, the app saves the error on your phone. **Share error log** sends it from your phone's share sheet (for example to the developer by email); **Clear error log** deletes it. Nothing is sent automatically.
 

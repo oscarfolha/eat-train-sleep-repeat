@@ -1,6 +1,6 @@
 # Eat Train Sleep Repeat
 
-Mobile app (iOS + Android) for following a nutritionist's meal plan: build day templates once, assign them to weekdays, get reminded at meal times, tick meals off and see calories and macros for the day.
+Mobile app (iOS + Android) for following a nutritionist's meal plan: build day templates once, assign them to weekdays, get reminded at meal times, tick meals off and see calories and macros for the day. Also: daily targets, a shopping list, a plan-followed calendar, plan import from text, sleep logging, workouts with progressive overload, Apple Health / Health Connect sync and a home screen widget.
 
 **[User guide](docs/user-guide.md)**: every feature, step by step, with screenshots.
 

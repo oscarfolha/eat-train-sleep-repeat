@@ -222,3 +222,19 @@ tags: [user-guide]
       id: session-finish
 - tapOn:
     id: session-finish
+# Last time: a new session of the same exercise shows what was lifted before.
+- runFlow:
+    file: subflows/bench-set.yaml
+    env: { WEIGHT: '45' }
+- scrollUntilVisible:
+    element:
+      id: session-summary
+    direction: UP
+- assertVisible:
+    id: session-ex-.*-last
+- takeScreenshot: screenshots/train-13-last-time
+- scrollUntilVisible:
+    element:
+      id: session-finish
+- tapOn:
+    id: session-finish
