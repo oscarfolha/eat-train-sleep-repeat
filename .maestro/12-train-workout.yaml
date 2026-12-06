@@ -90,8 +90,9 @@ tags: [train, smoke]
     id: session-set-.*-input
 - eraseText
 - inputText: '62.5'
+# Enter saves and closes the keyboard (no hideKeyboard: on Android it would press
+# Back and leave the session).
 - pressKey: Enter
-- hideKeyboard
 - assertVisible:
     text: 62.5 kg
     index: 1
