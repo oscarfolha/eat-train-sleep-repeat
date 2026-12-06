@@ -56,6 +56,10 @@ tags: [plans, train]
 - assertVisible: .*\(copy\).*
 - back
 # First session: one set at the prefilled weight, then finish.
+# Below the workout list: scroll to it.
+- scrollUntilVisible:
+    element:
+      id: train-start-empty
 - tapOn:
     id: train-start-empty
 - tapOn:
@@ -85,6 +89,10 @@ tags: [plans, train]
 - tapOn:
     id: session-finish
 # Second session: a heavier set is a personal record.
+# Below the workout list: scroll to it.
+- scrollUntilVisible:
+    element:
+      id: train-start-empty
 - tapOn:
     id: train-start-empty
 - tapOn:
