@@ -15,7 +15,14 @@ import { Button, IconButton, Text } from './ui';
  * under a tab bar or the keyboard). It hides itself after `TOAST_MS`.
  * Each screen that triggers toasts renders one; they show the same toast.
  */
-export function UndoToast({ inset = true }: { inset?: boolean }) {
+export function UndoToast({
+  inset = true,
+  testID = 'toast',
+}: {
+  inset?: boolean;
+  /** Prefix for the ids; a sheet over a screen that has its own toast needs a different one. */
+  testID?: string;
+}) {
   const s = useStyles();
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -36,8 +43,8 @@ export function UndoToast({ inset = true }: { inset?: boolean }) {
       exiting={FadeOutUp.duration(160)}
       style={[s.wrap, { top: (inset ? insets.top : 0) + space.sm }]}
       pointerEvents="box-none">
-      <View style={s.toast} testID="toast" accessibilityLiveRegion="polite" accessible={false}>
-        <Text variant="bodyStrong" style={s.message} numberOfLines={2} testID="toast-message">
+      <View style={s.toast} testID={testID} accessibilityLiveRegion="polite" accessible={false}>
+        <Text variant="bodyStrong" style={s.message} numberOfLines={2} testID={`${testID}-message`}>
           {toast.message}
         </Text>
         {toast.onUndo ? (
@@ -46,7 +53,7 @@ export function UndoToast({ inset = true }: { inset?: boolean }) {
             icon="undo"
             size="sm"
             variant="secondary"
-            testID="toast-undo"
+            testID={`${testID}-undo`}
             onPress={() => {
               Haptics.selectionAsync();
               toast.onUndo?.();
@@ -59,7 +66,7 @@ export function UndoToast({ inset = true }: { inset?: boolean }) {
           size={32}
           label={t('toast.dismiss')}
           onPress={() => hide(toast.id)}
-          testID="toast-dismiss"
+          testID={`${testID}-dismiss`}
         />
       </View>
     </Animated.View>

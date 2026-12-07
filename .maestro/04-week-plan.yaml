@@ -6,11 +6,16 @@ tags: [week]
 - runFlow: subflows/create-plan.yaml
 - back
 - back
-- tapOn: Week
+- tapOn:
+    id: tab-week
 # With one template, the Week tab suggests a second one.
 - assertVisible:
     id: week-hint
 # The first template fills every day. Clear the weekend.
+# The plan-followed calendar sits above the days, so the weekend is below the fold.
+- scrollUntilVisible:
+    element:
+      id: week-day-5
 - tapOn:
     id: week-day-5
 - tapOn:
@@ -19,6 +24,7 @@ tags: [week]
     id: assign-day-6
 - tapOn:
     id: assign-apply
+# The row reads as one element ("Saturday, No plan") since it has an accessibility label.
 - assertVisible:
     id: week-day-5
-- assertVisible: No plan
+    text: .*No plan.*

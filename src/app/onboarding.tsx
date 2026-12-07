@@ -12,7 +12,8 @@ import {
 import Animated, { FadeInDown, FadeInRight, FadeOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Icon, Text, TextField } from '@/components/ui';
+import { Button, Icon, Row, Text, TextField, Toggle } from '@/components/ui';
+import { createSamplePlan } from '@/data/samplePlan';
 import { USER_NAME_MAX } from '@/data/settings';
 import { cleanText } from '@/domain/validation';
 import { detectLocale, LOCALE_LABELS, LOCALES, useT } from '@/i18n';
@@ -32,6 +33,7 @@ export default function Onboarding() {
   const locale = useSettings((st) => st.locale);
   const [step, setStep] = useState<'language' | 'name'>('language');
   const [name, setName] = useState('');
+  const [sample, setSample] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   // Regression: on Android the name step opened with the keyboard covering the
@@ -55,6 +57,8 @@ export default function Onboarding() {
   const finish = async () => {
     const userName = cleanText(name, USER_NAME_MAX);
     await requestNotificationPermission().catch(() => undefined);
+    // A ready-made plan to edit, so Today isn't empty on day one.
+    if (sample) createSamplePlan((key) => t(key));
     update({ userName, onboarded: true });
   };
 
@@ -153,6 +157,21 @@ export default function Onboarding() {
             <Text tone="muted" style={s.body}>
               {t('onboarding.body')}
             </Text>
+            <View style={s.sample}>
+              <Row
+                icon="sparkles"
+                title={t('onboarding.sample')}
+                subtitle={t('onboarding.sampleHint')}
+                right={
+                  <Toggle
+                    label={t('onboarding.sample')}
+                    value={sample}
+                    onChange={setSample}
+                    testID="onboarding-sample"
+                  />
+                }
+              />
+            </View>
             <Button
               label={t('onboarding.start')}
               size="lg"
@@ -202,6 +221,13 @@ const useStyles = makeStyles((c) =>
     },
     wordmark: { fontSize: 52, lineHeight: 54, letterSpacing: -2 },
     step: { gap: space.lg },
+    sample: {
+      backgroundColor: c.card,
+      borderRadius: radius.lg,
+      paddingHorizontal: space.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: c.border,
+    },
     languages: { gap: space.sm },
     language: {
       flexDirection: 'row',

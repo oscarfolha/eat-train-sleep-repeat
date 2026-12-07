@@ -8,6 +8,7 @@ import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, max, ne } from 'dri
 import { db } from '@/db/client';
 import {
   exercises,
+  workoutExercises,
   sessionExercises,
   sessionSets,
   workoutSessions,
@@ -31,8 +32,11 @@ export type SessionDetail = WorkoutSessionRow & { exercises: SessionExerciseDeta
 const DEFAULT_SETS = 3;
 const EMPTY_NAME = 'Workout';
 
-/** Completed sets of the exercise in its latest finished session, in order. */
-export function lastSetsFor(exerciseId: number): SessionSetRow[] {
+/**
+ * Completed sets of the exercise in its latest finished session, in order.
+ * `excludeSessionId` leaves out the session being looked at.
+ */
+export function lastSetsFor(exerciseId: number, excludeSessionId?: number): SessionSetRow[] {
   const latest = db
     .select({ id: sessionExercises.id })
     .from(sessionExercises)
@@ -44,6 +48,7 @@ export function lastSetsFor(exerciseId: number): SessionSetRow[] {
         eq(sessionExercises.skipped, false),
         eq(workoutSessions.status, 'done'),
         isNotNull(sessionSets.completedAt),
+        excludeSessionId === undefined ? undefined : ne(workoutSessions.id, excludeSessionId),
       ),
     )
     .orderBy(
@@ -489,4 +494,42 @@ export function bestE1rmBefore(
     if (est !== null && est > (out.get(r.exerciseId) ?? 0)) out.set(r.exerciseId, est);
   }
   return out;
+}
+
+export interface ExerciseHint {
+  /** Last time's ticked sets of this exercise (another session). */
+  last: SessionSetRow[];
+  /** Planned reps from the workout, when the exercise came from it. */
+  targetReps: number | null;
+}
+
+/** "Last time" and the rep target for each exercise of a session, by session exercise id. */
+export function sessionHints(sessionId: number): Map<number, ExerciseHint> {
+  const rows = db
+    .select({
+      id: sessionExercises.id,
+      exerciseId: sessionExercises.exerciseId,
+      targetReps: workoutExercises.reps,
+    })
+    .from(sessionExercises)
+    .leftJoin(workoutExercises, eq(workoutExercises.id, sessionExercises.workoutExerciseId))
+    .where(eq(sessionExercises.sessionId, sessionId))
+    .all();
+  return new Map(
+    rows.map((r) => [
+      r.id,
+      { last: lastSetsFor(r.exerciseId, sessionId), targetReps: r.targetReps ?? null },
+    ]),
+  );
+}
+
+/** Set the weight of the sets of an exercise that are not ticked yet (the overload "Apply"). */
+export function applyWeightToOpenSets(sessionExerciseId: number, weightKg: number): void {
+  if (!(weightKg >= 0 && weightKg <= 500)) return;
+  db.update(sessionSets)
+    .set({ weightKg })
+    .where(
+      and(eq(sessionSets.sessionExerciseId, sessionExerciseId), isNull(sessionSets.completedAt)),
+    )
+    .run();
 }

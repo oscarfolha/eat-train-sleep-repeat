@@ -8,7 +8,8 @@ tags: [today, smoke]
 - runFlow: subflows/create-plan.yaml
 - back
 - back
-- tapOn: Today
+- tapOn:
+    id: tab-today
 # The ring shows the energy left to eat.
 # (The "Left" overline is uppercased on Android: assert by id.)
 - assertVisible:
@@ -24,10 +25,13 @@ tags: [today, smoke]
     id: today-water-2
 - assertVisible: 2 of 8 glasses
 # Yesterday: every meal is due, so "Ate as planned" logs it.
+# Today is longer now (sleep and setup cards): scroll the day buttons fully into
+# view, not just to the top edge where a tap can land on the status bar.
 - scrollUntilVisible:
     element:
       id: today-prev-day
     direction: UP
+    centerElement: true
 - tapOn:
     id: today-prev-day
 - assertVisible: Yesterday

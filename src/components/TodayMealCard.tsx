@@ -4,13 +4,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { itemMacros, mealMacros, optionMacros, selectedOption } from '@/domain/nutrition';
-import { atTime, relativeUntil } from '@/domain/time';
+import { atTime, relativeUntil, toHHMM } from '@/domain/time';
 import type { MealState } from '@/domain/today';
 import type { MealLogStatus, MealLogView, PlanMeal, PlanOption } from '@/domain/types';
 import { useFormat } from '@/hooks/useFormat';
 import { localizedFoodName, useT } from '@/i18n';
 import { makeStyles, radius, space, useTheme } from '@/theme';
 
+import { TimeField } from './TimeField';
 import { Button, Icon, Text } from './ui';
 
 interface Props {
@@ -24,6 +25,8 @@ interface Props {
   past?: boolean;
   onLog: (status: MealLogStatus, choices: Map<number, number>) => void;
   onUndo: () => void;
+  /** Change when an eaten meal was eaten (HH:MM on the card's day). */
+  onEatenAt?: (hhmm: string) => void;
   /** Base id for Maestro flows: `<id>`, `<id>-eaten`, `<id>-skip`, `<id>-undo`. */
   testID?: string;
 }
@@ -38,6 +41,7 @@ export function TodayMealCard({
   past = false,
   onLog,
   onUndo,
+  onEatenAt,
   testID,
 }: Props) {
   const c = useTheme();
@@ -229,6 +233,20 @@ export function TodayMealCard({
               );
             })}
 
+            {done && log?.completedAt && onEatenAt ? (
+              <View style={s.eatenAt}>
+                <Text variant="caption" tone="muted">
+                  {t('today.eatenAtLabel')}
+                </Text>
+                <TimeField
+                  compact
+                  label={t('today.eatenAtLabel')}
+                  value={toHHMM(log.completedAt.getHours(), log.completedAt.getMinutes())}
+                  onChange={onEatenAt}
+                  testID={testID ? `${testID}-time` : undefined}
+                />
+              </View>
+            ) : null}
             <View style={s.actions}>
               {done || skipped ? (
                 <Button
@@ -326,6 +344,7 @@ const useStyles = makeStyles((c) =>
     optionText: { flex: 1, fontFamily: 'Manrope_700Bold' },
     item: { flexDirection: 'row', alignItems: 'center', gap: space.md },
     itemName: { flex: 1 },
+    eatenAt: { flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' },
     actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.xs },
     primary: { flex: 1 },
   }),

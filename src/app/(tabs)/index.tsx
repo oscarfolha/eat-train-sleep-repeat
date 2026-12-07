@@ -7,14 +7,17 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { ExtrasSection } from '@/components/ExtrasSection';
 import { MacroSummary } from '@/components/MacroSummary';
 import { NutrientsCard } from '@/components/NutrientsCard';
+import { SetupChecklist } from '@/components/SetupChecklist';
+import { SleepCard } from '@/components/SleepCard';
 import { TodayMealCard } from '@/components/TodayMealCard';
 import { TodayTraining } from '@/components/train/TodayTraining';
 import { UndoToast } from '@/components/UndoToast';
 import { Button, Card, Chip, EmptyState, Icon, IconButton, Screen, Text } from '@/components/ui';
 import { WaterCard } from '@/components/WaterCard';
-import { clearMealLog, clearMealLogs, logMeal, logMealsAsPlanned } from '@/data/logs';
+import { clearMealLog, clearMealLogs, logMeal, logMealsAsPlanned, setEatenAt } from '@/data/logs';
 import { dayNutrients } from '@/domain/nutrients';
 import { dayTotals, withExtras } from '@/domain/nutrition';
+import { dayGoal } from '@/domain/targets';
 import { addDays, atTime, toISODate } from '@/domain/time';
 import { clampDayOffset, MAX_DAYS_BACK, mealStates, mealsToLogAsPlanned } from '@/domain/today';
 import { useFormat } from '@/hooks/useFormat';
@@ -60,6 +63,10 @@ export default function TodayScreen() {
       : greeting;
   const meals = template?.meals ?? [];
   const totals = withExtras(dayTotals(meals, logs), extras);
+  const targets = useSettings((st) => st.targets);
+  // Targets the user set win over the plan's numbers for "Left".
+  const goal = dayGoal(totals.planned, targets);
+  const planKcal = targets.kcal !== null ? totals.planned.kcal : null;
   const nutrients = dayNutrients(meals, logs, extras);
   const nutrientEnergy = totals.planned.kcal > 0 ? totals.planned.kcal : totals.eaten.kcal;
   const states = mealStates(meals, logs, day, now);
@@ -115,7 +122,14 @@ export default function TodayScreen() {
     </View>
   );
 
-  const water = <WaterCard date={dateKey} />;
+  // First days: what's left to set up, under the meals so they stay on screen.
+  const setup = past ? null : <SetupChecklist />;
+  const water = (
+    <>
+      <WaterCard date={dateKey} />
+      <SleepCard date={dateKey} />
+    </>
+  );
 
   return (
     <View style={s.root}>
@@ -157,7 +171,8 @@ export default function TodayScreen() {
             </View>
             <MacroSummary
               eaten={totals.eaten}
-              planned={totals.planned}
+              planned={goal}
+              planKcal={planKcal}
               burnedKcal={burned}
               footer={
                 allDone
@@ -221,10 +236,12 @@ export default function TodayScreen() {
                       logMeal(dateKey, meal.id, status, choices, eatenAt(meal.timeHHMM))
                     }
                     onUndo={() => clearMealLog(dateKey, meal.id)}
+                    onEatenAt={(hhmm) => setEatenAt(dateKey, meal.id, atTime(day, hhmm))}
                   />
                 ))
               )}
             </View>
+            {setup}
             {trainingSection}
             <ExtrasSection date={dateKey} logs={extras} />
             {water}
@@ -246,6 +263,7 @@ export default function TodayScreen() {
                 />
               }
             />
+            {setup}
             {trainingSection}
           </View>
         ) : (
@@ -263,9 +281,15 @@ export default function TodayScreen() {
                 />
               }
             />
+            {setup}
             {trainingSection}
             {extras.length > 0 ? (
-              <MacroSummary eaten={totals.eaten} planned={totals.planned} burnedKcal={burned} />
+              <MacroSummary
+                eaten={totals.eaten}
+                planned={goal}
+                planKcal={planKcal}
+                burnedKcal={burned}
+              />
             ) : null}
             <ExtrasSection date={dateKey} logs={extras} />
             {water}

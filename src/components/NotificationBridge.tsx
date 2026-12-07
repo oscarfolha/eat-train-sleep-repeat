@@ -22,6 +22,7 @@ export function NotificationBridge() {
   const weekendEnabled = useSettings((s) => s.weekendEnabled);
   const checkInReminder = useSettings((s) => s.checkInReminder);
   const hasProfile = useSettings((s) => s.bodyProfile !== null);
+  const sleep = useSettings((s) => s.sleep);
 
   // Channel/category titles are localized: re-register on language change.
   useEffect(() => {
@@ -32,7 +33,7 @@ export function NotificationBridge() {
 
   useEffect(() => {
     requestReminderSync();
-  }, [remindersEnabled, weekendEnabled, checkInReminder, hasProfile]);
+  }, [remindersEnabled, weekendEnabled, checkInReminder, hasProfile, sleep]);
 
   // Plan edits, check-offs, weigh-ins and foreground (also covers day rollover).
   useEffect(() => {
@@ -56,6 +57,7 @@ export function NotificationBridge() {
       if (!mounted) return;
       if (outcome === 'open-today') router.navigate('/');
       else if (outcome === 'open-weight') router.navigate('/log/weight');
+      else if (outcome === 'open-sleep') router.navigate('/log/sleep');
       else if (typeof outcome === 'object') router.navigate(`/session/${outcome.openSession}`);
     };
 

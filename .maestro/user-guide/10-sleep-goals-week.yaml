@@ -1,0 +1,97 @@
+# Guide: sleep, goals (water, sleep, targets), the setup checklist, the Week
+# adherence calendar, the shopping list, plan import and meals and sleep in History.
+# Continues from 09 (Alex's plan, Today with meals logged).
+appId: com.eattrainsleeprepeat.app
+tags: [user-guide]
+---
+- runFlow: subflows/relaunch.yaml
+- extendedWaitUntil:
+    visible:
+      id: today-meal-0
+    timeout: 20000
+# Setup checklist under the meals.
+- scrollUntilVisible:
+    element:
+      id: today-setup
+- takeScreenshot: screenshots/setup-1-checklist
+# Sleep: log last night.
+- scrollUntilVisible:
+    element:
+      id: today-sleep
+- tapOn:
+    id: today-sleep
+- tapOn:
+    id: sleep-quality-4
+- takeScreenshot: screenshots/sleep-1-sheet
+- tapOn:
+    id: sleep-save
+- scrollUntilVisible:
+    element:
+      id: today-sleep-duration
+- takeScreenshot: screenshots/sleep-2-today
+# Settings: goals.
+- tapOn:
+    id: tab-settings
+- scrollUntilVisible:
+    element:
+      id: settings-sleep-goal
+- takeScreenshot: screenshots/goals-1-settings
+# Targets.
+- scrollUntilVisible:
+    element:
+      id: settings-targets
+    direction: UP
+- tapOn:
+    id: settings-targets
+- tapOn:
+    id: targets-kcal
+- inputText: '2200'
+- tapOn:
+    id: targets-protein
+- inputText: '150'
+- hideKeyboard
+- takeScreenshot: screenshots/targets-1-form
+- tapOn:
+    id: targets-save
+- tapOn:
+    id: tab-today
+- scrollUntilVisible:
+    element:
+      id: today-goal
+    direction: UP
+- takeScreenshot: screenshots/targets-2-today
+# Week: adherence calendar and shopping list.
+- tapOn:
+    id: tab-week
+- assertVisible:
+    id: week-adherence
+- takeScreenshot: screenshots/week-3-adherence
+- tapOn:
+    id: week-shopping
+- tapOn:
+    id: shopping-item-.*
+    index: 0
+- takeScreenshot: screenshots/shopping-1-list
+- back
+# History: meals and sleep.
+- tapOn:
+    id: week-history
+- assertVisible:
+    id: history-meals
+- takeScreenshot: screenshots/history-1-meals-sleep
+- back
+# Import preview (not imported: the plan stays as it is).
+- tapOn:
+    id: tab-plans
+- scrollUntilVisible:
+    element:
+      id: plans-import
+- tapOn:
+    id: plans-import
+- tapOn:
+    id: import-example-use
+- scrollUntilVisible:
+    element:
+      id: import-preview
+- takeScreenshot: screenshots/import-1-preview
+- back

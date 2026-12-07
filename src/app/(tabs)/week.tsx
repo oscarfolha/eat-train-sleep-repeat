@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { AdherenceCalendar } from '@/components/AdherenceCalendar';
 import { Button, Card, Icon, Screen, Text } from '@/components/ui';
 import { mealMacros, sumMacros } from '@/domain/nutrition';
 import { getCurrentWeekWorkouts } from '@/data/workouts';
@@ -59,6 +60,29 @@ export default function WeekScreen() {
           />
         </Card>
       ) : null}
+      {templates.length > 0 ? (
+        <>
+          <AdherenceCalendar today={todayKey} />
+          <View style={s.tools}>
+            <Button
+              label={t('shopping.title')}
+              icon="cart"
+              size="sm"
+              variant="secondary"
+              onPress={() => router.push('/shopping')}
+              testID="week-shopping"
+            />
+            <Button
+              label={t('history.title')}
+              icon="chart"
+              size="sm"
+              variant="secondary"
+              onPress={() => router.push('/train/history')}
+              testID="week-history"
+            />
+          </View>
+        </>
+      ) : null}
       <View style={s.list}>
         {WEEKDAYS.map((day, i) => {
           const disabled = !weekendEnabled && WEEKEND.includes(day);
@@ -70,6 +94,19 @@ export default function WeekScreen() {
               <Pressable
                 testID={`week-day-${day}`}
                 accessibilityRole="button"
+                accessibilityLabel={[
+                  f.weekday(day),
+                  disabled
+                    ? t('week.weekendOff')
+                    : template
+                      ? `${template.name}, ${f.energy(kcal)}`
+                      : t('week.noPlan'),
+                  ...(disabled
+                    ? []
+                    : (workoutPlan.get(day) ?? []).map((id) => workoutName.get(id))),
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
                 accessibilityState={{ disabled }}
                 disabled={disabled}
                 onPress={() => router.push(`/week/${day}`)}
@@ -131,6 +168,7 @@ export default function WeekScreen() {
 const useStyles = makeStyles((c) =>
   StyleSheet.create({
     list: { gap: space.sm },
+    tools: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.lg },
     hint: { gap: space.sm, marginBottom: space.lg },
     hintHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
     row: {

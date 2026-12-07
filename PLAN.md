@@ -50,14 +50,26 @@ Drag-and-drop between days, real alarms, accounts/sync, payments, imports.
 12. **Calories burned** — MET × resting burn from the body profile (weight, height, age, sex) and the latest weigh-in. Shown on Today next to calories eaten.
 13. **History** — streaks, and a month-to-month comparison of body weight, training totals and best estimated 1RM per exercise.
 14. **Weigh-in reminder** — after 14 days without a weigh-in, at 09:00 (Settings toggle).
+15. **Workout screen** — elapsed time and sets done, "Last time" per exercise, a progressive overload suggestion (+2.5 kg / +5 lb when every set hit its reps), keep awake, Live Activity for the rest timer (iOS).
+
+### Shipped after MVP
+- **Targets** — daily energy and macro targets (e.g. from a nutritionist) override the plan's numbers for "Left".
+- **Sleep** — bed and wake time per night, quality, goal, streak, bedtime reminder, impact on eating and training in History.
+- **Water goal** — in ml or glasses, glass size, suggestion from body weight.
+- **Adherence** — plan-followed calendar on Week (5 weeks) and a meals section in History.
+- **Shopping list** — from the week plan, by aisle, share.
+- **Plan import** — paste a text plan (`Day / meal time / food qty`), preview, then create templates.
+- **First run** — optional sample plan at onboarding and a setup checklist on Today.
+- **Apple Health / Health Connect** — writes weigh-ins and workouts, reads sleep.
+- **Home screen widget** — next meal and energy left.
+- **Accessibility** — labelled tabs, P/C/F spelled out, labels on icon-only buttons.
 
 ## 5. Future phases
 
 ### Phase 2
 - **Real alarms** (optional per meal): iOS AlarmKit (iOS 26+), Android exact alarms + full-screen intent.
 - **Drag-and-drop** a day's plan onto other days.
-- **History & streaks** — meal adherence per day/week (training streaks shipped).
-- **Import plan** from Excel/CSV or a photo of the nutritionist's plan (AI-assisted parsing).
+- **Import plan** from Excel/CSV or a photo of the nutritionist's plan (AI-assisted parsing); text import shipped.
 - **AI calorie estimate** from free text ("a plate of rice with chicken") or a photo.
 - **Barcode scanning** via Open Food Facts.
 - **Pro tier** — unlimited day templates, plus Phase 2 premium features. Payments via RevenueCat (to confirm).
@@ -66,8 +78,7 @@ Drag-and-drop between days, real alarms, accounts/sync, payments, imports.
 - Accounts + cloud sync (multi-device, backup).
 - Exercise library from a backend (stable exercise keys and the image resolver are ready for it).
 - Share plan / progress with the nutritionist.
-- Apple Health / Health Connect integration.
-- Home screen widgets ("next meal").
+- Health: read workouts and weigh-ins back (writes and sleep reads shipped).
 
 ## 6. Technical decisions
 

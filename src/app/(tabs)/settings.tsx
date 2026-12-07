@@ -16,6 +16,8 @@ import {
   TextField,
   Toggle,
 } from '@/components/ui';
+import { GoalsSettings } from '@/components/settings/GoalsSettings';
+import { HealthSettings } from '@/components/settings/HealthSettings';
 import { clearErrors, countErrors } from '@/data/errorLog';
 import { USER_NAME_MAX, type Appearance, type EnergyUnit } from '@/data/settings';
 import { useLiveQuery } from '@/db/live';
@@ -104,6 +106,9 @@ export default function SettingsScreen() {
           ]}
         />
       </Card>
+
+      <SectionHeader title={t('settings.goals')} />
+      <GoalsSettings />
 
       <SectionHeader title={t('settings.reminders')} />
       <Card>
@@ -197,6 +202,9 @@ export default function SettingsScreen() {
           ]}
         />
       </Card>
+
+      <SectionHeader title={t('settings.health')} />
+      <HealthSettings />
 
       <SectionHeader title={t('settings.data')} />
       <Card style={styles.card}>

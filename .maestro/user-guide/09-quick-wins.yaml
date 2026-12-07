@@ -69,7 +69,8 @@ tags: [user-guide]
 - tapOn:
     id: toast-undo
 # Copy a meal to another template.
-- tapOn: Plans
+- tapOn:
+    id: tab-plans
 - tapOn:
     id: plans-template-0
 - tapOn:

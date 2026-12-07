@@ -61,6 +61,14 @@ export function useFormat() {
       quantity: (q: number, unit: FoodUnit) =>
         `${dec.format(q)} ${translate(locale, `unit.${unit}`)}`,
       time: (hhmm: string) => formatTime(hhmm, tag),
+      /** "7 h 30 min" / "8 h" from minutes. */
+      duration: (minutes: number) => {
+        const m = Math.max(0, Math.round(minutes));
+        const h = Math.floor(m / 60);
+        const rest = m % 60;
+        if (h === 0) return `${rest} min`;
+        return rest === 0 ? `${h} h` : `${h} h ${rest} min`;
+      },
       clock: (d: Date) => d.toLocaleTimeString(tag, { hour: 'numeric', minute: '2-digit' }),
       weekday: (d: Weekday, style: 'long' | 'short' = 'long') => weekdayName(d, style, tag),
       /** "Fri, 4 Dec" from a YYYY-MM-DD date. */

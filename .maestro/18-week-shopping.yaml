@@ -1,0 +1,48 @@
+# Feature: Week adherence calendar and shopping list, meals and sleep in History.
+appId: com.eattrainsleeprepeat.app
+tags: [week, shopping, smoke]
+---
+- runFlow: subflows/onboard.yaml
+- runFlow: subflows/create-plan.yaml
+- back
+- back
+# Log today's meal, so tracking starts today.
+- tapOn:
+    id: tab-today
+- tapOn:
+    id: today-ate-as-planned
+    optional: true
+- tapOn:
+    id: tab-week
+- assertVisible:
+    id: week-adherence
+- tapOn:
+    id: week-shopping
+- assertVisible:
+    id: shopping-range
+# The plan's food (oats) is on the list for 7 days.
+- assertVisible: .*7 days.*
+- tapOn:
+    id: shopping-item-.*
+    index: 0
+- assertVisible:
+    id: shopping-clear
+- tapOn: 14 days
+- assertVisible: .*14 days.*
+- assertNotVisible:
+    id: shopping-clear
+- tapOn: 7 days
+- tapOn:
+    id: shopping-clear
+- assertNotVisible:
+    id: shopping-clear
+- back
+# History from Week: meals and sleep sections.
+- tapOn:
+    id: week-history
+- assertVisible:
+    id: history-meals
+- scrollUntilVisible:
+    element:
+      id: history-sleep
+- assertVisible: No nights logged yet.*

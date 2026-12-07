@@ -9,7 +9,8 @@ tags: [today, screenshots]
 - runFlow: subflows/create-plan.yaml
 - back
 - back
-- tapOn: Today
+- tapOn:
+    id: tab-today
 # The planned oats already bring fiber data: the card shows the plan.
 # Scroll to the last row: the header alone can sit under the tab bar.
 - scrollUntilVisible:

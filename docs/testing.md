@@ -49,6 +49,9 @@ Flows drive the real app on an emulator: real native tabs, keyboard, notificatio
   14-train-burned.yaml     # Train: done row on Today matches the day's Burned total
   15-today-quick-wins.yaml # Today: energy left, water, earlier day + Ate as planned + Undo, log again (smoke)
   16-plans-train-quick-wins.yaml # Copy a meal, duplicate template/workout, free limit, PR badge, session note
+  17-sleep-goals.yaml      # Sleep sheet, water goal in ml, sleep goal, targets on Today (smoke)
+  18-week-shopping.yaml    # Plan followed calendar, shopping list (smoke)
+  19-import-first-run.yaml # Sample plan at onboarding, setup checklist, plan import
   user-guide-train/        # Train user guide screenshots (not in the regular run)
 ```
 
@@ -65,11 +68,11 @@ maestro studio            # inspect elements and ids
 Writing flows:
 
 - Start from `subflows/onboard.yaml` (fresh state, English UI) so flows don't depend on each other.
-- Select by `id:` (the `testID`). Use visible text only for native UI with no id (tab bar, system alerts) or to assert content.
+- Select by `id:` (the `testID`). Tabs have ids too (`tab-today`, `tab-week`, `tab-plans`, `tab-train`, `tab-settings`): tab names also appear as screen text ("Today" on Train), so never tap a tab by its text. Use visible text only for native UI with no id (system alerts) or to assert content.
 - Flows run in English, so text assertions use `src/i18n/en.ts` strings.
 - Add `tags: [smoke]` to the few flows that cover the core loop.
 
-CI runs flows on an Android API 34 emulator with a release build (`.github/workflows/e2e-android.yml`, ~15-25 min):
+CI runs flows on an Android API 34 emulator with a release build (`.github/workflows/e2e-android.yml`; all flows take about an hour, smoke about 35 min):
 
 - **PRs** that touch screens, components, theme, i18n, `.maestro/`, app config or dependencies run the `smoke` flows (`e2e-pr.yml`). It is not a required check, but don't merge a red one without a reason.
 - **Nightly** on `main` runs every flow (`e2e-nightly.yml`). A failure opens an issue labelled `e2e-nightly`. Fix it first, before new work.
@@ -80,9 +83,11 @@ Reports and screenshots of failures are uploaded as the `maestro` artifact.
 
 ## User guide screenshots
 
-The screenshots in [`user-guide.md`](user-guide.md) come from the flows in `.maestro/user-guide/`, not from the regular E2E run. They share state (onboarding, then a demo plan, then each feature) and take screenshots in dark mode and English. A feature that changes what users see adds or updates steps there, and updates the guide in the same PR (Definition of done in `context.md`). How to run them: "Updating this guide" at the end of the guide.
+The screenshots in [`user-guide.md`](user-guide.md) come from the flows in `.maestro/user-guide/`, not from the regular E2E run. They share state (onboarding, then a demo plan, then each feature) and take screenshots in dark mode and English. `10-sleep-goals-week.yaml` covers the setup checklist, sleep, goals, targets, the adherence calendar, the shopping list, History meals and sleep, and import. A feature that changes what users see adds or updates steps there, and updates the guide in the same PR (Definition of done in `context.md`). How to run them: "Updating this guide" at the end of the guide.
 
 The CI emulator is slow. Wait for elements with `extendedWaitUntil` after a launch, and use `scrollUntilVisible` for anything that may be below the fold or under the keyboard.
+
+Apple Health, Health Connect and the widget/Live Activity are native: Jest covers the services with mocks (`src/services/health.test.ts`, `widgets.test.ts`); check them on a device build.
 
 ## Train user guide screenshots
 

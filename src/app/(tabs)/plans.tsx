@@ -45,11 +45,40 @@ export default function PlansScreen() {
           icon="fork"
           title={t('plans.emptyTitle')}
           body={t('plans.emptyBody')}
-          action={<Button label={t('plans.new')} icon="add" onPress={create} testID="plans-new" />}
+          action={
+            <View style={s.emptyActions}>
+              <Button label={t('plans.new')} icon="add" onPress={create} testID="plans-new" />
+              <Button
+                label={t('import.title')}
+                icon="paste"
+                variant="secondary"
+                onPress={() => router.push('/import')}
+                testID="plans-import-empty"
+              />
+            </View>
+          }
         />
       ) : (
         <View style={s.list}>
           <BodyDetailsCard />
+          <View style={s.tools}>
+            <Button
+              label={t('targets.title')}
+              icon="target"
+              size="sm"
+              variant="secondary"
+              onPress={() => router.push('/targets')}
+              testID="plans-targets"
+            />
+            <Button
+              label={t('import.title')}
+              icon="paste"
+              size="sm"
+              variant="secondary"
+              onPress={() => router.push('/import')}
+              testID="plans-import"
+            />
+          </View>
           {templates.map((tp, i) => {
             const totals = sumMacros(tp.meals.map((m) => mealMacros(m)));
             const split = macroEnergySplit(totals);
@@ -144,6 +173,8 @@ export default function PlansScreen() {
 const useStyles = makeStyles((c) =>
   StyleSheet.create({
     list: { gap: space.lg },
+    tools: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+    emptyActions: { gap: space.sm, alignItems: 'center' },
     card: {
       backgroundColor: c.card,
       borderRadius: radius.xl,

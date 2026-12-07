@@ -6,8 +6,8 @@
     "lines": 93
   },
   "./src/domain/": {
-    "statements": 98,
-    "branches": 95,
+    "statements": 99,
+    "branches": 96,
     "functions": 99,
     "lines": 99
   },
@@ -18,9 +18,9 @@
     "lines": 100
   },
   "./src/services/": {
-    "statements": 97,
-    "branches": 93,
-    "functions": 92,
-    "lines": 98
+    "statements": 98,
+    "branches": 95,
+    "functions": 95,
+    "lines": 99
   }
 }

@@ -10,7 +10,8 @@ tags: [train]
 - back
 - back
 # Body profile, so calories burned can be estimated.
-- tapOn: Plans
+- tapOn:
+    id: tab-plans
 - scrollUntilVisible:
     element:
       id: plans-details
@@ -42,7 +43,8 @@ tags: [train]
     id: details-save
 - back
 # A workout with one exercise, planned every day so today is included.
-- tapOn: Train
+- tapOn:
+    id: tab-train
 - tapOn:
     id: train-add-workout
 - tapOn:
@@ -86,7 +88,8 @@ tags: [train]
 - tapOn:
     id: session-finish
 # Today: the summary's number and the done row's number match.
-- tapOn: Today
+- tapOn:
+    id: tab-today
 - assertVisible:
     id: today-burned
 - copyTextFrom:

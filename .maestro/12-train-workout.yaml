@@ -5,7 +5,8 @@ appId: com.eattrainsleeprepeat.app
 tags: [train, smoke]
 ---
 - runFlow: subflows/onboard.yaml
-- tapOn: Train
+- tapOn:
+    id: tab-train
 - assertVisible: No workouts yet
 - tapOn:
     id: train-add-workout
@@ -68,11 +69,14 @@ tags: [train, smoke]
 - tapOn:
     id: train-today-.*-done
 - assertVisible: Done
-- tapOn: Week
-- assertVisible:
-    id: week-day-0-workouts
+- tapOn:
+    id: tab-week
+- scrollUntilVisible:
+    element:
+      id: week-day-0-workouts
 # Live session: start today's workout, tick two sets, swap one exercise, finish.
-- tapOn: Train
+- tapOn:
+    id: tab-train
 # Undo the one-tap done (deletes that session) so Start shows again.
 - tapOn:
     id: train-today-.*-done
@@ -126,7 +130,8 @@ tags: [train, smoke]
 - assertVisible:
     id: train-add-workout
 # Today lists the training under the meals.
-- tapOn: Today
+- tapOn:
+    id: tab-today
 - scrollUntilVisible:
     element:
       id: today-training

@@ -3,7 +3,8 @@ appId: com.eattrainsleeprepeat.app
 tags: [user-guide]
 ---
 - runFlow: subflows/relaunch.yaml
-- tapOn: Plans
+- tapOn:
+    id: tab-plans
 - scrollUntilVisible:
     element:
       id: plans-details

@@ -22,6 +22,8 @@ export type TableName =
   | 'session_exercises'
   | 'session_sets'
   | 'water_logs'
+  | 'sleep_logs'
+  | 'shopping_checks'
   | 'settings'
   | 'error_log';
 

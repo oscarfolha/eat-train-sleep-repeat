@@ -46,7 +46,8 @@ jobs:
     name: ${{ inputs.tags && format('E2E flows ({0})', inputs.tags) || 'E2E flows (all)' }}
     runs-on: ubuntu-latest
     # The user guide flows build a whole demo plan: give them longer.
-    timeout-minutes: ${{ inputs.flows == '.maestro/user-guide' && 120 || 60 }}
+    # All flows: ~20 min build + ~45 min of flows (19 flows); keep headroom.
+    timeout-minutes: ${{ inputs.flows == '.maestro/user-guide' && 120 || 90 }}
     steps:
       # The native build plus the emulator system image fill the runner's
       # 14 GB disk ("No space left on device"). Drop toolchains this job never uses.

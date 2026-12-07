@@ -6,7 +6,8 @@ tags: [today, smoke]
 - runFlow: subflows/create-plan.yaml
 - back
 - back
-- tapOn: Today
+- tapOn:
+    id: tab-today
 - assertVisible:
     id: today-meal-0
 # The next meal opens expanded; tap it open otherwise.

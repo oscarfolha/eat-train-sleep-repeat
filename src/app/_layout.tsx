@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import migrations from '../../drizzle/migrations';
 import { NotificationBridge } from '@/components/NotificationBridge';
+import { SyncBridge } from '@/components/SyncBridge';
 import { KeyboardDoneBar, Text } from '@/components/ui';
 import { db } from '@/db/client';
 import { useT } from '@/i18n';
@@ -116,6 +117,7 @@ function App() {
       <ThemeProvider value={navTheme}>
         <StatusBar style={c.scheme === 'dark' ? 'light' : 'dark'} />
         <NotificationBridge />
+        {onboarded ? <SyncBridge /> : null}
         <KeyboardDoneBar />
         <Stack screenOptions={header}>
           <Stack.Protected guard={onboarded}>
@@ -125,6 +127,10 @@ function App() {
             <Stack.Screen name="details" options={{ title: t('details.title') }} />
             <Stack.Screen name="log/quick" options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
             <Stack.Screen name="log/weight" options={{ ...sheet, sheetAllowedDetents: [0.6, 1] }} />
+            <Stack.Screen name="log/sleep" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />
+            <Stack.Screen name="targets" options={{ title: t('targets.title') }} />
+            <Stack.Screen name="shopping" options={{ title: t('shopping.title') }} />
+            <Stack.Screen name="import" options={{ title: t('import.title') }} />
             <Stack.Screen name="meal/new" options={{ ...sheet, sheetAllowedDetents: [0.75, 1] }} />
             <Stack.Screen
               name="week/[weekday]"

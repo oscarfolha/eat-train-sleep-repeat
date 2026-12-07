@@ -33,11 +33,13 @@ tags: [plans, train]
 - tapOn: OK
 - back
 # The week hint shows only while one template fills the week; there are two now.
-- tapOn: Week
+- tapOn:
+    id: tab-week
 - assertNotVisible:
     id: week-hint
 # A workout with one strength exercise.
-- tapOn: Train
+- tapOn:
+    id: tab-train
 - tapOn:
     id: train-add-workout
 - tapOn:

@@ -8,7 +8,8 @@ tags: [today, screenshots]
 - runFlow: subflows/create-plan.yaml
 - back
 - back
-- tapOn: Today
+- tapOn:
+    id: tab-today
 # Quick add a restaurant meal.
 - scrollUntilVisible:
     element:
@@ -47,6 +48,10 @@ tags: [today, screenshots]
       id: today-extra-1
 - takeScreenshot: screenshots/off-plan-2-today
 # The picker now lists recent foods; open the barcode scanner.
+# (Today is longer now: the add button can sit just below the second extra.)
+- scrollUntilVisible:
+    element:
+      id: today-extra-add
 - tapOn:
     id: today-extra-add
 # The "Recent" header is uppercased on Android: assert by id.

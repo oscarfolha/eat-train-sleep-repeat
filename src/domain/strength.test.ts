@@ -1,4 +1,14 @@
-import { e1rm, personalRecordSets, prefillSet, volume } from './strength';
+import {
+  e1rm,
+  formatElapsed,
+  lastTimeSummary,
+  overloadSuggestion,
+  personalRecordSets,
+  prefillSet,
+  sessionProgress,
+  usesWeight,
+  volume,
+} from './strength';
 
 describe('e1rm (Epley)', () => {
   it('estimates a one-rep max from a set', () => {
@@ -87,5 +97,89 @@ describe('personalRecordSets', () => {
     expect(
       personalRecordSets([{ exerciseId: 1, sets: [set(1, 100, 1)] }], new Map([[1, 100]])).size,
     ).toBe(0);
+  });
+});
+
+describe('overloadSuggestion', () => {
+  const sets = (reps: (number | null)[], kg: number | null = 60) =>
+    reps.map((r) => ({ reps: r, weightKg: kg }));
+
+  it('suggests one step up when every set hit the target', () => {
+    expect(overloadSuggestion(sets([8, 8, 9]), 8, 'metric')).toEqual({
+      weightKg: 62.5,
+      fromKg: 60,
+    });
+    expect(overloadSuggestion(sets([10, 10]), 8, 'imperial')).toEqual({
+      weightKg: 62.27,
+      fromKg: 60,
+    });
+  });
+
+  it('uses the lightest set as the base', () => {
+    expect(
+      overloadSuggestion(
+        [
+          { reps: 8, weightKg: 60 },
+          { reps: 8, weightKg: 55 },
+        ],
+        8,
+        'metric',
+      ),
+    ).toEqual({ weightKg: 57.5, fromKg: 55 });
+  });
+
+  it('gives nothing when a set fell short or there is no weight or target', () => {
+    expect(overloadSuggestion(sets([8, 7]), 8, 'metric')).toBeNull();
+    expect(overloadSuggestion(sets([8, null]), 8, 'metric')).toBeNull();
+    expect(overloadSuggestion(sets([8], null), 8, 'metric')).toBeNull();
+    expect(overloadSuggestion(sets([8]), null, 'metric')).toBeNull();
+    expect(overloadSuggestion(sets([8]), 0, 'metric')).toBeNull();
+    expect(overloadSuggestion([], 8, 'metric')).toBeNull();
+  });
+});
+
+describe('session helpers', () => {
+  it('counts sets done, leaving out skipped exercises', () => {
+    expect(
+      sessionProgress([
+        { skipped: false, sets: [{ completed: true }, { completed: false }] },
+        { skipped: true, sets: [{ completed: false }] },
+        { skipped: false, sets: [{ completed: true }] },
+      ]),
+    ).toEqual({ done: 2, total: 3 });
+  });
+
+  it('formats elapsed time', () => {
+    expect(formatElapsed(0)).toBe('0:00');
+    expect(formatElapsed(65.9)).toBe('1:05');
+    expect(formatElapsed(3725)).toBe('1:02:05');
+    expect(formatElapsed(-4)).toBe('0:00');
+  });
+
+  it('summarises last time compactly', () => {
+    const kg = (n: number) => `${n} kg`;
+    const min = (n: number) => `${n} min`;
+    expect(lastTimeSummary([], kg, min)).toBeNull();
+    expect(
+      lastTimeSummary(
+        [
+          { reps: 8, weightKg: 60, durationSec: null },
+          { reps: 8, weightKg: 60, durationSec: null },
+          { reps: 6, weightKg: 65, durationSec: null },
+          { reps: null, weightKg: null, durationSec: null },
+        ],
+        kg,
+        min,
+      ),
+    ).toBe('60 kg × 8, 8 · 65 kg × 6 · × 0');
+    expect(lastTimeSummary([{ reps: null, weightKg: null, durationSec: 600 }], kg, min)).toBe(
+      '10 min',
+    );
+  });
+
+  it('knows which equipment takes a weight', () => {
+    expect(usesWeight(['barbell'])).toBe(true);
+    expect(usesWeight(['body_weight', 'pull_up_bar'])).toBe(false);
+    expect(usesWeight([])).toBe(false);
   });
 });
