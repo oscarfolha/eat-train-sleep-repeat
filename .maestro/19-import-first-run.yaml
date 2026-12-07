@@ -39,8 +39,10 @@ tags: [onboarding, import, smoke]
     id: import-example-use
 - assertVisible:
     id: import-preview
-- assertVisible:
-    id: import-limit
+# The preview sits under the pasted text: scroll to its end.
+- scrollUntilVisible:
+    element:
+      id: import-limit
 - back
 - tapOn:
     id: plans-template-1
@@ -54,8 +56,12 @@ tags: [onboarding, import, smoke]
     id: plans-import
 - tapOn:
     id: import-example-use
-- assertVisible:
-    id: import-template-0
+- scrollUntilVisible:
+    element:
+      id: import-template-0
+- scrollUntilVisible:
+    element:
+      id: import-run
 - assertNotVisible:
     id: import-limit
 - tapOn:

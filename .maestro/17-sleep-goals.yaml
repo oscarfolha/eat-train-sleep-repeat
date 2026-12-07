@@ -38,8 +38,10 @@ tags: [sleep, goals, smoke]
 - assertVisible: Night removed
 - tapOn:
     id: toast-undo
-- assertVisible:
-    id: sleep-entry-0
+# The recent nights sit under the form, below the fold on small screens.
+- scrollUntilVisible:
+    element:
+      id: sleep-entry-0
 - back
 # Settings: water goal in ml, then the count on Today follows.
 - tapOn:
