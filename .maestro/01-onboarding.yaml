@@ -13,10 +13,13 @@ tags: [onboarding, smoke]
     id: onboarding-lang-en
 - tapOn:
     id: onboarding-continue
-# Start is disabled until a name is typed.
-- assertVisible:
-    id: onboarding-start
-    enabled: false
+# Start is disabled until a name is typed. The sample-plan row sits above it,
+# so with the keyboard up Start can be below the fold.
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: onboarding-start
+      enabled: false
 - tapOn:
     id: onboarding-name
 - inputText: Tester

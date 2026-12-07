@@ -55,14 +55,20 @@ tags: [sleep, goals, smoke]
     id: settings-water-goal
 - eraseText
 - inputText: '99999'
-- pressKey: Enter
-- assertVisible:
-    id: settings-water-error
+# Number pads have no Enter on every device: move to the glass field to save.
+- tapOn:
+    id: settings-glass
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: settings-water-error
 - tapOn:
     id: settings-water-goal
 - eraseText
 - inputText: '2500'
-- pressKey: Enter
+- tapOn:
+    id: settings-glass
+- hideKeyboard
 - assertNotVisible:
     id: settings-water-error
 - tapOn: Glasses
