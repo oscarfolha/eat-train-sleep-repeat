@@ -114,7 +114,11 @@ tags: [sleep, goals, smoke]
 - assertVisible: 2,200 kcal a day
 - tapOn:
     id: tab-today
-- assertVisible: Target 2,200 kcal
+# Today is still scrolled down to the water card from earlier.
+- scrollUntilVisible:
+    element:
+      text: Target 2,200 kcal
+    direction: UP
 - scrollUntilVisible:
     element:
       id: today-water-count
