@@ -56,6 +56,10 @@ tags: [sleep, goals, smoke]
 - eraseText
 - inputText: '99999'
 # Number pads have no Enter on every device: move to the glass field to save.
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: settings-glass
 - tapOn:
     id: settings-glass
 - hideKeyboard
@@ -66,6 +70,10 @@ tags: [sleep, goals, smoke]
     id: settings-water-goal
 - eraseText
 - inputText: '2500'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: settings-glass
 - tapOn:
     id: settings-glass
 - hideKeyboard
