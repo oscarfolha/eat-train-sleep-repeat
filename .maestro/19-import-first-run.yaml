@@ -21,10 +21,14 @@ tags: [onboarding, import, smoke]
     id: today-template
 - assertVisible:
     id: today-meal-0
+# Plan and week are done by the sample; reminders depend on the permission
+# answer on the device, so only the total is fixed here.
 - scrollUntilVisible:
     element:
-      id: today-setup
-- assertVisible: 3 of 5 done
+      id: today-setup-progress
+- assertVisible:
+    id: today-setup-progress
+    text: '[2-4] of 5 done'
 - tapOn:
     id: today-setup-dismiss
 - assertNotVisible:
