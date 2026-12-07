@@ -71,8 +71,9 @@ tags: [train, smoke]
 - assertVisible: Done
 - tapOn:
     id: tab-week
-- assertVisible:
-    id: week-day-0-workouts
+- scrollUntilVisible:
+    element:
+      id: week-day-0-workouts
 # Live session: start today's workout, tick two sets, swap one exercise, finish.
 - tapOn:
     id: tab-train

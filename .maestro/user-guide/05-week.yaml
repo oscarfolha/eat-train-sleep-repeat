@@ -45,6 +45,10 @@ tags: [user-guide]
 # Week: rest on Saturday and Sunday.
 - tapOn:
     id: tab-week
+# The plan-followed calendar sits above the days, so the weekend is below the fold.
+- scrollUntilVisible:
+    element:
+      id: week-day-5
 - tapOn:
     id: week-day-5
 - tapOn:

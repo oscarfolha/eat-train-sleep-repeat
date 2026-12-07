@@ -12,6 +12,10 @@ tags: [week]
 - assertVisible:
     id: week-hint
 # The first template fills every day. Clear the weekend.
+# The plan-followed calendar sits above the days, so the weekend is below the fold.
+- scrollUntilVisible:
+    element:
+      id: week-day-5
 - tapOn:
     id: week-day-5
 - tapOn:
