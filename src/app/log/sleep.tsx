@@ -78,7 +78,7 @@ export default function SleepSheet() {
   const minutes = sleepMinutes(form.bed, form.wake);
 
   return (
-    <View style={styles.flex}>
+    <View style={styles.flex} testID="sleep-sheet">
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}>

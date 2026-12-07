@@ -29,21 +29,10 @@ tags: [onboarding, import, smoke]
     id: today-setup-dismiss
 - assertNotVisible:
     id: today-setup
-# Import: both sample templates already exist, so the example would go past the
-# free limit; delete one template first.
+# Import: the example uses the sample's names, so it merges into "Training day"
+# and "Rest day". Delete one first so the import also creates a template again.
 - tapOn:
     id: tab-plans
-- tapOn:
-    id: plans-import
-- tapOn:
-    id: import-example-use
-- assertVisible:
-    id: import-preview
-# The preview sits under the pasted text: scroll to its end.
-- scrollUntilVisible:
-    element:
-      id: import-limit
-- back
 - tapOn:
     id: plans-template-1
 - scrollUntilVisible:
