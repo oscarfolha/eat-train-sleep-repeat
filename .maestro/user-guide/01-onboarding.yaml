@@ -18,9 +18,11 @@ tags: [user-guide]
 - assertVisible:
     id: today-create-template
 # Appearance: Dark (the emulator is also in night mode, for the status bar).
-- tapOn: Settings
+- tapOn:
+    id: tab-settings
 - tapOn: Dark
-- tapOn: Today
+- tapOn:
+    id: tab-today
 - assertVisible:
     id: today-create-template
 - takeScreenshot: screenshots/today-0-empty

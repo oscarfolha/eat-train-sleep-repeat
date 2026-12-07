@@ -7,11 +7,13 @@ tags: [week, shopping, smoke]
 - back
 - back
 # Log today's meal, so tracking starts today.
-- tapOn: Today
+- tapOn:
+    id: tab-today
 - tapOn:
     id: today-ate-as-planned
     optional: true
-- tapOn: Week
+- tapOn:
+    id: tab-week
 - assertVisible:
     id: week-adherence
 - tapOn:

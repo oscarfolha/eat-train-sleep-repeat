@@ -8,7 +8,8 @@ tags: [today, smoke]
 - runFlow: subflows/create-plan.yaml
 - back
 - back
-- tapOn: Today
+- tapOn:
+    id: tab-today
 # The ring shows the energy left to eat.
 # (The "Left" overline is uppercased on Android: assert by id.)
 - assertVisible:

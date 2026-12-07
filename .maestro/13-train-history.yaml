@@ -4,7 +4,8 @@ appId: com.eattrainsleeprepeat.app
 tags: [train]
 ---
 - runFlow: subflows/onboard.yaml
-- tapOn: Train
+- tapOn:
+    id: tab-train
 - scrollUntilVisible:
     element:
       id: train-history

@@ -6,7 +6,8 @@ tags: [week]
 - runFlow: subflows/create-plan.yaml
 - back
 - back
-- tapOn: Week
+- tapOn:
+    id: tab-week
 # With one template, the Week tab suggests a second one.
 - assertVisible:
     id: week-hint

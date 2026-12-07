@@ -3,7 +3,8 @@ appId: com.eattrainsleeprepeat.app
 tags: [user-guide]
 ---
 - runFlow: subflows/relaunch.yaml
-- tapOn: Plans
+- tapOn:
+    id: tab-plans
 - tapOn:
     id: plans-new
 - assertVisible:
@@ -42,7 +43,8 @@ tags: [user-guide]
 - assertVisible:
     id: plans-template-1
 # Week: rest on Saturday and Sunday.
-- tapOn: Week
+- tapOn:
+    id: tab-week
 - tapOn:
     id: week-day-5
 - tapOn:
@@ -55,7 +57,8 @@ tags: [user-guide]
 - assertVisible:
     id: week-day-6
 - takeScreenshot: screenshots/week-1-overview
-- tapOn: Plans
+- tapOn:
+    id: tab-plans
 - assertVisible:
     id: plans-template-1
 - takeScreenshot: screenshots/plans-1-list

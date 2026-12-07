@@ -68,7 +68,7 @@ maestro studio            # inspect elements and ids
 Writing flows:
 
 - Start from `subflows/onboard.yaml` (fresh state, English UI) so flows don't depend on each other.
-- Select by `id:` (the `testID`). Use visible text only for native UI with no id (tab bar, system alerts) or to assert content.
+- Select by `id:` (the `testID`). Tabs have ids too (`tab-today`, `tab-week`, `tab-plans`, `tab-train`, `tab-settings`): tab names also appear as screen text ("Today" on Train), so never tap a tab by its text. Use visible text only for native UI with no id (system alerts) or to assert content.
 - Flows run in English, so text assertions use `src/i18n/en.ts` strings.
 - Add `tags: [smoke]` to the few flows that cover the core loop.
 

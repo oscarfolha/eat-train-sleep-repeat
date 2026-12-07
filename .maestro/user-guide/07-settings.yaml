@@ -3,7 +3,8 @@ appId: com.eattrainsleeprepeat.app
 tags: [user-guide]
 ---
 - runFlow: subflows/relaunch.yaml
-- tapOn: Settings
+- tapOn:
+    id: tab-settings
 - assertVisible:
     id: settings-name
 - takeScreenshot: screenshots/settings-1-profile

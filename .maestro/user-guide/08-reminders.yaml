@@ -5,7 +5,8 @@ appId: com.eattrainsleeprepeat.app
 tags: [user-guide]
 ---
 - runFlow: subflows/relaunch.yaml
-- tapOn: Settings
+- tapOn:
+    id: tab-settings
 - scrollUntilVisible:
     element:
       text: Send a test reminder
@@ -30,7 +31,8 @@ tags: [user-guide]
     commands:
       - back
 # A real reminder: a meal due in about 4 minutes.
-- tapOn: Today
+- tapOn:
+    id: tab-today
 - tapOn:
     id: today-template
 - tapOn:

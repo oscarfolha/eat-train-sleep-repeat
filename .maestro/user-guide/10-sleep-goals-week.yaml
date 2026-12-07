@@ -30,7 +30,8 @@ tags: [user-guide]
       id: today-sleep-duration
 - takeScreenshot: screenshots/sleep-2-today
 # Settings: goals.
-- tapOn: Settings
+- tapOn:
+    id: tab-settings
 - scrollUntilVisible:
     element:
       id: settings-sleep-goal
@@ -52,14 +53,16 @@ tags: [user-guide]
 - takeScreenshot: screenshots/targets-1-form
 - tapOn:
     id: targets-save
-- tapOn: Today
+- tapOn:
+    id: tab-today
 - scrollUntilVisible:
     element:
       id: today-goal
     direction: UP
 - takeScreenshot: screenshots/targets-2-today
 # Week: adherence calendar and shopping list.
-- tapOn: Week
+- tapOn:
+    id: tab-week
 - assertVisible:
     id: week-adherence
 - takeScreenshot: screenshots/week-3-adherence
@@ -78,7 +81,8 @@ tags: [user-guide]
 - takeScreenshot: screenshots/history-1-meals-sleep
 - back
 # Import preview (not imported: the plan stays as it is).
-- tapOn: Plans
+- tapOn:
+    id: tab-plans
 - scrollUntilVisible:
     element:
       id: plans-import

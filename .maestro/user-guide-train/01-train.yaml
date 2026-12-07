@@ -17,7 +17,8 @@ tags: [user-guide]
 - back
 - back
 # Body profile, so calories burned can be estimated.
-- tapOn: Plans
+- tapOn:
+    id: tab-plans
 - scrollUntilVisible:
     element:
       id: plans-details
@@ -49,7 +50,8 @@ tags: [user-guide]
     id: details-save
 - back
 # Train tab, empty.
-- tapOn: Train
+- tapOn:
+    id: tab-train
 - assertVisible: No workouts yet
 - takeScreenshot: screenshots/train-1-empty
 # A workout: incline bench press (with photos) and a cardio finisher.
@@ -158,7 +160,9 @@ tags: [user-guide]
 - tapOn:
     id: session-finish
 # Today: the workout is done and the summary shows calories burned.
-- tapOn: Today
+# Regression: with tab labels always shown, tapping the text Today hit Train's Today header; tap tabs by id.
+- tapOn:
+    id: tab-today
 - assertVisible:
     id: today-burned
 - takeScreenshot: screenshots/train-7-today-summary
@@ -167,7 +171,8 @@ tags: [user-guide]
       id: today-training
 - takeScreenshot: screenshots/train-8-today-training
 # History.
-- tapOn: Train
+- tapOn:
+    id: tab-train
 - scrollUntilVisible:
     element:
       id: train-history
@@ -178,7 +183,8 @@ tags: [user-guide]
 - takeScreenshot: screenshots/train-9-history
 - back
 # Settings: the weigh-in reminder and the photo credits.
-- tapOn: Settings
+- tapOn:
+    id: tab-settings
 - scrollUntilVisible:
     element:
       id: settings-checkin
@@ -191,7 +197,8 @@ tags: [user-guide]
 - takeScreenshot: screenshots/train-11-credits
 # Personal records and notes: a set heavier than last time gets a PR badge.
 - back
-- tapOn: Train
+- tapOn:
+    id: tab-train
 - runFlow:
     file: subflows/bench-set.yaml
     env: { WEIGHT: '40' }

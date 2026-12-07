@@ -8,7 +8,8 @@ tags: [sleep, goals, smoke]
 - runFlow: subflows/create-plan.yaml
 - back
 - back
-- tapOn: Today
+- tapOn:
+    id: tab-today
 # Sleep card under the water card: no night yet.
 - scrollUntilVisible:
     element:
@@ -41,7 +42,8 @@ tags: [sleep, goals, smoke]
     id: sleep-entry-0
 - back
 # Settings: water goal in ml, then the count on Today follows.
-- tapOn: Settings
+- tapOn:
+    id: tab-settings
 - scrollUntilVisible:
     element:
       id: settings-water-goal
@@ -92,7 +94,8 @@ tags: [sleep, goals, smoke]
 - assertVisible:
     id: settings-targets
 - assertVisible: 2,200 kcal a day
-- tapOn: Today
+- tapOn:
+    id: tab-today
 - assertVisible: Target 2,200 kcal
 - scrollUntilVisible:
     element:

@@ -34,7 +34,8 @@ tags: [plans, screenshots]
 # Today: pick the version you ate.
 - back
 - back
-- tapOn: Today
+- tapOn:
+    id: tab-today
 - runFlow:
     when:
       notVisible:

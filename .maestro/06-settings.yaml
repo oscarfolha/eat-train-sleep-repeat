@@ -3,7 +3,8 @@ appId: com.eattrainsleeprepeat.app
 tags: [settings]
 ---
 - runFlow: subflows/onboard.yaml
-- tapOn: Settings
+- tapOn:
+    id: tab-settings
 - tapOn:
     id: settings-name
 - eraseText
@@ -27,7 +28,9 @@ tags: [settings]
       text: No errors recorded.
     direction: DOWN
 - assertVisible: No errors recorded.
-- tapOn: Week
+- tapOn:
+    id: tab-week
 - assertVisible: Weekend is turned off.*
-- tapOn: Today
+- tapOn:
+    id: tab-today
 - assertVisible: .*Renamed.*

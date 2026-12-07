@@ -31,7 +31,8 @@ tags: [onboarding, import, smoke]
     id: today-setup
 # Import: both sample templates already exist, so the example would go past the
 # free limit; delete one template first.
-- tapOn: Plans
+- tapOn:
+    id: tab-plans
 - tapOn:
     id: plans-import
 - tapOn:
