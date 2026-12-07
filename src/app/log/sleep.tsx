@@ -78,7 +78,7 @@ export default function SleepSheet() {
   const minutes = sleepMinutes(form.bed, form.wake);
 
   return (
-    <View style={styles.flex} testID="sleep-sheet">
+    <View style={styles.flex}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}>
@@ -191,7 +191,8 @@ export default function SleepSheet() {
           </View>
         ) : null}
       </ScrollView>
-      <UndoToast inset={false} />
+      {/* Today's toast sits behind this sheet with the default ids. */}
+      <UndoToast inset={false} testID="sleep-toast" />
     </View>
   );
 }

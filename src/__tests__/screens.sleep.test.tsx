@@ -101,7 +101,10 @@ describe('Log sleep sheet', () => {
     expect(screen.getByTestId('sleep-entry-0')).toHaveTextContent(/8 h/);
     await fireEvent.press(screen.getByTestId('sleep-entry-0-remove'));
     await waitFor(() => expect(screen.queryByTestId('sleep-entry-0')).toBeNull());
-    await fireEvent.press(screen.getByTestId('toast-undo'));
+    // Regression: the sheet's toast shared its ids with Today's toast behind the
+    // sheet, so E2E tapped the wrong Undo and closed the sheet.
+    expect(screen.queryByTestId('toast-undo')).toBeNull();
+    await fireEvent.press(screen.getByTestId('sleep-toast-undo'));
     await waitFor(() => expect(screen.getByTestId('sleep-entry-0')).toBeTruthy());
   });
 });

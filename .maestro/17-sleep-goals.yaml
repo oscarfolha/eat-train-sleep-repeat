@@ -36,12 +36,10 @@ tags: [sleep, goals, smoke]
 - tapOn:
     id: sleep-entry-0-remove
 - assertVisible: Night removed
-# Today's toast also sits behind the sheet with the same id: tapping it would
-# land outside the sheet and close it. Tap the sheet's own toast.
+# Regression: Today's toast also sits behind the sheet; tapping its Undo landed
+# outside the sheet and closed it. The sheet's toast has its own ids.
 - tapOn:
-    id: toast-undo
-    childOf:
-      id: sleep-sheet
+    id: sleep-toast-undo
 # The recent nights sit under the form, below the fold on small screens.
 - scrollUntilVisible:
     element:
