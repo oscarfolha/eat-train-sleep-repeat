@@ -111,7 +111,7 @@ jobs:
             maestro test ${{ inputs.flows || '.maestro' }} ${{ inputs.tags && format('--include-tags {0}', inputs.tags) || '' }} --format junit --output maestro-report.xml
       - name: Upload Maestro report and screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: maestro
           path: |
