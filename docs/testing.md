@@ -72,7 +72,7 @@ Writing flows:
 - Flows run in English, so text assertions use `src/i18n/en.ts` strings.
 - Add `tags: [smoke]` to the few flows that cover the core loop.
 
-CI runs flows on an Android API 34 emulator with a release build (`.github/workflows/e2e-android.yml`, ~15-25 min):
+CI runs flows on an Android API 34 emulator with a release build (`.github/workflows/e2e-android.yml`; all flows take about an hour, smoke about 35 min):
 
 - **PRs** that touch screens, components, theme, i18n, `.maestro/`, app config or dependencies run the `smoke` flows (`e2e-pr.yml`). It is not a required check, but don't merge a red one without a reason.
 - **Nightly** on `main` runs every flow (`e2e-nightly.yml`). A failure opens an issue labelled `e2e-nightly`. Fix it first, before new work.
