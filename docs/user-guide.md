@@ -81,7 +81,7 @@ The Plans tab lists your templates with the weekdays that use them, and the [Det
 
 To delete a template, open it and tap **Delete template** at the bottom; days that used it go back to "No plan".
 
-Above your templates, **Targets** sets the energy and macros you aim for (see [Targets](#targets)) and **Import plan** builds templates from a pasted spreadsheet (see [Import a plan](#import-a-plan)).
+Above your templates, **Targets** sets the energy and macros you aim for (see [Targets](#targets)). Below them, **Import plan** builds templates from a pasted spreadsheet (see [Import a plan](#import-a-plan)).
 
 ## The meal editor
 
@@ -183,7 +183,7 @@ While a single template fills your whole week, the Week tab suggests making a se
 
 The calendar uses the template each weekday has now: if you change your week, earlier days are counted against the new plan.
 
-Under the calendar, **Shopping list** opens the [shopping list](#shopping-list) and **History & progress** opens your [meal, sleep and training history](user-guide/train.md#history-and-progress).
+Under the days, **Shopping list** opens the [shopping list](#shopping-list) and **History & progress** opens your [meal, sleep and training history](user-guide/train.md#history-and-progress).
 
 <img src="user-guide/images/week-3-adherence.png" width="260" alt="Plan followed calendar on the Week tab">
 
@@ -220,7 +220,9 @@ When the last meal of the day is logged, the phone gives a short buzz and a **Da
 
 **Edit when you ate.** Open an eaten meal and tap the time next to **Eaten at** to change it, for example when you ticked lunch an hour after eating it.
 
-**Water.** Below the extras, tap a glass to log water: tapping the fifth glass fills five. Tap the last full glass again to take one back. The goal is 2 litres in glasses of 250 ml (8 glasses) unless you change it in [Settings](#settings), where you can also show the count in ml. You can log more than the goal.
+**Water & sleep.** At the bottom of Today, one line sums up your water and last night's sleep. Tap it to open both cards; it stays open until you tap it again.
+
+**Water.** Tap a glass to log water: tapping the fifth glass fills five. Tap the last full glass again to take one back. The goal is 2 litres in glasses of 250 ml (8 glasses) unless you change it in [Settings](#settings), where you can also show the count in ml. You can log more than the goal.
 
 <img src="user-guide/images/today-6-water.png" width="260" alt="Water card with five of eight glasses">
 
@@ -341,7 +343,7 @@ Today then counts **Left** from your targets, and shows the plan's total below. 
 
 Sleep is the third part of eat, train, sleep. Log each night and see how it relates to how you eat and train.
 
-**Log a night.** Tap the sleep card on Today.
+**Log a night.** On Today, open **Water & sleep** and tap the sleep card.
 
 1. The sheet opens on **Last night**. Use the arrows to log an earlier night, up to a week back.
 2. Set when you went to **Bed** and when you woke **Up**. The total shows under the times; a night is 1 to 16 hours.

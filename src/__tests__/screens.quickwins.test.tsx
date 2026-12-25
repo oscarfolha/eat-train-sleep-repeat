@@ -11,6 +11,7 @@ import { addQuickLog, getFoodLogs } from '@/data/foodLogs';
 import { getDayLogs, logMeal } from '@/data/logs';
 import { getTemplatePlan, listTemplatePlans, TEMPLATE_COLORS } from '@/data/plans';
 import { finishSession, getSession, startSession, toggleSet, updateSet } from '@/data/sessions';
+import { readSettings } from '@/data/settings';
 import { getWater } from '@/data/water';
 import { getWeighIns, logWeighIn } from '@/data/weighIns';
 import { addWorkoutExercise, getWorkouts } from '@/data/workouts';
@@ -169,6 +170,11 @@ describe('Today: water', () => {
   it('fills glasses up to the one tapped, and a second tap on the last one undoes it', async () => {
     makeMealWithFood();
     await renderRouter(routes, { initialUrl: '/' });
+    // Folded by default: one line with the count. It stays open once opened.
+    expect(screen.getByTestId('today-habits-summary')).toHaveTextContent('0 of 8 glasses');
+    expect(screen.queryByTestId('today-water-count')).toBeNull();
+    await fireEvent.press(screen.getByTestId('today-habits'));
+    expect(readSettings().habitsOpen).toBe(true);
     expect(screen.getByTestId('today-water-count')).toHaveTextContent('0 of 8 glasses');
     await fireEvent.press(screen.getByTestId('today-water-2'));
     await waitFor(() =>
@@ -181,6 +187,7 @@ describe('Today: water', () => {
 
   it('keeps water per day', async () => {
     makeMealWithFood();
+    useSettings.getState().update({ habitsOpen: true });
     await renderRouter(routes, { initialUrl: '/' });
     await fireEvent.press(screen.getByTestId('today-prev-day'));
     await fireEvent.press(screen.getByTestId('today-water-0'));

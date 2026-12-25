@@ -110,6 +110,8 @@ describe('Log sleep sheet', () => {
 });
 
 describe('Today: sleep and water cards', () => {
+  beforeEach(() => useSettings.getState().update({ habitsOpen: true }));
+
   it('asks for last night, then shows it against the goal with the streak', async () => {
     makeMealWithFood();
     await renderRouter(routes, { initialUrl: '/' });
@@ -118,6 +120,9 @@ describe('Today: sleep and water cards', () => {
     logSleep(today(), { bed: '23:00', wake: '07:15', quality: null });
     await waitFor(() =>
       expect(screen.getByTestId('today-sleep-duration')).toHaveTextContent('8 h 15 min of 8 h'),
+    );
+    expect(screen.getByTestId('today-habits-summary')).toHaveTextContent(
+      '0 of 8 glasses · 8 h 15 min',
     );
     expect(screen.getByTestId('today-sleep-streak')).toHaveTextContent('2 nights on goal');
     await fireEvent.press(screen.getByTestId('today-sleep'));
@@ -132,6 +137,17 @@ describe('Today: sleep and water cards', () => {
     expect(screen.getByTestId('today-water-count')).toHaveTextContent('1,000 of 2,500 ml');
     expect(screen.getByTestId('today-water-4')).toBeTruthy();
     expect(screen.queryByTestId('today-water-5')).toBeNull();
+  });
+
+  // Regression: water amounts used the system's number format, not the app language's.
+  it('formats water amounts in the app language', async () => {
+    makeMealWithFood();
+    useSettings
+      .getState()
+      .update({ locale: 'de', water: { goalMl: 2500, glassMl: 500, unit: 'ml' } });
+    setWater(today(), 2);
+    await renderRouter(routes, { initialUrl: '/' });
+    expect(screen.getByTestId('today-water-count')).toHaveTextContent(/1\.000 .*2\.500 ml/);
   });
 });
 

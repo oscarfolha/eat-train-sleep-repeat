@@ -10,6 +10,7 @@ import { palettes } from '@/theme';
 import type { NextMealWidgetProps, RestActivityProps } from '@/widgets/types';
 
 import { reportError } from './crashReporter';
+import { hasExpoModule } from './nativeModules';
 
 type WidgetHandle = { updateSnapshot: (props: NextMealWidgetProps) => void };
 type Activity = {
@@ -28,6 +29,7 @@ function load() {
   widget = null;
   restFactory = null;
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') return;
+  if (!hasExpoModule('ExpoWidgets')) return; // Not in this build (Expo Go).
   try {
     const mod = require('expo-widgets');
     const layouts = require('@/widgets/layouts');
@@ -35,7 +37,7 @@ function load() {
     if (Platform.OS === 'ios')
       restFactory = mod.createLiveActivity('RestTimer', layouts.RestLayout) as ActivityFactory;
   } catch {
-    // Not in this build (Expo Go): widgets stay off.
+    // The widget could not be created: widgets stay off.
   }
 }
 /* eslint-enable @typescript-eslint/no-require-imports */

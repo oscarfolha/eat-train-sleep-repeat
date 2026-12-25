@@ -45,7 +45,7 @@ Drag-and-drop between days, real alarms, accounts/sync, payments, imports.
 
 ### Training (current scope)
 9. **Train tab** — workouts (free tier: 3, `FREE_WORKOUT_LIMIT`), a week strip with done dots, today's workouts with a one-tap done check.
-10. **Exercise library** — about 1,000 gym and cardio exercises from wger (CC-BY-SA), with photos where wger has them and a muscle map otherwise. Custom exercises. Photo credits in Settings.
+10. **Exercise library** — about 1,000 gym and cardio exercises from wger (CC-BY-SA), with Everkinetic drawings (CC-BY-SA) for the common ones and a muscle map otherwise. Custom exercises. Image credits in Settings.
 11. **Sessions** — log weight and reps (or minutes) per set, prefilled from last time; swap, add or skip exercises without changing the workout; rest timer with a notification when the app is in the background.
 12. **Calories burned** — MET × resting burn from the body profile (weight, height, age, sex) and the latest weigh-in. Shown on Today next to calories eaten.
 13. **History** — streaks, and a month-to-month comparison of body weight, training totals and best estimated 1RM per exercise.

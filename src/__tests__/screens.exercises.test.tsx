@@ -44,6 +44,27 @@ describe('Exercise picker', () => {
     expect(screen.queryByText('Squat')).toBeNull();
   });
 
+  // Regression: with the app in Portuguese, an exercise known by its English name
+  // was listed only under its Portuguese one, so it looked missing.
+  it('finds English names in another language and shows both names', async () => {
+    await seedIfNeeded();
+    useSettings.getState().update({ locale: 'pt' });
+    const hip = searchExercises('hip thrust').find((e) => e.name === 'Hip Thrust')!;
+    await renderRouter(routes, { initialUrl: '/exercise/picker' });
+    const search = screen.getByTestId('exercise-picker-search');
+    await fireEvent.changeText(search, 'hip thrust');
+    await waitFor(() =>
+      expect(screen.getByTestId(`exercise-picker-en-${hip.id}`)).toHaveTextContent('Hip Thrust'),
+    );
+    expect(screen.getAllByTestId(/^exercise-picker-row-/)[0]).toHaveTextContent(/Elevação pélvica/);
+    await fireEvent.changeText(search, 'elevação pélvica');
+    await waitFor(() => expect(screen.getByTestId(`exercise-picker-row-${hip.id}`)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`exercise-picker-row-${hip.id}`));
+    await waitFor(() =>
+      expect(screen.getByTestId('exercise-detail-en')).toHaveTextContent('Hip Thrust'),
+    );
+  });
+
   it('filters by category', async () => {
     makeExercise({ name: 'Bench press', category: 'chest' });
     makeExercise({ name: 'Rowing machine', category: 'cardio', tracking: 'time' });
@@ -202,7 +223,7 @@ describe('Exercise detail', () => {
   it('shows the steps in the app language', async () => {
     await seedIfNeeded();
     useSettings.getState().update({ locale: 'de' });
-    const withSteps = searchExercises('').find((e) => e.instructions?.de?.length);
+    const withSteps = getExercise(searchExercises('')[0].id);
     expect(withSteps).toBeDefined();
     await renderRouter(routes, { initialUrl: `/exercise/${withSteps!.id}` });
     const steps = screen.getByTestId('exercise-detail-steps');
@@ -211,15 +232,30 @@ describe('Exercise detail', () => {
     expect(screen.getByText(withSteps!.names!.de!)).toBeTruthy();
   });
 
-  it('shows the photo, its credit and the muscles it works', async () => {
+  it('shows the drawing, its credit and the muscles it works', async () => {
     await seedIfNeeded();
     const withPhoto = searchExercises('').find(
       (e) => e.images.length > 0 && e.secondaryMuscles.length > 0,
     )!;
     await renderRouter(routes, { initialUrl: `/exercise/${withPhoto.id}` });
-    expect(screen.getByText(/^Photo: /)).toBeTruthy();
+    expect(screen.getByText(/^Image: /)).toBeTruthy();
     expect(screen.getByText('Also works')).toBeTruthy();
     expect(screen.queryByTestId('exercise-detail-edit')).toBeNull();
+  });
+
+  it('pages through the drawings of an exercise', async () => {
+    await seedIfNeeded();
+    const many = searchExercises('').find((e) => e.images.length > 1)!;
+    await renderRouter(routes, { initialUrl: `/exercise/${many.id}` });
+    const total = many.images.length;
+    expect(screen.getByLabelText(`Image 1 of ${total}`)).toBeTruthy();
+    const photos = screen.getByTestId('exercise-photos');
+    const scrolled = { nativeEvent: { contentOffset: { x: 300 } } };
+    await fireEvent(photos, 'momentumScrollEnd', scrolled);
+    expect(screen.getByLabelText(`Image 1 of ${total}`)).toBeTruthy();
+    await fireEvent(photos.parent!, 'layout', { nativeEvent: { layout: { width: 300 } } });
+    await fireEvent(photos, 'momentumScrollEnd', scrolled);
+    expect(screen.getByLabelText(`Image 2 of ${total}`)).toBeTruthy();
   });
 
   it('shows nothing for an unknown id', async () => {

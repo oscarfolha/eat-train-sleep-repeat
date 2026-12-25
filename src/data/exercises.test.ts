@@ -83,6 +83,44 @@ describe('searchExercises', () => {
   });
 });
 
+describe('searchExercises in the app language and English', () => {
+  const labels = [
+    { field: 'muscle' as const, key: 'chest' as const, texts: ['Peito', 'Chest'] },
+    { field: 'category' as const, key: 'chest' as const, texts: ['Peito', 'Chest'] },
+    { field: 'equipment' as const, key: 'kettlebell', texts: ['Kettlebell'] },
+  ];
+  const names = (query: string, locale: 'pt' | 'de' = 'pt') =>
+    searchExercises(query, {}, { locale, labels }).map((x) => x.name);
+
+  beforeEach(() => seedIfNeeded());
+
+  it('puts the exact English name first', () => {
+    expect(names('hip thrust')[0]).toBe('Hip Thrust');
+    expect(names('Elevação pélvica')).toContain('Hip Thrust');
+  });
+
+  it('finds other names people use', () => {
+    expect(names('RDL')).toContain('Romanian Deadlift');
+  });
+
+  it('does not match names in the other languages', () => {
+    expect(names('Beinpresse', 'de').length).toBeGreaterThan(0);
+    expect(names('Beinpresse', 'pt')).toEqual([]);
+    expect(searchExercises('Beinpresse').length).toBeGreaterThan(0);
+  });
+
+  it('understands muscles and equipment in both languages', () => {
+    const byLabel = names('peito kettlebell');
+    expect(byLabel.length).toBeGreaterThan(0);
+    expect(names('chest kettlebell').length).toBeGreaterThanOrEqual(byLabel.length);
+  });
+
+  it('lists the whole library, not only the first rows', () => {
+    expect(names('').length).toBeGreaterThan(900);
+    expect(searchExercises('', {}, { limit: 5 })).toHaveLength(5);
+  });
+});
+
 describe('validateExerciseForm', () => {
   it('requires a name', () => {
     const r = validateExerciseForm(draft('  '));

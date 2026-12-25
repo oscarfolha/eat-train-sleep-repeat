@@ -16,6 +16,9 @@ tags: [week, shopping, smoke]
     id: tab-week
 - assertVisible:
     id: week-adherence
+- scrollUntilVisible:
+    element:
+      id: week-shopping
 - tapOn:
     id: week-shopping
 - assertVisible:
@@ -38,6 +41,9 @@ tags: [week, shopping, smoke]
     id: shopping-clear
 - back
 # History from Week: meals and sleep sections.
+- scrollUntilVisible:
+    element:
+      id: week-history
 - tapOn:
     id: week-history
 - assertVisible:

@@ -55,7 +55,7 @@
         {
           "backgroundColor": "#0B0C0E",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 128
         }
       ],
       "@react-native-community/datetimepicker",
@@ -104,7 +104,8 @@
           "background": false
         }
       ],
-      "react-native-health-connect"
+      "react-native-health-connect",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

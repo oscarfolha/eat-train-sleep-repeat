@@ -12,9 +12,17 @@ tags: [plans, screenshots]
 - assertVisible:
     id: details-height
 - tapOn: ft · lb
+# The feet field replaces the cm one: wait for the new pair, or the digit goes to the old field.
+- extendedWaitUntil:
+    visible:
+      id: details-height-in
+    timeout: 10000
 - tapOn:
     id: details-height
 - inputText: '5'
+- assertVisible:
+    id: details-height
+    text: '5'
 - tapOn:
     id: details-height-in
 - inputText: '11'

@@ -41,7 +41,13 @@ tags: [user-guide]
     direction: UP
 - tapOn:
     id: today-back
-# Water: five glasses.
+# Water: open the water and sleep line (it stays open), five glasses.
+- scrollUntilVisible:
+    element:
+      id: today-habits
+    centerElement: true
+- tapOn:
+    id: today-habits
 - scrollUntilVisible:
     element:
       id: today-water-7

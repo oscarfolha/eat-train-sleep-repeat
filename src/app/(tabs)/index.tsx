@@ -5,15 +5,14 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { ExtrasSection } from '@/components/ExtrasSection';
+import { HabitsCard } from '@/components/HabitsCard';
 import { MacroSummary } from '@/components/MacroSummary';
 import { NutrientsCard } from '@/components/NutrientsCard';
 import { SetupChecklist } from '@/components/SetupChecklist';
-import { SleepCard } from '@/components/SleepCard';
 import { TodayMealCard } from '@/components/TodayMealCard';
 import { TodayTraining } from '@/components/train/TodayTraining';
 import { UndoToast } from '@/components/UndoToast';
 import { Button, Card, Chip, EmptyState, Icon, IconButton, Screen, Text } from '@/components/ui';
-import { WaterCard } from '@/components/WaterCard';
 import { clearMealLog, clearMealLogs, logMeal, logMealsAsPlanned, setEatenAt } from '@/data/logs';
 import { dayNutrients } from '@/domain/nutrients';
 import { dayTotals, withExtras } from '@/domain/nutrition';
@@ -124,12 +123,7 @@ export default function TodayScreen() {
 
   // First days: what's left to set up, under the meals so they stay on screen.
   const setup = past ? null : <SetupChecklist />;
-  const water = (
-    <>
-      <WaterCard date={dateKey} />
-      <SleepCard date={dateKey} />
-    </>
-  );
+  const habits = <HabitsCard date={dateKey} />;
 
   return (
     <View style={s.root}>
@@ -181,19 +175,19 @@ export default function TodayScreen() {
               }
             />
             {allDone ? (
-              <Animated.View entering={ZoomIn.duration(350)}>
-                <Card style={s.celebrate} testID="today-celebrate">
-                  <View style={s.trophy}>
-                    <Icon name="trophy" size={26} color={c.accentInk} />
-                  </View>
-                  <View style={s.flex}>
-                    <Text variant="headline">{t('today.celebrateTitle')}</Text>
-                    <Text variant="caption" tone="muted">
-                      {t('today.celebrateBody')}
-                    </Text>
-                  </View>
-                </Card>
-              </Animated.View>
+              // Regression: with the whole card zooming in, it could stay invisible on Android
+              // after Undo and logging again. Only the trophy moves now.
+              <Card style={s.celebrate} testID="today-celebrate">
+                <Animated.View entering={ZoomIn.duration(350)} style={s.trophy}>
+                  <Icon name="trophy" size={26} color={c.accentInk} />
+                </Animated.View>
+                <View style={s.flex}>
+                  <Text variant="headline">{t('today.celebrateTitle')}</Text>
+                  <Text variant="caption" tone="muted">
+                    {t('today.celebrateBody')}
+                  </Text>
+                </View>
+              </Card>
             ) : null}
             {toLog.length > 0 ? (
               <Button
@@ -244,8 +238,8 @@ export default function TodayScreen() {
             {setup}
             {trainingSection}
             <ExtrasSection date={dateKey} logs={extras} />
-            {water}
             <NutrientsCard nutrients={nutrients} energyKcal={nutrientEnergy} />
+            {habits}
           </Animated.View>
         ) : templateCount === 0 ? (
           // Regression: the training was hidden here, so a Train-only user never saw it on Today.
@@ -292,8 +286,8 @@ export default function TodayScreen() {
               />
             ) : null}
             <ExtrasSection date={dateKey} logs={extras} />
-            {water}
             <NutrientsCard nutrients={nutrients} energyKcal={nutrientEnergy} />
+            {habits}
           </View>
         )}
         <Text variant="caption" tone="faint" align="center" style={s.footer}>

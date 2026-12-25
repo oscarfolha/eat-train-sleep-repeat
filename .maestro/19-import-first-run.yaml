@@ -45,6 +45,9 @@ tags: [onboarding, import, smoke]
 - tapOn:
     id: template-delete
 - tapOn: Delete
+- scrollUntilVisible:
+    element:
+      id: plans-import
 - tapOn:
     id: plans-import
 - tapOn:

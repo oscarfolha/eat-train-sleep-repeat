@@ -243,7 +243,7 @@ export const weighIns = sqliteTable(
 /**
  * Exercise library. Builtins come from wger (CC-BY-SA, see assets/exercises)
  * keyed by a stable `external_id`; images are keys resolved by
- * `domain/exerciseImage.ts`, never file paths.
+ * `db/exerciseImages.ts`, never file paths.
  */
 export const exercises = sqliteTable(
   'exercises',

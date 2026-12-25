@@ -12,6 +12,8 @@ export interface SeedExercise {
   /** Stable key: `wger-<uuid>` or `ets-<slug>` (ours). */
   key: string;
   names: Record<Locale, string>;
+  /** Other names people search for ("RDL"), per language. */
+  aliases?: Partial<Record<Locale, string[]>>;
   instructions: Record<Locale, string[]>;
   category: ExerciseCategory;
   tracking: Tracking;
@@ -24,6 +26,6 @@ export interface SeedExercise {
 }
 
 /** Bump when seed.json changes so existing installs re-seed. */
-export const EXERCISE_SEED_VERSION = 1;
+export const EXERCISE_SEED_VERSION = 3;
 
 export const SEED_EXERCISES = data as unknown as readonly SeedExercise[];

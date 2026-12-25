@@ -44,6 +44,7 @@ describe('settings', () => {
       sleep: { goalMin: 450, bedtime: '22:30', windDownMin: 45, reminder: true },
       healthSync: true,
       setupDismissed: true,
+      habitsOpen: true,
     } as const;
     writeSettings(patch);
     expect(readSettings()).toEqual(patch);
@@ -68,6 +69,7 @@ describe('settings', () => {
     ['sleep', '{"bedtime":"25:99"}'],
     ['healthSync', '"on"'],
     ['setupDismissed', '1'],
+    ['habitsOpen', '"yes"'],
   ])('falls back to the default for a malformed %s', (key, raw) => {
     writeRaw(key, raw);
     writeRaw('unknownKey', '1');

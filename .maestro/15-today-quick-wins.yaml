@@ -14,7 +14,14 @@ tags: [today, smoke]
 # (The "Left" overline is uppercased on Android: assert by id.)
 - assertVisible:
     id: today-remaining
-# Water: tap the third glass, then tap it again to undo one.
+# Water and sleep are folded into one line: open it, tap the third glass, then
+# tap it again to undo one.
+- scrollUntilVisible:
+    element:
+      id: today-habits
+    centerElement: true
+- tapOn:
+    id: today-habits
 - scrollUntilVisible:
     element:
       id: today-water-2
@@ -43,14 +50,18 @@ tags: [today, smoke]
 - assertVisible:
     id: today-celebrate
 # Undo puts the meal back; log it again for real.
-- tapOn:
-    id: toast-undo
-- assertNotVisible:
-    id: today-celebrate
-- tapOn:
-    id: today-ate-as-planned
-- assertVisible:
-    id: today-celebrate
+# Regression: the card sometimes stayed invisible the second time, so do it a few times.
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: toast-undo
+      - assertNotVisible:
+          id: today-celebrate
+      - tapOn:
+          id: today-ate-as-planned
+      - assertVisible:
+          id: today-celebrate
 # A quick add yesterday...
 - scrollUntilVisible:
     element:

@@ -52,8 +52,12 @@ export function seedExercisesIfNeeded(): void {
         name: x.names.en,
         names: x.names,
         instructions: x.instructions,
-        // Index every language so a search in any of them finds the exercise.
-        searchName: normalizeForSearch([...new Set(Object.values(x.names))].join(' ')),
+        // Index every language and alias; `searchExercises` picks the languages to match.
+        searchName: normalizeForSearch(
+          [...new Set([...Object.values(x.names), ...Object.values(x.aliases ?? {}).flat()])].join(
+            ' ',
+          ),
+        ),
         category: x.category,
         tracking: x.tracking,
         equipment: x.equipment,

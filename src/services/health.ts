@@ -13,6 +13,7 @@ import { nightsFromSamples, type SleepSample } from '@/domain/sleep';
 import { addDays, toISODate } from '@/domain/time';
 
 import { reportError } from './crashReporter';
+import { hasTurboModule } from './nativeModules';
 
 /** Days back each sync reads. */
 export const HEALTH_SYNC_DAYS = 14;
@@ -74,21 +75,13 @@ type Connect = {
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 function kit(): Kit | null {
-  if (Platform.OS !== 'ios') return null;
-  try {
-    return require('@kingstinct/react-native-healthkit') as Kit;
-  } catch {
-    return null;
-  }
+  if (Platform.OS !== 'ios' || !hasTurboModule('NitroModules')) return null;
+  return require('@kingstinct/react-native-healthkit') as Kit;
 }
 
 function connect(): Connect | null {
-  if (Platform.OS !== 'android') return null;
-  try {
-    return require('react-native-health-connect') as Connect;
-  } catch {
-    return null;
-  }
+  if (Platform.OS !== 'android' || !hasTurboModule('HealthConnect')) return null;
+  return require('react-native-health-connect') as Connect;
 }
 /* eslint-enable @typescript-eslint/no-require-imports */
 
