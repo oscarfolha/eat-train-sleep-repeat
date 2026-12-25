@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { equipmentLabel } from '@/components/train/labels';
+import { englishName, equipmentLabel } from '@/components/train/labels';
 import { ExerciseImage } from '@/components/train/ExerciseImage';
 import { MuscleMap } from '@/components/train/MuscleMap';
 import { Button, Card, Chip, Screen, SectionHeader, Text } from '@/components/ui';
@@ -48,6 +48,11 @@ export default function ExerciseDetail() {
       <Text variant="display" style={s.title}>
         {name}
       </Text>
+      {englishName(exercise, locale) ? (
+        <Text tone="muted" testID="exercise-detail-en">
+          {englishName(exercise, locale)}
+        </Text>
+      ) : null}
       <View style={s.chips}>
         <Chip label={t(`category.${exercise.category}`)} />
         <Chip label={t(`exercise.tracking.${exercise.tracking}`)} />
@@ -145,7 +150,7 @@ const useStyles = makeStyles((c) =>
     muscleLine: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' },
     dot: { width: 10, height: 10, borderRadius: radius.pill, marginTop: 4 },
     dotPrimary: { backgroundColor: c.accent },
-    dotSecondary: { backgroundColor: c.accentSoft },
+    dotSecondary: { backgroundColor: c.accent, opacity: 0.35 },
     steps: { gap: space.md },
     step: { flexDirection: 'row', gap: space.md },
     stepNumber: { width: 20 },

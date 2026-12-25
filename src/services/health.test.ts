@@ -15,8 +15,10 @@ import {
   writeWeight,
   writeWorkout,
 } from './health';
+import { hasTurboModule } from './nativeModules';
 
 jest.mock('./crashReporter', () => ({ reportError: jest.fn() }));
+jest.mock('./nativeModules', () => ({ hasTurboModule: jest.fn(() => true) }));
 
 const mockKit = {
   isHealthDataAvailable: jest.fn(() => true),
@@ -198,6 +200,27 @@ describe('Health Connect (Android)', () => {
     expect(mockConnect.insertRecords).toHaveBeenLastCalledWith([
       expect.objectContaining({ exerciseType: 0 }),
     ]);
+  });
+});
+
+// Regression: in Expo Go the packages were required without their native module.
+// Metro reports that as a global error (the try/catch never sees it), so Settings
+// showed a red screen. They must not be touched when the native module is missing.
+describe('without the native module (Expo Go)', () => {
+  beforeEach(() => jest.mocked(hasTurboModule).mockReturnValue(false));
+  afterEach(() => jest.mocked(hasTurboModule).mockReturnValue(true));
+
+  it.each([
+    ['ios', 'NitroModules'],
+    ['android', 'HealthConnect'],
+  ] as const)('is off on %s', async (os, nativeModule) => {
+    setOS(os);
+    expect(await isHealthAvailable()).toBe(false);
+    expect(await connectHealth()).toBe(false);
+    expect(hasTurboModule).toHaveBeenCalledWith(nativeModule);
+    expect(mockKit.isHealthDataAvailable).not.toHaveBeenCalled();
+    expect(mockConnect.getSdkStatus).not.toHaveBeenCalled();
+    expect(reportError).not.toHaveBeenCalled();
   });
 });
 

@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import type { WidgetSnapshot } from '@/domain/widget';
 
 import { reportError } from './crashReporter';
+import { hasExpoModule } from './nativeModules';
 import {
   endRestActivity,
   resetWidgetsForTest,
@@ -12,6 +13,7 @@ import {
 } from './widgets';
 
 jest.mock('./crashReporter', () => ({ reportError: jest.fn() }));
+jest.mock('./nativeModules', () => ({ hasExpoModule: jest.fn(() => true) }));
 
 const mockActivity = { update: jest.fn(), end: jest.fn(async () => undefined) };
 const mockWidget = { updateSnapshot: jest.fn() };
@@ -122,7 +124,19 @@ describe('native widget', () => {
     expect(mockWidgets.createWidget).not.toHaveBeenCalled();
   });
 
-  it('stays off when the module is missing', () => {
+  // Regression: Expo Go has no ExpoWidgets, and requiring expo-widgets there showed
+  // a red screen on start (Metro reports the error before our try/catch sees it).
+  it('never loads expo-widgets when its native module is missing', async () => {
+    jest.mocked(hasExpoModule).mockReturnValueOnce(false);
+    updateNextMealWidget(text);
+    await startRestActivity({ workout: 'Push', label: 'Rest', endsAt: 1 });
+    expect(hasExpoModule).toHaveBeenCalledWith('ExpoWidgets');
+    expect(mockWidgets.createWidget).not.toHaveBeenCalled();
+    expect(mockWidgets.createLiveActivity).not.toHaveBeenCalled();
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it('stays off when the widget cannot be created', () => {
     mockWidgets.createWidget.mockImplementationOnce(() => {
       throw new Error('no native module');
     });

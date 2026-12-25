@@ -70,14 +70,6 @@ export default function PlansScreen() {
               onPress={() => router.push('/targets')}
               testID="plans-targets"
             />
-            <Button
-              label={t('import.title')}
-              icon="paste"
-              size="sm"
-              variant="secondary"
-              onPress={() => router.push('/import')}
-              testID="plans-import"
-            />
           </View>
           {templates.map((tp, i) => {
             const totals = sumMacros(tp.meals.map((m) => mealMacros(m)));
@@ -152,6 +144,14 @@ export default function PlansScreen() {
               disabled={atLimit}
               onPress={create}
               testID="plans-new"
+            />
+            <Button
+              label={t('import.title')}
+              icon="paste"
+              size="sm"
+              variant="ghost"
+              onPress={() => router.push('/import')}
+              testID="plans-import"
             />
             <View style={s.limit}>
               <Text variant="caption" tone="muted" align="center">

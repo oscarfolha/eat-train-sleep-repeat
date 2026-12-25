@@ -11,7 +11,7 @@ import { makeStyles, space, useTheme } from '@/theme';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
-/** Attribution for the wger photos and texts (CC-BY-SA asks for it per work). */
+/** Attribution for the Everkinetic drawings and wger texts (CC-BY-SA asks for it per work). */
 export default function ExerciseCredits() {
   const c = useTheme();
   const s = useStyles();

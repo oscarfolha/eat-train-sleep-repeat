@@ -37,6 +37,8 @@ export interface AppSettings {
   healthSync: boolean;
   /** The first-run checklist on Today was finished or closed. */
   setupDismissed: boolean;
+  /** Water and sleep are unfolded on Today. */
+  habitsOpen: boolean;
 }
 
 export const USER_NAME_MAX = 30;
@@ -59,6 +61,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   sleep: DEFAULT_SLEEP,
   healthSync: false,
   setupDismissed: false,
+  habitsOpen: false,
 };
 
 /** Parse a stored value, falling back to the default if it is malformed. */

@@ -396,7 +396,8 @@ export const de: Dictionary = {
   'exercise.secondary': 'Außerdem',
   'exercise.equipment': 'Ausrüstung',
   'exercise.edit': 'Bearbeiten',
-  'exercise.photoCredit': 'Foto: {author} · {licence}',
+  'exercise.photoCount': 'Bild {n} von {total}',
+  'exercise.photoCredit': 'Bild: {author} · {licence}',
   'exercise.muscleMapLabel': 'Beanspruchte Muskeln: {muscles}',
   'exercise.tracking.reps': 'Sätze × Wiederholungen',
   'exercise.tracking.time': 'Zeit',
@@ -448,10 +449,10 @@ export const de: Dictionary = {
   'equipment.band': 'Widerstandsband',
   'credits.title': 'Übungs-Credits',
   'credits.intro':
-    'Fotos und Beschreibungen der Übungen stammen von wger (wger.de) und stehen unter Creative-Commons-Lizenzen. Danke an alle, die beigetragen haben. Tippe auf eine Übung, um die Quelle zu sehen.',
+    'Die Zeichnungen der Übungen stammen von Everkinetic, die Beschreibungen von wger (wger.de), beide unter Creative-Commons-Lizenzen. Danke an alle, die beigetragen haben. Tippe auf eine Übung, um die Quelle zu sehen.',
   'settings.about': 'Über',
   'settings.credits': 'Übungs-Credits',
-  'settings.creditsHint': 'Fotos und Beschreibungen von wger',
+  'settings.creditsHint': 'Zeichnungen von Everkinetic, Beschreibungen von wger',
 
   // Train: workouts
   'tab.train': 'Training',
@@ -606,6 +607,7 @@ export const de: Dictionary = {
   'toast.extraRemoved': '{name} entfernt',
   'toast.weighInRemoved': 'Wiegen gelöscht',
   'toast.dismiss': 'Schließen',
+  'habits.title': 'Wasser & Schlaf',
   'water.title': 'Wasser',
   'water.count': '{count} von {goal} Gläsern',
   'water.glass': 'Glas {n}',

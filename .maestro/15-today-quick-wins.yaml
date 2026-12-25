@@ -14,7 +14,14 @@ tags: [today, smoke]
 # (The "Left" overline is uppercased on Android: assert by id.)
 - assertVisible:
     id: today-remaining
-# Water: tap the third glass, then tap it again to undo one.
+# Water and sleep are folded into one line: open it, tap the third glass, then
+# tap it again to undo one.
+- scrollUntilVisible:
+    element:
+      id: today-habits
+    centerElement: true
+- tapOn:
+    id: today-habits
 - scrollUntilVisible:
     element:
       id: today-water-2

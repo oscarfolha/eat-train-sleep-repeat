@@ -8,6 +8,8 @@ const [jsPattern, [babelJest, babelOptions]] = Object.entries(expoPreset.transfo
 
 module.exports = {
   preset: 'jest-expo',
+  // The first test of a screen file also loads the whole app: over the default 5 s on slower machines.
+  testTimeout: 30_000,
   testMatch: ['<rootDir>/src/**/*.test.ts?(x)'],
   setupFiles: ['<rootDir>/src/test/setup.ts'],
   setupFilesAfterEnv: ['<rootDir>/src/test/setupAfterEnv.ts'],

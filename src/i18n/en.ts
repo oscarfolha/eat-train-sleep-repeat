@@ -399,7 +399,8 @@ export const en = {
   'exercise.secondary': 'Also works',
   'exercise.equipment': 'Equipment',
   'exercise.edit': 'Edit',
-  'exercise.photoCredit': 'Photo: {author} · {licence}',
+  'exercise.photoCount': 'Image {n} of {total}',
+  'exercise.photoCredit': 'Image: {author} · {licence}',
   'exercise.muscleMapLabel': 'Muscles worked: {muscles}',
   'exercise.tracking.reps': 'Sets × reps',
   'exercise.tracking.time': 'Time',
@@ -450,10 +451,10 @@ export const en = {
   'equipment.band': 'Resistance band',
   'credits.title': 'Exercise credits',
   'credits.intro':
-    'Exercise photos and descriptions come from wger (wger.de), shared under Creative Commons licences. Thank you to every contributor. Tap an exercise to see its source.',
+    'Exercise drawings come from Everkinetic and descriptions from wger (wger.de), shared under Creative Commons licences. Thank you to every contributor. Tap an exercise to see its source.',
   'settings.about': 'About',
   'settings.credits': 'Exercise credits',
-  'settings.creditsHint': 'Photos and descriptions from wger',
+  'settings.creditsHint': 'Drawings from Everkinetic, descriptions from wger',
 
   // Train: workouts
   'tab.train': 'Train',
@@ -605,6 +606,7 @@ export const en = {
   'toast.extraRemoved': 'Removed {name}',
   'toast.weighInRemoved': 'Weigh-in deleted',
   'toast.dismiss': 'Dismiss',
+  'habits.title': 'Water & sleep',
   'water.title': 'Water',
   'water.count': '{count} of {goal} glasses',
   'water.glass': 'Glass {n}',

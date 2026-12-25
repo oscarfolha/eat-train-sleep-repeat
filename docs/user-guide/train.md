@@ -44,12 +44,12 @@ To delete a workout, open it and tap **Delete workout**. Workouts you already di
 
 ## The exercise library
 
-The library has about 1,000 gym and cardio exercises in all five languages. Search by name, or filter by category, muscle and equipment (tap a chip again to clear it). Each row shows the category and the equipment; your own exercises are marked **Mine**.
+The library has about 1,000 gym and cardio exercises in all five languages. Search by name in the app's language or in English, whichever you know: with the app in Portuguese, both "elevação pélvica" and "hip thrust" work, and so do common short names such as "RDL". You can add a muscle or equipment to the search ("chest dumbbell"), or filter by category, muscle and equipment (tap a chip again to clear it). When the app isn't in English, the English name shows under the exercise's name. Each row shows the category and the equipment; your own exercises are marked **Mine**.
 
-Tap the **(i)** next to an exercise to see its photos (where available), the muscles it works, the equipment and how to do it. Exercises without photos show a muscle map: the main muscles in the accent colour, the ones that also work in a lighter shade.
+Tap the **(i)** next to an exercise to see drawings of the start and the end of the movement (where available; swipe between them), the muscles it works, the equipment and how to do it. Exercises without a drawing show a muscle map: the main muscles in the accent colour, the ones that also work in a lighter shade.
 
 <p>
-  <img src="images/train-3-exercise-photo.png" width="260" alt="Exercise details with a photo">
+  <img src="images/train-3-exercise-photo.png" width="260" alt="Exercise details with a drawing">
   <img src="images/train-4-exercise-muscles.png" width="260" alt="Exercise details with the muscle map">
 </p>
 
@@ -141,7 +141,7 @@ If you have body details but no weigh-in yet, the first reminder comes today. Tu
 
 ## Exercise credits
 
-Exercise photos and descriptions come from [wger](https://wger.de), shared under Creative Commons licences. **Settings** > **About** > **Exercise credits** lists the author and licence of every photo; tap one to open its source.
+Exercise drawings come from [Everkinetic](https://github.com/everkinetic/data) and descriptions from [wger](https://wger.de), shared under Creative Commons licences. **Settings** > **About** > **Exercise credits** lists the author and licence of every drawing and text; tap one to open its source.
 
 <img src="images/train-11-credits.png" width="260" alt="Exercise credits">
 

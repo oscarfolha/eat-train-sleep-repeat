@@ -60,29 +60,7 @@ export default function WeekScreen() {
           />
         </Card>
       ) : null}
-      {templates.length > 0 ? (
-        <>
-          <AdherenceCalendar today={todayKey} />
-          <View style={s.tools}>
-            <Button
-              label={t('shopping.title')}
-              icon="cart"
-              size="sm"
-              variant="secondary"
-              onPress={() => router.push('/shopping')}
-              testID="week-shopping"
-            />
-            <Button
-              label={t('history.title')}
-              icon="chart"
-              size="sm"
-              variant="secondary"
-              onPress={() => router.push('/train/history')}
-              testID="week-history"
-            />
-          </View>
-        </>
-      ) : null}
+      {templates.length > 0 ? <AdherenceCalendar today={todayKey} /> : null}
       <View style={s.list}>
         {WEEKDAYS.map((day, i) => {
           const disabled = !weekendEnabled && WEEKEND.includes(day);
@@ -161,6 +139,26 @@ export default function WeekScreen() {
           );
         })}
       </View>
+      {templates.length > 0 ? (
+        <View style={s.tools}>
+          <Button
+            label={t('shopping.title')}
+            icon="cart"
+            size="sm"
+            variant="secondary"
+            onPress={() => router.push('/shopping')}
+            testID="week-shopping"
+          />
+          <Button
+            label={t('history.title')}
+            icon="chart"
+            size="sm"
+            variant="secondary"
+            onPress={() => router.push('/train/history')}
+            testID="week-history"
+          />
+        </View>
+      ) : null}
     </Screen>
   );
 }
@@ -168,7 +166,7 @@ export default function WeekScreen() {
 const useStyles = makeStyles((c) =>
   StyleSheet.create({
     list: { gap: space.sm },
-    tools: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.lg },
+    tools: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.lg },
     hint: { gap: space.sm, marginBottom: space.lg },
     hintHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
     row: {

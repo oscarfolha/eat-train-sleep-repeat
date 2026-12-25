@@ -1,0 +1,35 @@
+# Feature: exercise search in the app language and in English. With the app in
+# Portuguese, an English name finds the exercise and shows under the Portuguese one.
+appId: com.eattrainsleeprepeat.app
+tags: [train]
+---
+- runFlow: subflows/launch-fresh.yaml
+- tapOn:
+    id: onboarding-lang-pt
+- tapOn:
+    id: onboarding-continue
+- tapOn:
+    id: onboarding-name
+- inputText: Tester
+- hideKeyboard
+- tapOn:
+    id: onboarding-start
+- tapOn:
+    id: tab-train
+- tapOn:
+    id: train-add-workout
+- tapOn:
+    id: workout-add-exercise
+- tapOn:
+    id: exercise-picker-search
+- inputText: hip thrust
+- hideKeyboard
+- assertVisible:
+    id: exercise-picker-en-.*
+    index: 0
+- assertVisible: Hip Thrust
+- tapOn:
+    id: exercise-picker-info-.*
+    index: 0
+- assertVisible:
+    id: exercise-detail-en

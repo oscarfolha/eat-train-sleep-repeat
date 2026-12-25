@@ -34,6 +34,20 @@ describe('built-in exercise library', () => {
     }
   });
 
+  // Regression: wger's own pictures included copies from commercial sites.
+  it('bundles only Everkinetic drawings, each one credited to the exercise that shows it', () => {
+    const credited = new Set(
+      EXERCISE_CREDITS.filter((c) => c.imageKey).map((c) => {
+        expect([c.author, c.licence]).toEqual(['Everkinetic', 'CC-BY-SA 4.0']);
+        return `${c.exerciseKey} ${c.imageKey}`;
+      }),
+    );
+    const shown = SEED_EXERCISES.flatMap((x) => x.images.map((k) => `${x.key} ${k}`));
+    expect(shown.length).toBeGreaterThanOrEqual(400);
+    for (const s of shown) expect(credited).toContain(s);
+    for (const k of Object.keys(EXERCISE_IMAGES)) expect(k).toMatch(/^everkinetic-\d{4}\/[01]$/);
+  });
+
   it('covers gym and cardio', () => {
     expect(SEED_EXERCISES.length).toBeGreaterThanOrEqual(900);
     expect(SEED_EXERCISES.filter((x) => x.category === 'cardio').length).toBeGreaterThanOrEqual(60);

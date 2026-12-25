@@ -5,13 +5,17 @@ import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExerciseImage } from '@/components/train/ExerciseImage';
-import { EQUIPMENT_KEYS, equipmentLabel } from '@/components/train/labels';
+import {
+  englishName,
+  EQUIPMENT_KEYS,
+  equipmentLabel,
+  searchLabels,
+} from '@/components/train/labels';
 import { Chip, Icon, IconButton, Text } from '@/components/ui';
 import { searchExercises } from '@/data/exercises';
 import { addSessionExercise, swapSessionExercise } from '@/data/sessions';
 import { addWorkoutExercise } from '@/data/workouts';
 import { useLiveQuery } from '@/db/live';
-import type { ExerciseRow } from '@/db/schema';
 import { EXERCISE_CATEGORIES, type ExerciseCategory, MUSCLES, type Muscle } from '@/domain/types';
 import { localizedFoodName, useT } from '@/i18n';
 import { useSettings } from '@/stores/settings';
@@ -61,16 +65,20 @@ export default function ExercisePicker() {
   const deferredQuery = useDeferredValue(query);
   const results = useLiveQuery(
     () =>
-      searchExercises(deferredQuery, {
-        ...(category ? { category } : {}),
-        ...(muscle ? { muscle } : {}),
-        ...(equipment ? { equipment } : {}),
-      }),
+      searchExercises(
+        deferredQuery,
+        {
+          ...(category ? { category } : {}),
+          ...(muscle ? { muscle } : {}),
+          ...(equipment ? { equipment } : {}),
+        },
+        { locale, labels: searchLabels(locale) },
+      ),
     ['exercises'],
-    [deferredQuery, category, muscle, equipment],
+    [deferredQuery, category, muscle, equipment, locale],
   );
 
-  const pick = (exercise: ExerciseRow) => {
+  const pick = (exercise: { id: number }) => {
     if (target.mode === 'browse') {
       router.push(`/exercise/${exercise.id}`);
       return;
@@ -218,6 +226,11 @@ export default function ExercisePicker() {
               <Text variant="bodyStrong" numberOfLines={2}>
                 {localizedFoodName(item, locale)}
               </Text>
+              {englishName(item, locale) ? (
+                <Text variant="caption" numberOfLines={1} testID={`exercise-picker-en-${item.id}`}>
+                  {englishName(item, locale)}
+                </Text>
+              ) : null}
               <Text variant="caption" tone="muted" numberOfLines={1}>
                 {[
                   item.source === 'user' ? t('exercise.mine') : null,

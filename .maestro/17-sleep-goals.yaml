@@ -10,7 +10,13 @@ tags: [sleep, goals, smoke]
 - back
 - tapOn:
     id: tab-today
-# Sleep card under the water card: no night yet.
+# Water and sleep are folded into one line. No night yet.
+- scrollUntilVisible:
+    element:
+      id: today-habits
+    centerElement: true
+- tapOn:
+    id: today-habits
 - scrollUntilVisible:
     element:
       id: today-sleep
