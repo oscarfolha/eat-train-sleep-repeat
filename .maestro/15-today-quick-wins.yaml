@@ -50,14 +50,18 @@ tags: [today, smoke]
 - assertVisible:
     id: today-celebrate
 # Undo puts the meal back; log it again for real.
-- tapOn:
-    id: toast-undo
-- assertNotVisible:
-    id: today-celebrate
-- tapOn:
-    id: today-ate-as-planned
-- assertVisible:
-    id: today-celebrate
+# Regression: the card sometimes stayed invisible the second time, so do it a few times.
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: toast-undo
+      - assertNotVisible:
+          id: today-celebrate
+      - tapOn:
+          id: today-ate-as-planned
+      - assertVisible:
+          id: today-celebrate
 # A quick add yesterday...
 - scrollUntilVisible:
     element:

@@ -175,19 +175,19 @@ export default function TodayScreen() {
               }
             />
             {allDone ? (
-              <Animated.View entering={ZoomIn.duration(350)}>
-                <Card style={s.celebrate} testID="today-celebrate">
-                  <View style={s.trophy}>
-                    <Icon name="trophy" size={26} color={c.accentInk} />
-                  </View>
-                  <View style={s.flex}>
-                    <Text variant="headline">{t('today.celebrateTitle')}</Text>
-                    <Text variant="caption" tone="muted">
-                      {t('today.celebrateBody')}
-                    </Text>
-                  </View>
-                </Card>
-              </Animated.View>
+              // Regression: with the whole card zooming in, it could stay invisible on Android
+              // after Undo and logging again. Only the trophy moves now.
+              <Card style={s.celebrate} testID="today-celebrate">
+                <Animated.View entering={ZoomIn.duration(350)} style={s.trophy}>
+                  <Icon name="trophy" size={26} color={c.accentInk} />
+                </Animated.View>
+                <View style={s.flex}>
+                  <Text variant="headline">{t('today.celebrateTitle')}</Text>
+                  <Text variant="caption" tone="muted">
+                    {t('today.celebrateBody')}
+                  </Text>
+                </View>
+              </Card>
             ) : null}
             {toLog.length > 0 ? (
               <Button
